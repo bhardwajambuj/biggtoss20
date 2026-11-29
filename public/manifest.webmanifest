@@ -1,0 +1,18 @@
+{
+  "name": "Bigg Toss",
+  "short_name": "Bigg Toss",
+  "description": "Free multiplayer browser parody of the Bigg Boss Season 20 house. Pick a housemate, claim the teapot throne, and slap everyone for TRP.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#150c22",
+  "theme_color": "#150c22",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

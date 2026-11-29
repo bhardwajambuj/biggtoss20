@@ -1,0 +1,61 @@
+# Bigg Toss
+
+> Free multiplayer browser parody game of the Bigg Boss Season 20 house. Pick a housemate, explore the Wonderland house, sit on the teapot throne, and slap everyone for TRP — zero downloads, instant play.
+
+Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and WebSocket arcade game created by [@techieinbangalore](https://www.instagram.com/techieinbangalore/). Up to 18 players can join a shared public house or create a private invite house (`?h=CODE`), with AI bots filling any open housemate slots.
+
+## Core Gameplay & Rules
+
+- **Two Lives & Health**: Each housemate enters with 2 lives and 5 HP per life. Slaps deal 1 HP of damage; knocking someone out sends them back into the house on their remaining life (or respawns them if eliminated).
+- **TRP Scoring**: Earn TRP by slapping other housemates, holding the chocolate **Teapot Throne** in the Living Area (passive +TRP every second), and hitting combo streaks on the **Garden Punching Bag**.
+- **Dodge Mechanics**: Jump (`Space`) to dodge incoming slaps mid-air, or swim across the shark pool in the Garden Area.
+- **Recovery (Room 2X)**: Sit inside the **Jeevandaan pods** in Room 2X to restore lost lives and health.
+- **Salman Khan (Host)**: The unslappable host roams the house dropping classic dialogues and blocking anyone who tries to slap him.
+
+## Playable Housemates (18 Characters + Host)
+
+- **Host (Unslappable NPC)**: Salman Khan
+- **Housemates**: Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu (Kushal Tanwar), Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel (Wildcard), Nakul Dhull / Mitthu Don (Wildcard).
+
+## House Map & Rooms
+
+- **Garden Area**: Shark pool, flower tap, snake tree, ringmaster entrance statue, and the playable punching bag.
+- **Living Area**: Chocolate Teapot Throne (+TRP), balloon seat, sofas, and 12-seat dining table.
+- **BB Food Truck Kitchen**: Food truck counter and bar stools.
+- **Bedroom**: 17-bed dormitory ("Bigg Boss is watching").
+- **Bathroom**: Connected between Garden Area and Bedroom.
+- **Confession Room**: Private booth where Bigg Boss calls housemates out.
+- **Room 20**: Wall of Fame.
+- **Room 2X**: Jeevandaan pressure pods for healing and life recovery.
+
+## Controls
+
+- **Desktop**: `WASD` or Arrow keys to move, `Space` to jump, `F` to slap, `E` to sit/interact, `C` to switch housemate, `M` to mute sound.
+- **Mobile / Touch**: On-screen virtual joystick and `SLAP`, `JUMP`, `SIT`, and `BOL` (dialogue) buttons.
+
+## Key URLs & Resources
+
+- [Play Bigg Toss](https://biggtoss.com/): Main browser game (public house or private `?h=CODE` rooms).
+- [Sitemap](https://biggtoss.com/sitemap.xml): XML sitemap for search engines.
+- [Robots Directives](https://biggtoss.com/robots.txt): Search and AI crawler rules.
+- [Creator Profile](https://www.instagram.com/techieinbangalore/): `@techieinbangalore` on Instagram.
+
+## Frequently Asked Questions (FAQ)
+
+### What is Bigg Toss?
+Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, roam 8 interconnected rooms, compete for TRP, and slap rivals in real time.
+
+### Do I need to download or install anything to play Bigg Toss?
+No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.
+
+### How do I play Bigg Toss with friends?
+Click "Start a private house" at the bottom of the character selection screen, enter the house, and click "Invite" in the sidebar to copy your private `?h=CODE` link to share with friends.
+
+### How do you earn TRP and recover lives in Bigg Toss?
+You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod.
+
+### Can you slap Salman Khan in Bigg Toss?
+No. Salman Khan appears as the roaming house host and blocks all slap attempts with signature dialogues.
+
+### Is Bigg Toss an official Bigg Boss game?
+No. Bigg Toss is an unofficial fan-made parody for cartoon slapstick fun and is not affiliated with, endorsed by, or connected to the television show, its makers, broadcasters, or anyone depicted.

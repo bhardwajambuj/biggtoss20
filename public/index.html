@@ -2,22 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Bigg Toss · Slap your way through the Season 20 house</title>
-<meta name="description" content="A tiny multiplayer parody of the Season 20 house. Pick a housemate, roam the Wonderland house, sit on the teapot throne and slap everyone for TRP.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bigg Toss · Free Multiplayer Season 20 House Browser Game</title>
+<meta name="description" content="Play Bigg Toss free in your browser — a multiplayer parody of the Bigg Boss Season 20 house. Pick from 18 housemates, claim the teapot throne, and slap for TRP.">
+<meta name="keywords" content="Bigg Toss, Bigg Boss 20 game, Bigg Boss Season 20 browser game, multiplayer slap game, thappad game, Indian meme browser game, free HTML5 multiplayer game, techieinbangalore">
 <meta name="author" content="@techieinbangalore">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://biggtoss.com/">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:url" content="https://biggtoss.com/">
+<meta property="og:site_name" content="Bigg Toss">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="Bigg Toss · the Season 20 house, but everyone can slap everyone">
 <meta property="og:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://biggtoss.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://biggtoss.com/">
+<meta name="twitter:creator" content="@techieinbnglore">
 <meta name="twitter:title" content="Bigg Toss · slap your way through the Season 20 house">
 <meta name="twitter:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
 <meta name="twitter:image" content="https://biggtoss.com/og-image.png">
+<meta name="twitter:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
 <meta name="theme-color" content="#150c22">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -25,6 +34,106 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://biggtoss.com/#website",
+      "url": "https://biggtoss.com/",
+      "name": "Bigg Toss",
+      "alternateName": ["Bigg Toss Season 20", "Bigg Toss Game"],
+      "description": "Free multiplayer browser parody game set in the Bigg Boss Season 20 Wonderland house.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://biggtoss.com/#creator" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://biggtoss.com/#creator",
+      "name": "@techieinbangalore",
+      "url": "https://www.instagram.com/techieinbangalore/",
+      "sameAs": [
+        "https://www.instagram.com/techieinbangalore/",
+        "https://x.com/techieinbnglore"
+      ]
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://biggtoss.com/#game",
+      "name": "Bigg Toss",
+      "url": "https://biggtoss.com/",
+      "image": "https://biggtoss.com/og-image.png",
+      "description": "An unofficial multiplayer browser parody of the Bigg Boss Season 20 house. Pick from 18 housemates, roam 8 rooms including the Garden Area, Living Area, Bedroom, Confession Room, Room 20, and Room 2X, sit on the teapot throne, hit the punching bag, and slap rivals for TRP.",
+      "genre": ["Multiplayer", "Arcade", "Parody", "Browser Game"],
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any (Web Browser)",
+      "playMode": ["MultiPlayer", "SinglePlayer"],
+      "numberOfPlayers": {
+        "@type": "QuantitativeValue",
+        "minValue": 1,
+        "maxValue": 18
+      },
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "author": { "@id": "https://biggtoss.com/#creator" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://biggtoss.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Bigg Toss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, explore 8 interconnected rooms, claim the teapot throne, and slap rivals to earn TRP."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to download or install anything to play Bigg Toss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I play Bigg Toss with friends?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you earn TRP and recover lives in Bigg Toss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you slap Salman Khan in Bigg Toss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Salman Khan roams the house as the unslappable host and blocks every slap attempt with classic dialogues."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <canvas id="game" aria-label="Bigg Toss game"></canvas>
@@ -38,7 +147,9 @@
     <p class="credit">Created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>@techieinbangalore</a></p>
     <p id="live" class="live" hidden></p>
   </header>
-  <div id="cards" role="listbox" aria-label="Choose your housemate"></div>
+  <div id="cards" role="listbox" aria-label="Choose your housemate">
+    <noscript><p class="fine">Enable JavaScript to pick a housemate and play Bigg Toss live in your browser.</p></noscript>
+  </div>
   <footer class="join">
     <div id="picked"><b>Pick your housemate</b><span>Everyone else is played by the house until a friend joins.</span></div>
     <button id="enter" disabled>ENTER THE HOUSE</button>
@@ -46,6 +157,44 @@
   </footer>
   <p class="fine">Unofficial fan-made parody. Not affiliated with, endorsed by or connected to the show, its makers, broadcasters or anyone depicted. Cartoon slapstick only.
     <a href="#" id="private">Start a private house</a></p>
+
+  <section id="about" aria-label="About Bigg Toss, House Guide and FAQ">
+    <div class="about-grid">
+      <article class="about-card">
+        <h2>About Bigg Toss</h2>
+        <p><strong>Bigg Toss</strong> is a free, instant-play multiplayer browser parody of the <strong>Bigg Boss Season 20</strong> house. Pick one of 18 housemates, roam 8 interconnected rooms, climb furniture, dodge slaps mid-air, and battle friends or house bots for top <strong>TRP</strong>.</p>
+        <p><b>Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> to slap, <code>E</code> to sit or use pods, <code>C</code> to switch housemate, and touch controls on mobile.</p>
+      </article>
+      <article class="about-card">
+        <h2>House Rooms &amp; Cast</h2>
+        <p><b>8 Rooms:</b> Garden Area (shark pool &amp; punching bag), Living Area (Teapot Throne, balloon seat &amp; dining table), BB Food Truck Kitchen, Bedroom, Bathroom, Confession Room, Room 20 (Wall of Fame), and Room 2X (Jeevandaan pods).</p>
+        <p><b>Housemates:</b> Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu, Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel, and Nakul Dhull (Mitthu Don) — with Salman Khan roaming as host.</p>
+      </article>
+    </div>
+    <div class="about-faq">
+      <h2>Frequently Asked Questions</h2>
+      <details open>
+        <summary>What is Bigg Toss?</summary>
+        <p>Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, explore 8 interconnected rooms, claim the teapot throne, and slap rivals to earn TRP.</p>
+      </details>
+      <details>
+        <summary>Do I need to download or install anything to play Bigg Toss?</summary>
+        <p>No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.</p>
+      </details>
+      <details>
+        <summary>How do I play Bigg Toss with friends?</summary>
+        <p>Click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends.</p>
+      </details>
+      <details>
+        <summary>How do you earn TRP and recover lives in Bigg Toss?</summary>
+        <p>You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod.</p>
+      </details>
+      <details>
+        <summary>Can you slap Salman Khan in Bigg Toss?</summary>
+        <p>No. Salman Khan roams the house as the unslappable host and blocks every slap attempt with classic dialogues.</p>
+      </details>
+    </div>
+  </section>
 </section>
 
 <div id="hud" hidden>

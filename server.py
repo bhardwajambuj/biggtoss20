@@ -1093,7 +1093,8 @@ _gz_cache = {}
 
 def _respond(writer, status, body=b"", ctype="text/plain; charset=utf-8", extra="", head=False):
     hdr = ("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-cache\r\n"
-           "X-Content-Type-Options: nosniff\r\nConnection: close\r\n%s\r\n" % (status, ctype, len(body), extra))
+           "X-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n"
+           "Connection: close\r\n%s\r\n" % (status, ctype, len(body), extra))
     writer.write(hdr.encode() + (b"" if head else body))
 
 
@@ -1102,7 +1103,7 @@ def serve_static(writer, method, path, headers):
     if method not in ("GET", "HEAD"):
         return _respond(writer, "405 Method Not Allowed")
     if path == "/healthz":
-        return _respond(writer, "200 OK", b"ok", head=head)
+        return _respond(writer, "200 OK", b"ok", extra="X-Robots-Tag: noindex, nofollow\r\n", head=head)
     if path == "/api/stats":
         window = "all"
         for part in (headers.get("x-bt-query") or "").split("&"):
@@ -1111,14 +1112,15 @@ def serve_static(writer, method, path, headers):
                 break
         body = json.dumps(collect_stats(window), separators=(",", ":")).encode()
         return _respond(writer, "200 OK", body, MIME[".json"],
-                        "Cache-Control: no-store\r\n", head)
+                        "Cache-Control: no-store\r\nX-Robots-Tag: noindex, nofollow\r\n", head)
+    noindex = path in ("/stats", "/stats/", "/stats.html")
     if path in ("/stats", "/stats/"):
         path = "/stats.html"
     if path == "/favicon.ico":
         path = "/favicon.svg"
     gz_ok = "gzip" in headers.get("accept-encoding", "")
     if path == "/data/world.json":
-        body, ctype, key = WORLD_JSON, MIME[".json"], ("world", 0)
+        body, ctype, key = WORLD_JSON, MIME[".json"], ("world", len(WORLD_JSON))
     else:
         rel = unquote(path).lstrip("/") or "index.html"
         full = os.path.realpath(os.path.join(ROOT, rel))
@@ -1128,12 +1130,17 @@ def serve_static(writer, method, path, headers):
         with open(full, "rb") as f:
             body = f.read()
         key = (full, os.path.getmtime(full))
-    extra = ""
-    if gz_ok and (ctype.startswith("text/") or "json" in ctype or "svg" in ctype) and len(body) > 600:
+    etag = '"%x-%x"' % (int(key[1] * 1000) if isinstance(key[1], float) else key[1], len(body))
+    extra = "ETag: %s\r\n" % etag
+    if noindex:
+        extra += "X-Robots-Tag: noindex, nofollow\r\n"
+    if headers.get("if-none-match", "").strip() == etag:
+        return _respond(writer, "304 Not Modified", b"", ctype, extra, head=True)
+    if gz_ok and (ctype.startswith("text/") or "json" in ctype or "svg" in ctype or "xml" in ctype) and len(body) > 600:
         if key not in _gz_cache:
             _gz_cache[key] = gzip.compress(body, 6)
         body = _gz_cache[key]
-        extra = "Content-Encoding: gzip\r\nVary: Accept-Encoding\r\n"
+        extra += "Content-Encoding: gzip\r\nVary: Accept-Encoding\r\n"
     _respond(writer, "200 OK", body, ctype, extra, head)
 
 

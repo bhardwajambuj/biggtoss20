@@ -1,6 +1,70 @@
+# robots.txt for biggtoss.com
+# Search Engine & AI Answer Engine Crawler Directives
+
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /sitemap.xml
 Disallow: /stats
+Disallow: /stats/
 Disallow: /api/
+Disallow: /healthz
+
+# AI Search & Answer Engines
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: Applebot-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
 
 Sitemap: https://biggtoss.com/sitemap.xml
