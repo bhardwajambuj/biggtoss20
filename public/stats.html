@@ -105,13 +105,13 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
   <div class="kpis" id="kpis"></div>
   <section class="panel" style="margin-bottom: 14px">
     <h2>Hourly active users</h2>
-    <p class="hint">Unique people (IPs) who opened the site or joined a game in each UTC hour — quiet hours show as zero</p>
+    <p class="hint">Unique IPs that opened the site or joined a game, one bar per UTC hour in this window. Quiet hours are zero. The newest hour is on the right, and it is still filling in.</p>
     <canvas id="activeHourChart" class="tall" width="1000" height="280"></canvas>
   </section>
   <div class="grid">
     <section class="panel">
       <h2>All traffic by hour</h2>
-      <p class="hint">Unique IPs per UTC hour including asset requests</p>
+      <p class="hint">Unique IPs per UTC hour, including images and other files. Same hours as the chart above.</p>
       <canvas id="hourChart" width="720" height="220"></canvas>
     </section>
     <section class="panel">
@@ -120,8 +120,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
       <div class="houses" id="houses"></div>
     </section>
     <section class="panel" style="grid-column: 1 / -1">
-      <h2>Distinct visitors by day</h2>
-      <p class="hint">Unique IPs per UTC day since logging began</p>
+      <h2>Unique IPs by day</h2>
+      <p class="hint">Every address that requested anything that UTC day, including files and scans. Homepage visitors are the Distinct visitors number above. Today’s bar only covers the hours so far.</p>
       <canvas id="dayChart" width="1000" height="220"></canvas>
     </section>
   </div>
@@ -264,8 +264,14 @@ function drawBars(canvas, series, color, opts) {
     return;
   }
   const max = Math.max(1, ...series.map(valOf));
-  const gap = series.length > 48 ? 1 : series.length > 24 ? 2 : 4;
-  const barW = Math.max(3, (w - gap * (series.length - 1)) / series.length);
+  let gap = series.length > 48 ? 1 : series.length > 24 ? 2 : 4;
+  let barW = (w - gap * Math.max(0, series.length - 1)) / series.length;
+  // Always fit the whole series. A minimum bar width used to push the
+  // newest hours past the right edge, so they never got drawn.
+  if (!(barW > 0.4)) {
+    gap = 0;
+    barW = w / series.length;
+  }
   series.forEach((d, i) => {
     const v = valOf(d);
     const bh = (v / max) * h;
@@ -285,8 +291,8 @@ function drawBars(canvas, series, color, opts) {
   ctx.font = "700 11px 'Baloo 2', system-ui";
   ctx.fillText(String(max), 4, pad.t + 10);
   ctx.fillText("0", 4, pad.t + h);
-  // X labels: first, middle, last hour (short HH:00 when dense)
-  const label = (t) => (series.length > 18 ? t.slice(11, 16) : t);
+  // X labels: first, middle, last. Keep the date once a chart spans more than a day.
+  const label = (t) => (series.length > 18 ? t.slice(5, 16) : t);
   const first = label(series[0].t);
   const mid = label(series[Math.floor(series.length / 2)].t);
   const last = label(series[series.length - 1].t);

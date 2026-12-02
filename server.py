@@ -213,36 +213,41 @@ def collect_stats(window="all"):
                 else:
                     other += 1
 
-    def _fill_hours(active_map, start_ts, end_ts):
-        """Continuous hourly series with zeros for quiet hours."""
+    def _fill_slots(bucket_map, start_ts, end_ts, step, fmt):
+        """Continuous UTC series. Quiet slots stay, with a zero, so the axis is not compressed."""
         if start_ts is None or end_ts is None:
             return []
-        # Align to hour boundaries (UTC)
-        t0 = int(start_ts) - (int(start_ts) % 3600)
-        t1 = int(end_ts) - (int(end_ts) % 3600)
+        t0 = int(start_ts) - (int(start_ts) % step)
+        t1 = int(end_ts) - (int(end_ts) % step)
         if since is not None:
-            t0 = max(t0, int(since) - (int(since) % 3600))
+            t0 = max(t0, int(since) - (int(since) % step))
         out = []
         t = t0
-        # Cap length so the chart stays readable
-        max_buckets = 72 if since is None else 24 * 31
-        while t <= t1 and len(out) < max_buckets:
-            label = time.strftime("%Y-%m-%d %H:00", time.gmtime(t))
-            out.append({"t": label, "users": len(active_map.get(label, ())), "distinct": len(active_map.get(label, ()))})
-            t += 3600
+        # Hourly charts cover the recent 120 days; daily charts cover much longer.
+        # The cap is applied after the walk so a long history keeps its newest slots.
+        cap = 24 * 120 if step == 3600 else 4000
+        while t <= t1:
+            label = time.strftime(fmt, time.gmtime(t))
+            n = len(bucket_map.get(label, ()))
+            out.append({"t": label, "users": n, "distinct": n})
+            t += step
+            if len(out) > 24 * 5000:
+                break
+        if len(out) > cap:
+            out = out[-cap:]
         return out
 
-    end_bound = last_ts if last_ts is not None else _wall()
+    # Through the current hour, so a quiet stretch at the end shows as zero
+    # instead of the chart stopping at the last request.
+    end_bound = _wall()
+    if last_ts is not None and last_ts > end_bound:
+        end_bound = last_ts
     start_bound = first_ts if first_ts is not None else end_bound
     if since is not None:
         start_bound = since
-    hourly_active = _fill_hours(by_hour_active, start_bound, end_bound)
-    hour_series = [{"t": k, "distinct": len(by_hour[k])} for k in sorted(by_hour)]
-    day_series = [{"t": k, "distinct": len(by_day[k])} for k in sorted(by_day)]
-    if since is None and len(hour_series) > 72:
-        hour_series = hour_series[-72:]
-    if since is None and len(hourly_active) > 72:
-        hourly_active = hourly_active[-72:]
+    hourly_active = _fill_slots(by_hour_active, start_bound, end_bound, 3600, "%Y-%m-%d %H:00")
+    hour_series = _fill_slots(by_hour, start_bound, end_bound, 3600, "%Y-%m-%d %H:00")
+    day_series = _fill_slots(by_day, start_bound, end_bound, 86400, "%Y-%m-%d")
 
     payload = {
         "window": cache_key,

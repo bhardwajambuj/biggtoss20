@@ -106,6 +106,36 @@ class AccessLogFingerprintTests(unittest.TestCase):
         after = {p.name: _fingerprint(p) for p in (self.access, self.rotated, self.gz)}
         self.assertEqual(before, after)
 
+    def test_hourly_chart_keeps_quiet_hours_and_the_latest_hour(self) -> None:
+        """A long history must not drop the newest hours or skip a quiet one."""
+        base = time.time()
+        skip = 40
+        hours = 90
+        for i in range(hours):
+            if i == skip:
+                continue
+            _write_access_line(self.access, base - (hours - 1 - i) * 3600, "/", "203.0.113.10")
+        self.server._stats_cache.clear()
+        payload = self.server.collect_stats("all")
+        series = payload["hourly_active"]
+        traffic = payload["by_hour"]
+        earliest = time.strftime("%Y-%m-%d %H:00", time.gmtime(base - (hours - 1) * 3600))
+        latest = time.strftime("%Y-%m-%d %H:00", time.gmtime(base))
+        skipped = time.strftime("%Y-%m-%d %H:00", time.gmtime(base - (hours - 1 - skip) * 3600))
+        self.assertEqual(series[0]["t"], earliest)
+        self.assertEqual(series[-1]["t"], latest)
+        self.assertGreaterEqual(len(series), hours)
+        self.assertEqual([row["t"] for row in traffic], [row["t"] for row in series])
+        gap = next(row for row in series if row["t"] == skipped)
+        self.assertEqual(gap["users"], 0)
+        self.assertNotIn("203.0.113.10", json.dumps(payload))
+
+        self.server._stats_cache.clear()
+        day = self.server.collect_stats("24h")
+        self.assertEqual(day["hourly_active"][-1]["t"], latest)
+        self.assertLessEqual(len(day["hourly_active"]), 25)
+        self.assertNotEqual(day["hourly_active"][0]["t"], earliest)
+
 
 class PlaylogAppendOnlyTests(unittest.TestCase):
     """playlog must append; existing session history must survive open_log."""
@@ -209,7 +239,6 @@ class LoggingRetentionConfigTests(unittest.TestCase):
 
     MIN_ROLL_KEEP = 2000
     MIN_ROLL_KEEP_HOURS = 876000  # ~100 years
-    MIN_LOGROTATE = 9999
 
     def test_caddyfile_retention_floor(self) -> None:
         text = (DEPLOY / "Caddyfile.production").read_text(encoding="utf-8")
@@ -224,9 +253,14 @@ class LoggingRetentionConfigTests(unittest.TestCase):
     def test_logrotate_never_deletes_by_age(self) -> None:
         text = (DEPLOY / "logrotate.caddy-bigtoss").read_text(encoding="utf-8")
         self.assertNotRegex(text, r"\bmaxage\b")
-        rotates = [int(x) for x in re.findall(r"^\s*rotate\s+(\d+)", text, re.M)]
-        self.assertTrue(rotates)
-        self.assertTrue(all(r >= self.MIN_LOGROTATE for r in rotates), rotates)
+        self.assertNotRegex(text, r"\bcopytruncate\b")
+        self.assertNotRegex(text, r"\bshred\b")
+        # A rotate block renames the live file out from under Caddy, which
+        # drops new traffic out of the stats charts. Caddy keeps the archives.
+        self.assertIsNone(
+            re.search(r"^\s*/var/log/caddy/access\.log\s*\{", text, re.M),
+            "logrotate must not rename the live Caddy access log",
+        )
 
 
 class RepoSourceSafetyTests(unittest.TestCase):
