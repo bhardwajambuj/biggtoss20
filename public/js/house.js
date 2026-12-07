@@ -745,7 +745,7 @@ function makeBag(p) {
 export class House {
   constructor(world, cast) {
     this.world = world;
-    const coarse = matchMedia('(pointer: coarse)').matches;
+    const coarse = matchMedia('(pointer: coarse)').matches || document.documentElement.classList.contains('mobile');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // Floor layer: one big canvas, kept under ~11M pixels for phones.
     this.fs = coarse ? 1 : dpr > 1.2 ? 1.5 : 1;

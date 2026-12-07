@@ -710,7 +710,7 @@ function buildHud(swapped) {
   });
   updateHud();
   if (swapped) return;
-  if (!matchMedia('(pointer: coarse)').matches) toast('WASD to move · F or click to slap · Space jumps (dodge slaps, hop onto beds, sofas and tables) · E to sit', 5600);
+  if (!matchMedia('(pointer: coarse)').matches && !document.documentElement.classList.contains('mobile')) toast('WASD to move · F or click to slap · Space jumps (dodge slaps, hop onto beds, sofas and tables) · E to sit', 5600);
 }
 
 function drawMinimap() {
