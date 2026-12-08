@@ -38,6 +38,18 @@ h1 span { color: var(--pink); }
 .tools button.on { background: var(--gold); color: var(--ink); }
 .back { text-decoration: none; display: inline-block; background: var(--pink); color: #fff; }
 .note { margin: 0 0 18px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.warn-box {
+  margin: 0 0 18px; padding: 14px 16px; border-radius: 16px;
+  border: 2px solid var(--pink); background: rgba(255,61,110,.12);
+  color: var(--cream); font-size: 14px; font-weight: 600; line-height: 1.45;
+}
+.warn-box[hidden] { display: none; }
+.warn-box strong {
+  display: block; margin-bottom: 6px; color: var(--gold);
+  font-size: 15px; font-weight: 800; letter-spacing: .01em;
+}
+.warn-box ul { margin: 0; padding-left: 20px; }
+.warn-box li { margin: 3px 0; overflow-wrap: anywhere; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .kpi {
   background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px;
@@ -102,6 +114,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
     </div>
   </header>
   <p class="note" id="note">Loading…</p>
+  <div id="healthWarn" class="warn-box" role="alert" hidden></div>
   <div class="kpis" id="kpis"></div>
   <section class="panel" style="margin-bottom: 14px">
     <h2>Hourly active users</h2>
@@ -303,9 +316,43 @@ function drawBars(canvas, series, color, opts) {
   ctx.fillText(last, pad.l + w - tw, cssH - 12);
 }
 
+function renderHealth(health) {
+  const box = $("#healthWarn");
+  if (!box) return;
+  if (!health || typeof health !== "object") {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  const warnings = Array.isArray(health.warnings) ? health.warnings.filter(Boolean) : [];
+  const unreadable = Array.isArray(health.unreadable_files) ? health.unreadable_files.filter(Boolean) : [];
+  const unmatched = Array.isArray(health.unmatched_files) ? health.unmatched_files.filter(Boolean) : [];
+  const corrupt = Array.isArray(health.corrupt_files) ? health.corrupt_files.filter(Boolean) : [];
+  const gapDays = Array.isArray(health.gap_days) ? health.gap_days.filter(Boolean) : [];
+  const hasDetails = unreadable.length || unmatched.length || corrupt.length || gapDays.length;
+  const isWarn = (health.status && health.status !== "ok") || warnings.length > 0 || hasDetails;
+  if (!isWarn) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  const items = warnings.slice();
+  if (!items.length) {
+    if (unreadable.length) items.push(`Unreadable log file${unreadable.length === 1 ? "" : "s"} (${unreadable.length}): ${unreadable.join(", ")}`);
+    if (unmatched.length) items.push(`Unmatched log file${unmatched.length === 1 ? "" : "s"} (${unmatched.length}): ${unmatched.join(", ")}`);
+    if (corrupt.length) items.push(`Corrupt log file${corrupt.length === 1 ? "" : "s"} (${corrupt.length}): ${corrupt.join(", ")}`);
+    if (gapDays.length) items.push(`Missing traffic day${gapDays.length === 1 ? "" : "s"} (${gapDays.length}): ${gapDays.join(", ")}`);
+    if (!items.length && health.bad_lines) items.push(`Skipped ${health.bad_lines} malformed log line${health.bad_lines === 1 ? "" : "s"}.`);
+    if (!items.length) items.push(`Log health reported status "${health.status}".`);
+  }
+  box.innerHTML = `<strong>Log health warning — some traffic may be missing from the charts</strong><ul>${items.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`;
+  box.hidden = false;
+}
+
 function render(data) {
   const live = data.live || {};
   $("#note").textContent = data.logging_since_note || "";
+  renderHealth(data.health);
   $("#kpis").innerHTML = [
     ["live", live.online || 0, "Live players"],
     ["", data.distinct_visitors || 0, "Distinct visitors"],
@@ -338,7 +385,18 @@ function render(data) {
   drawBars($("#dayChart"), data.by_day || [], "#ff3d6e");
   renderPlay(data.play);
   const bk = data.play && data.play.backup;
-  $("#foot").textContent = `Window ${data.window} · events ${data.events} · log ${fmt(data.from)} → ${fmt(data.to)} · refreshed ${fmt(data.generated_at)}`
+  const logFilesText = typeof data.log_files === "number"
+    ? ` · ${data.log_files} log file${data.log_files === 1 ? "" : "s"}`
+    : "";
+  const dbMode = data.health && data.health.db_mode;
+  const engine = data.stats_engine;
+  const engineLabel = engine && dbMode && engine !== dbMode
+    ? `${engine} (${dbMode})`
+    : (dbMode || engine);
+  const engineText = engineLabel
+    ? ` · ${engineLabel === "sqlite" || engineLabel === "memory" ? engineLabel + " index" : engineLabel}`
+    : "";
+  $("#foot").textContent = `Window ${data.window} · events ${data.events}${logFilesText}${engineText} · log ${fmt(data.from)} → ${fmt(data.to)} · refreshed ${fmt(data.generated_at)}`
     + (data.play && data.play.schema ? ` · play data format v${data.play.schema}` + (bk ? `, logs backed up before it went live: ${bk.name} (${bk.files} file${bk.files === 1 ? "" : "s"})` : "") : "");
 }
 
@@ -348,7 +406,7 @@ async function load() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     render(await r.json());
   } catch (e) {
-    $("#note").innerHTML = `<span class="err">Could not load stats: ${e.message}</span>`;
+    $("#note").innerHTML = `<span class="err">Could not load stats: ${esc(e.message)}</span>`;
   }
 }
 

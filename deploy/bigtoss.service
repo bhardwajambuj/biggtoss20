@@ -1,0 +1,31 @@
+[Unit]
+Description=Bigg Toss multiplayer game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bigtoss
+Group=bigtoss
+SupplementaryGroups=caddy
+WorkingDirectory=/opt/bigtoss
+StateDirectory=bigtoss
+StateDirectoryMode=0750
+Environment=PORT=8020
+Environment=HOST=127.0.0.1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=SESSION_LOG=/var/lib/bigtoss/sessions.jsonl
+Environment=STATS_DB=/var/lib/bigtoss/stats.db
+Environment=ACCESS_LOG=/var/log/caddy/access.log
+ExecStart=/usr/bin/python3 /opt/bigtoss/server.py
+Restart=always
+RestartSec=2
+LimitNOFILE=16384
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ReadOnlyPaths=-/var/log/caddy
+
+[Install]
+WantedBy=multi-user.target

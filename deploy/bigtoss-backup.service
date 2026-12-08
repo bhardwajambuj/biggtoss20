@@ -1,0 +1,24 @@
+[Unit]
+Description=Bigg Toss daily verified backup of play history and Caddy access logs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=bigtoss
+Group=bigtoss
+SupplementaryGroups=caddy
+StateDirectory=bigtoss
+StateDirectoryMode=0750
+Environment=APP_DIR=/opt/bigtoss
+Environment=SESSION_LOG=/var/lib/bigtoss/sessions.jsonl
+Environment=ACCESS_LOG=/var/log/caddy/access.log
+Environment=BACKUP_DEST=/var/lib/bigtoss/backups
+EnvironmentFile=-/etc/default/bigtoss-backup
+ExecStart=/usr/local/bin/bigtoss-backup
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ReadOnlyPaths=/var/log/caddy
+Nice=10
+IOSchedulingClass=idle

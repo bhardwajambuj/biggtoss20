@@ -8,6 +8,8 @@ These tests must pass before deploy. They check that:
 
 from __future__ import annotations
 
+import asyncio
+import calendar
 import gzip
 import hashlib
 import json
@@ -70,18 +72,30 @@ class AccessLogFingerprintTests(unittest.TestCase):
 
         # Import after env is set so ACCESS_LOG is picked up at module load…
         # server.py reads ACCESS_LOG at import time — patch the module attribute.
+        import playlog
         import server
+        self.playlog = playlog
         self.server = server
         self._old_log = server.ACCESS_LOG
+        self._old_stats_db = server.STATS_DB
         self._old_cache = dict(server._stats_cache)
+        self._old_sessions = list(playlog.SESSIONS)
+        self._old_active = dict(playlog.ACTIVE)
         server.ACCESS_LOG = str(self.access)
+        server.STATS_DB = ""
         server._stats_cache.clear()
+        playlog.SESSIONS = []
+        playlog.ACTIVE = {}
         self.addCleanup(self._restore)
 
     def _restore(self) -> None:
+        self.server._close_stats_store()
         self.server.ACCESS_LOG = self._old_log
+        self.server.STATS_DB = self._old_stats_db
         self.server._stats_cache.clear()
         self.server._stats_cache.update(self._old_cache)
+        self.playlog.SESSIONS = self._old_sessions
+        self.playlog.ACTIVE = self._old_active
 
     def test_collect_stats_does_not_modify_any_log_files(self) -> None:
         before = {p.name: _fingerprint(p) for p in (self.access, self.rotated, self.gz)}
@@ -135,6 +149,171 @@ class AccessLogFingerprintTests(unittest.TestCase):
         self.assertEqual(day["hourly_active"][-1]["t"], latest)
         self.assertLessEqual(len(day["hourly_active"]), 25)
         self.assertNotEqual(day["hourly_active"][0]["t"], earliest)
+
+    def test_caddy_rolled_archive_included_and_byte_identical(self) -> None:
+        """Caddy-rolled .log.gz archives must be discovered, counted, and never modified."""
+        rolled = self.log_dir / "access-2026-12-07T14-50-31.850-size.log.gz"
+        with gzip.open(rolled, "wt", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "ts": time.time() - 259200,
+                "status": 200,
+                "request": {"client_ip": "5.5.5.5", "uri": "/", "method": "GET", "host": "biggtoss.com"},
+            }) + "\n")
+
+        targets = (self.access, self.rotated, self.gz, rolled)
+        before = {p.name: _fingerprint(p) for p in targets}
+        self.assertIn(str(rolled), self.server._access_log_paths())
+
+        self.server._stats_cache.clear()
+        payload = self.server.collect_stats("all")
+        after = {p.name: _fingerprint(p) for p in targets}
+
+        self.assertEqual(before, after, "collect_stats must not alter Caddy-rolled archives")
+        self.assertEqual(payload["log_files"], 4)
+        self.assertEqual(payload["pages"], 4)
+        self.assertNotIn("5.5.5.5", json.dumps(payload))
+
+    def test_collect_stats_health_ok_when_all_files_readable_and_matched(self) -> None:
+        """Healthy access-log directory reports health.status == 'ok' with no warnings."""
+        self.server._stats_cache.clear()
+        payload = self.server.collect_stats("all")
+        self.assertIn("health", payload)
+        health = payload["health"]
+        self.assertEqual(health["status"], "ok")
+        self.assertEqual(health["warnings"], [])
+        self.assertEqual(health["unreadable_files"], [])
+        self.assertEqual(health["unmatched_files"], [])
+        self.assertEqual(health["corrupt_files"], [])
+        self.assertEqual(health["gap_days"], [])
+        self.assertEqual(health["db_mode"], "memory")
+
+    def test_unreadable_and_unmatched_files_warn_without_modifying_files(self) -> None:
+        """Unreadable or unmatched non-empty files surface health warnings safely."""
+        stray = self.log_dir / "other_service.log"
+        stray.write_bytes(b"unmatched non-empty file\n")
+
+        locked = None
+        if os.geteuid() != 0:
+            locked = self.log_dir / "access.log-2026-11-24"
+            _write_access_line(locked, time.time() - 345600, "/", "6.6.6.6")
+            locked_before = _fingerprint(locked)
+            os.chmod(locked, 0o000)
+            self.addCleanup(lambda p=locked: os.chmod(p, 0o644) if p.exists() else None)
+
+        readable_targets = (self.access, self.rotated, self.gz, stray)
+        before = {p.name: _fingerprint(p) for p in readable_targets}
+
+        self.server._stats_cache.clear()
+        payload = self.server.collect_stats("all")
+        after = {p.name: _fingerprint(p) for p in readable_targets}
+
+        self.assertEqual(before, after, "collect_stats must not modify files even on health warnings")
+        health = payload["health"]
+        self.assertEqual(health["status"], "warn")
+        self.assertIn(stray.name, health["unmatched_files"])
+        self.assertTrue(health["warnings"])
+
+        if locked is not None:
+            self.assertIn(locked.name, health["unreadable_files"])
+            os.chmod(locked, 0o644)
+            self.assertEqual(locked_before["sha256"], _fingerprint(locked)["sha256"])
+            self.assertEqual(locked_before["size"], _fingerprint(locked)["size"])
+
+    def test_playlog_gap_days_surface_in_health(self) -> None:
+        """Days with playlog visits and 0 access-log events surface in health.gap_days."""
+        gap_day = "2026-11-28"
+        gap_ts = float(calendar.timegm((2026, 11, 28, 12, 0, 0, 0, 0, 0)))
+        self.playlog.SESSIONS = [
+            {
+                "sid": "gap-1",
+                "ts": gap_ts,
+                "u": "abcdefghijkl",
+                "house": "AAAAA",
+                "pub": 1,
+                "char": "X",
+                "dur": 120.0,
+                "segs": [(gap_ts, "X")],
+            }
+        ]
+
+        self.server._stats_cache.clear()
+        payload = self.server.collect_stats("all")
+        health = payload["health"]
+        self.assertEqual(health["status"], "warn")
+        self.assertIn(gap_day, health["gap_days"])
+        self.assertTrue(any(gap_day in w for w in health["warnings"]))
+        self.assertEqual(payload["play"]["visits"], 1)
+
+    def test_api_stats_async_handle_end_to_end(self) -> None:
+        """Async handle() serves /api/stats off the event loop with noindex headers and valid JSON."""
+        class _AsyncDummyWriter:
+            def __init__(self) -> None:
+                self.buf = bytearray()
+                self.closed = False
+
+            def write(self, data: bytes) -> None:
+                self.buf.extend(data)
+
+            async def drain(self) -> None:
+                await asyncio.sleep(0)
+
+            def close(self) -> None:
+                self.closed = True
+
+            def parse(self):
+                head, _, body = bytes(self.buf).partition(b"\r\n\r\n")
+                lines = head.decode("latin1").split("\r\n")
+                status = lines[0]
+                hdrs = {}
+                for line in lines[1:]:
+                    k, _, v = line.partition(":")
+                    hdrs[k.strip().lower()] = v.strip()
+                return status, hdrs, body
+
+        async def _run():
+            reader = asyncio.StreamReader()
+            reader.feed_data(b"GET /api/stats?window=all HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            reader.feed_eof()
+            writer = _AsyncDummyWriter()
+            ticks = []
+
+            async def _ticker():
+                for i in range(3):
+                    ticks.append(i)
+                    await asyncio.sleep(0)
+
+            await asyncio.gather(self.server.handle(reader, writer), _ticker())
+            self.assertEqual(len(ticks), 3)
+            self.assertTrue(writer.closed)
+            status, hdrs, body = writer.parse()
+
+            reader_head = asyncio.StreamReader()
+            reader_head.feed_data(b"HEAD /api/stats?window=24h HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            reader_head.feed_eof()
+            writer_head = _AsyncDummyWriter()
+            await self.server.handle(reader_head, writer_head)
+            head_status, head_hdrs, head_body = writer_head.parse()
+            return status, hdrs, body, head_status, head_hdrs, head_body
+
+        self.server._stats_cache.clear()
+        status, hdrs, body, head_status, head_hdrs, head_body = asyncio.run(_run())
+
+        self.assertEqual(status, "HTTP/1.1 200 OK")
+        self.assertEqual(hdrs.get("x-robots-tag"), "noindex, nofollow")
+        self.assertIn("application/json", hdrs.get("content-type", ""))
+        text = body.decode("utf-8")
+        data = json.loads(text)
+        self.assertEqual(data["window"], "all")
+        self.assertEqual(data["log_files"], 3)
+        self.assertEqual(data["health"]["status"], "ok")
+        self.assertIn("live", data)
+        self.assertIn("play", data)
+        for ip in ("1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"):
+            self.assertNotIn(ip, text)
+
+        self.assertEqual(head_status, "HTTP/1.1 200 OK")
+        self.assertEqual(head_hdrs.get("x-robots-tag"), "noindex, nofollow")
+        self.assertEqual(head_body, b"")
 
 
 class PlaylogAppendOnlyTests(unittest.TestCase):

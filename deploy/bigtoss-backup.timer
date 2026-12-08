@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily backup timer for Bigg Toss stats and play history
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=bigtoss-backup.service
+
+[Install]
+WantedBy=timers.target

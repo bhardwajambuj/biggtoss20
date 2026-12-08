@@ -18,10 +18,13 @@ import random
 import re
 import signal
 import struct
+import threading
 import time
 from urllib.parse import urlsplit, unquote
 
+import backup_logs
 import playlog
+import stats_store
 import world
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
@@ -69,9 +72,14 @@ MIME = {
 }
 
 # Caddy access logs (JSON lines). Override for local/dev.
-ACCESS_LOG = os.environ.get("ACCESS_LOG", "/var/log/caddy/access.log")
+_DEFAULT_ACCESS_LOG = os.environ.get("ACCESS_LOG", "/var/log/caddy/access.log")
+ACCESS_LOG = _DEFAULT_ACCESS_LOG
+STATS_DB = os.environ.get("STATS_DB", "")
 _STATS_SKIP = {"/stats", "/api/stats", "/healthz", "/favicon.ico"}
 _stats_cache = {}  # window -> (expires_at, payload)
+_stats_store_lock = threading.Lock()
+_stats_store = None
+_stats_store_key = None
 
 
 def now():
@@ -84,28 +92,60 @@ def _wall():
 
 def _parse_stats_window(raw):
     """Return earliest unix ts to include, or None for all history."""
-    if not raw or raw in ("all", "forever", "history"):
-        return None
-    units = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
-    if len(raw) < 2 or raw[-1] not in units:
-        return _wall() - 86400
-    try:
-        return _wall() - float(raw[:-1]) * units[raw[-1]]
-    except ValueError:
-        return _wall() - 86400
+    return stats_store.parse_window(raw, now_ts=_wall())
 
 
 def _access_log_paths():
-    import glob
-    base = ACCESS_LOG
-    paths = sorted(glob.glob(base + "*"))
-    return [p for p in paths if os.path.isfile(p)]
+    return backup_logs.log_files(ACCESS_LOG)
 
 
 def _open_access_log(path):
     if path.endswith(".gz"):
         return gzip.open(path, "rt", encoding="utf-8", errors="replace")
     return open(path, "rt", encoding="utf-8", errors="replace")
+
+
+def _resolve_stats_db_path(access_log):
+    if access_log != _DEFAULT_ACCESS_LOG and not STATS_DB:
+        return ":memory:"
+    if STATS_DB:
+        return STATS_DB
+    if playlog.path:
+        return os.path.join(os.path.dirname(os.path.abspath(playlog.path)), "stats.db")
+    return ":memory:"
+
+
+def _get_stats_store():
+    global _stats_store, _stats_store_key
+    access_log = ACCESS_LOG
+    db_path = _resolve_stats_db_path(access_log)
+    key = (os.path.abspath(access_log) if access_log else "", db_path)
+    with _stats_store_lock:
+        if _stats_store is not None and _stats_store_key == key:
+            return _stats_store
+        old = _stats_store
+        _stats_store = stats_store.StatsStore(access_log, db_path=db_path)
+        _stats_store_key = key
+    if old is not None:
+        old.close()
+    return _stats_store
+
+
+def _close_stats_store():
+    global _stats_store, _stats_store_key
+    with _stats_store_lock:
+        old = _stats_store
+        _stats_store = None
+        _stats_store_key = None
+    if old is not None:
+        old.close()
+
+
+def _warm_stats_store():
+    try:
+        _get_stats_store().refresh()
+    except Exception as ex:
+        print("stats store warmup error: %r" % (ex,), flush=True)
 
 
 def live_snapshot():
@@ -138,137 +178,48 @@ def live_snapshot():
     }
 
 
+def _collect_stats_blocking(window, play_summary, now_ts):
+    store = _get_stats_store()
+    payload = store.collect(window, play_stats=play_summary, now_ts=now_ts)
+    payload["play"] = play_summary
+    return payload
+
+
 def collect_stats(window="all"):
     """Aggregate Caddy access logs. Public payload never includes raw IPs."""
-    since = _parse_stats_window(window)
+    now_ts = _wall()
     cache_key = window or "all"
     hit = _stats_cache.get(cache_key)
-    if hit and hit[0] > _wall():
+    if hit and hit[0] > now_ts:
         payload = dict(hit[1])
         payload["live"] = live_snapshot()
         return payload
 
-    pages = 0
-    games = 0
-    other = 0
-    page_ips = set()
-    game_ips = set()
-    all_ips = set()
-    by_hour = {}
-    by_hour_active = {}  # page load or game join only
-    by_day = {}
-    first_ts = last_ts = None
-    events = 0
-    paths = _access_log_paths()
+    since = stats_store.parse_window(window, now_ts=now_ts)
+    play_summary = playlog.stats(since)
+    payload = _collect_stats_blocking(window, play_summary, now_ts)
+    _stats_cache[cache_key] = (_wall() + 8, payload)
+    out = dict(payload)
+    out["live"] = live_snapshot()
+    return out
 
-    for path in paths:
-        try:
-            fh = _open_access_log(path)
-        except OSError:
-            continue
-        with fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    e = json.loads(line)
-                except ValueError:
-                    continue
-                ts = e.get("ts")
-                if not isinstance(ts, (int, float)):
-                    continue
-                if since is not None and ts < since:
-                    continue
-                req = e.get("request") or {}
-                uri = (req.get("uri") or "/").split("?")[0]
-                if uri in _STATS_SKIP or uri.startswith("/apple-touch"):
-                    continue
-                status = int(e.get("status") or 0)
-                ip = (req.get("client_ip") or req.get("remote_ip") or "").split("%")[0]
-                # strip IPv6-mapped prefix if present
-                if ip.startswith("::ffff:"):
-                    ip = ip[7:]
-                events += 1
-                first_ts = ts if first_ts is None else min(first_ts, ts)
-                last_ts = ts if last_ts is None else max(last_ts, ts)
-                hour = time.strftime("%Y-%m-%d %H:00", time.gmtime(ts))
-                day = time.strftime("%Y-%m-%d", time.gmtime(ts))
-                if ip:
-                    all_ips.add(ip)
-                    by_hour.setdefault(hour, set()).add(ip)
-                    by_day.setdefault(day, set()).add(ip)
-                is_page = uri in ("/", "") and status < 400
-                is_game = uri.startswith("/ws") and status in (101, 200)
-                if is_page:
-                    pages += 1
-                    if ip:
-                        page_ips.add(ip)
-                        by_hour_active.setdefault(hour, set()).add(ip)
-                elif is_game:
-                    games += 1
-                    if ip:
-                        game_ips.add(ip)
-                        by_hour_active.setdefault(hour, set()).add(ip)
-                else:
-                    other += 1
 
-    def _fill_slots(bucket_map, start_ts, end_ts, step, fmt):
-        """Continuous UTC series. Quiet slots stay, with a zero, so the axis is not compressed."""
-        if start_ts is None or end_ts is None:
-            return []
-        t0 = int(start_ts) - (int(start_ts) % step)
-        t1 = int(end_ts) - (int(end_ts) % step)
-        if since is not None:
-            t0 = max(t0, int(since) - (int(since) % step))
-        out = []
-        t = t0
-        # Hourly charts cover the recent 120 days; daily charts cover much longer.
-        # The cap is applied after the walk so a long history keeps its newest slots.
-        cap = 24 * 120 if step == 3600 else 4000
-        while t <= t1:
-            label = time.strftime(fmt, time.gmtime(t))
-            n = len(bucket_map.get(label, ()))
-            out.append({"t": label, "users": n, "distinct": n})
-            t += step
-            if len(out) > 24 * 5000:
-                break
-        if len(out) > cap:
-            out = out[-cap:]
-        return out
+async def _collect_stats_async(window="all"):
+    """Async wrapper for /api/stats: keeps disk/gzip/SQLite work off the event loop."""
+    now_ts = _wall()
+    cache_key = window or "all"
+    hit = _stats_cache.get(cache_key)
+    if hit and hit[0] > now_ts:
+        payload = dict(hit[1])
+        payload["live"] = live_snapshot()
+        return payload
 
-    # Through the current hour, so a quiet stretch at the end shows as zero
-    # instead of the chart stopping at the last request.
-    end_bound = _wall()
-    if last_ts is not None and last_ts > end_bound:
-        end_bound = last_ts
-    start_bound = first_ts if first_ts is not None else end_bound
-    if since is not None:
-        start_bound = since
-    hourly_active = _fill_slots(by_hour_active, start_bound, end_bound, 3600, "%Y-%m-%d %H:00")
-    hour_series = _fill_slots(by_hour, start_bound, end_bound, 3600, "%Y-%m-%d %H:00")
-    day_series = _fill_slots(by_day, start_bound, end_bound, 86400, "%Y-%m-%d")
-
-    payload = {
-        "window": cache_key,
-        "events": events,
-        "from": int(first_ts) if first_ts else None,
-        "to": int(last_ts) if last_ts else None,
-        "generated_at": int(_wall()),
-        "pages": pages,
-        "distinct_visitors": len(page_ips),
-        "game_sessions": games,
-        "distinct_players": len(game_ips),
-        "distinct_ips": len(all_ips),
-        "other_requests": other,
-        "hourly_active": hourly_active,
-        "by_hour": hour_series,
-        "by_day": day_series,
-        "log_files": len(paths),
-        "logging_since_note": "Access logging started 2026-11-27; earlier traffic was not recorded.",
-        # who joined which house and for how long, from the game's own play log
-        "play": playlog.stats(since),
-    }
+    since = stats_store.parse_window(window, now_ts=now_ts)
+    play_summary = playlog.stats(since)
+    loop = asyncio.get_running_loop()
+    payload = await loop.run_in_executor(
+        None, _collect_stats_blocking, window, play_summary, now_ts
+    )
     _stats_cache[cache_key] = (_wall() + 8, payload)
     out = dict(payload)
     out["live"] = live_snapshot()
@@ -1103,6 +1054,21 @@ def _respond(writer, status, body=b"", ctype="text/plain; charset=utf-8", extra=
     writer.write(hdr.encode() + (b"" if head else body))
 
 
+def _parse_stats_window_param(query):
+    window = "all"
+    for part in (query or "").split("&"):
+        if part.startswith("window="):
+            window = unquote(part.split("=", 1)[1])[:8] or "all"
+            break
+    return window
+
+
+def _respond_api_stats(writer, payload, head=False):
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    return _respond(writer, "200 OK", body, MIME[".json"],
+                    "Cache-Control: no-store\r\nX-Robots-Tag: noindex, nofollow\r\n", head)
+
+
 def serve_static(writer, method, path, headers):
     head = method == "HEAD"
     if method not in ("GET", "HEAD"):
@@ -1110,14 +1076,8 @@ def serve_static(writer, method, path, headers):
     if path == "/healthz":
         return _respond(writer, "200 OK", b"ok", extra="X-Robots-Tag: noindex, nofollow\r\n", head=head)
     if path == "/api/stats":
-        window = "all"
-        for part in (headers.get("x-bt-query") or "").split("&"):
-            if part.startswith("window="):
-                window = unquote(part.split("=", 1)[1])[:8] or "all"
-                break
-        body = json.dumps(collect_stats(window), separators=(",", ":")).encode()
-        return _respond(writer, "200 OK", body, MIME[".json"],
-                        "Cache-Control: no-store\r\nX-Robots-Tag: noindex, nofollow\r\n", head)
+        window = _parse_stats_window_param(headers.get("x-bt-query"))
+        return _respond_api_stats(writer, collect_stats(window), head=head)
     noindex = path in ("/stats", "/stats/", "/stats.html")
     if path in ("/stats", "/stats/"):
         path = "/stats.html"
@@ -1168,6 +1128,11 @@ async def handle(reader, writer):
         headers["x-bt-query"] = split.query or ""
         if path == "/ws" and headers.get("upgrade", "").lower() == "websocket":
             await ws_session(reader, writer, headers)
+        elif path == "/api/stats" and method in ("GET", "HEAD"):
+            window = _parse_stats_window_param(headers.get("x-bt-query"))
+            payload = await _collect_stats_async(window)
+            _respond_api_stats(writer, payload, head=(method == "HEAD"))
+            await writer.drain()
         else:
             serve_static(writer, method, path, headers)
             await writer.drain()
@@ -1209,12 +1174,13 @@ async def main():
               % (playlog.path, len(playlog.SESSIONS), playlog.SCHEMA_VERSION, playlog.backup["name"]), flush=True)
     server = await asyncio.start_server(handle, HOST, PORT)
     print("Bigg Toss house is open: http://localhost:%d" % PORT, flush=True)
+    loop = asyncio.get_running_loop()
+    loop.run_in_executor(None, _warm_stats_store)
     asyncio.ensure_future(game_loop())
     asyncio.ensure_future(playlog_heartbeat())
     # Stop cleanly on a restart or deploy so everyone still playing gets their
     # play time written before the process goes away.
     stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT):
         try:
             loop.add_signal_handler(sig, stop.set)
@@ -1225,6 +1191,7 @@ async def main():
         c.leave()           # writes each player's leave record with their final score
         c.kill()
     playlog.close_all()
+    _close_stats_store()
     server.close()
     try:
         await asyncio.wait_for(server.wait_closed(), 3)
@@ -1239,3 +1206,4 @@ if __name__ == "__main__":
         pass
     finally:
         playlog.close_all()
+        _close_stats_store()
