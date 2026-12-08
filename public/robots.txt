@@ -1,10 +1,44 @@
 # robots.txt for biggtoss.com
-# Search Engine & AI Answer Engine Crawler Directives
+# Search Engine, AdSense & AI Answer Engine Crawler Directives
 
 User-agent: *
 Allow: /
 Allow: /llms.txt
 Allow: /sitemap.xml
+Allow: /ads.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+# Google Search & AdSense Crawlers
+User-agent: Googlebot
+Allow: /
+Allow: /ads.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: Mediapartners-Google
+Allow: /
+Allow: /ads.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: AdsBot-Google
+Allow: /
+Allow: /ads.txt
+Disallow: /stats
+Disallow: /stats/
+Disallow: /api/
+Disallow: /healthz
+
+User-agent: Google-Display-Ads-Bot
+Allow: /
+Allow: /ads.txt
 Disallow: /stats
 Disallow: /stats/
 Disallow: /api/

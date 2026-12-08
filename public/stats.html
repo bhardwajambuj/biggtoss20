@@ -375,8 +375,8 @@ function render(data) {
   } else {
     box.innerHTML = houses.map((h) => `
       <div class="house">
-        <div class="top"><span>House <em>${h.code}</em> ${h.public ? "· public" : "· private"}</span><span>${h.count} live</span></div>
-        <ul>${h.players.map((p) => `<li>${p.nick ? p.nick + " · " : ""}${p.char} · ${p.trp} TRP</li>`).join("")}</ul>
+        <div class="top"><span>House <em>${esc(h.code)}</em> ${h.public ? "· public" : "· private"}</span><span>${esc(h.count)} live</span></div>
+        <ul>${h.players.map((p) => `<li>${p.nick ? esc(p.nick) + " · " : ""}${esc(p.char)} · ${esc(p.trp)} TRP</li>`).join("")}</ul>
       </div>`).join("");
   }
 
@@ -421,7 +421,11 @@ document.querySelectorAll(".tools button[data-w]").forEach((b) => {
 
 load();
 timer = setInterval(load, 12000);
-addEventListener("resize", () => load());
+let resizeTimer = null;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(load, 250);
+});
 </script>
 </body>
 </html>

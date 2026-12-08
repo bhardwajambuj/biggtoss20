@@ -21,7 +21,7 @@ www.biggtoss.com, 129-225-99-227.sslip.io {
 		}
 		format json
 	}
-	redir https://biggtoss.com{uri}
+	redir https://biggtoss.com{uri} permanent
 }
 
 http://129.225.99.227 {
@@ -33,5 +33,5 @@ http://129.225.99.227 {
 		}
 		format json
 	}
-	redir https://biggtoss.com{uri}
+	redir https://biggtoss.com{uri} permanent
 }

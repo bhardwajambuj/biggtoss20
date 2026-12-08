@@ -33,12 +33,26 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 - **Desktop**: `WASD` or Arrow keys to move, `Space` to jump, `F` to slap, `E` to sit/interact, `C` to switch housemate, `M` to mute sound.
 - **Mobile / Touch**: On-screen virtual joystick and `SLAP`, `JUMP`, `SIT`, and `BOL` (dialogue) buttons.
 
-## Key URLs & Resources
+## Pages & Guides
 
-- [Play Bigg Toss](https://biggtoss.com/): Main browser game (public house or private `?h=CODE` rooms).
-- [Sitemap](https://biggtoss.com/sitemap.xml): XML sitemap for search engines.
-- [Robots Directives](https://biggtoss.com/robots.txt): Search and AI crawler rules.
+- [Play Bigg Toss](https://biggtoss.com/): Live Season 20 multiplayer browser game lobby (public houses and private `?h=CODE` friend rooms) plus quick overview and FAQs.
+- [How to Play](https://biggtoss.com/how-to-play): Full rules, desktop and mobile touch controls, TRP scoring breakdown, Jeevandaan lives, and private house setup.
+- [Housemates Directory](https://biggtoss.com/housemates): Complete Season 20 cast guide covering all 18 playable contestants (including 2 wildcards), signature quips, and host Salman Khan.
+- [House Rooms & Map Walkthrough](https://biggtoss.com/rooms): Room-by-room guide to all 8 interconnected Wonderland house zones, interactive seats, the shark pool, and Room 2X pods.
+- [Strategy & TRP Tips](https://biggtoss.com/strategy): Advanced tactics for defending the Teapot Throne, jump-dodging slaps, chaining punching bag combos, and timing Jeevandaan recoveries.
+- [Frequently Asked Questions](https://biggtoss.com/faq): Comprehensive answers on gameplay, browser support, mobile controls, private rooms, sound, and parody disclaimers.
+- [Updates & Changelog](https://biggtoss.com/updates): Release history, Season 20 additions, balance tweaks, and ongoing browser performance improvements.
+- [About Bigg Toss](https://biggtoss.com/about): Story behind the unofficial fan-made browser parody created by `@techieinbangalore` and how the HTML5/WebSocket game works.
+- [Contact](https://biggtoss.com/contact): Reach the creator for feedback, bug reports, media inquiries, or takedown requests at `abvibelabs@gmail.com`.
+- [Privacy Policy](https://biggtoss.com/privacy): How Bigg Toss handles anonymous browser IDs, local storage preferences, server logs, and third-party advertising disclosures.
+- [Terms of Use](https://biggtoss.com/terms): Fan-parody notice, acceptable play guidelines, intellectual property disclaimers, and service terms.
+
+## Technical Resources & Contact
+
+- [Sitemap](https://biggtoss.com/sitemap.xml): XML sitemap listing all canonical public pages.
+- [Robots Directives](https://biggtoss.com/robots.txt): Search engine, AdSense, and AI crawler rules.
 - [Creator Profile](https://www.instagram.com/techieinbangalore/): `@techieinbangalore` on Instagram.
+- **Contact Email**: `abvibelabs@gmail.com`
 
 ## Frequently Asked Questions (FAQ)
 
