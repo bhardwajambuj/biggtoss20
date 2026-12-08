@@ -11,7 +11,7 @@
     "Mere se panga mat lena!",
     "Weekend Ka Vaar pe dekh lenge!"
   ],
-  "ouch": ["Aaah!", "Bigg Boss!!", "Ye kya tha?!", "Oye!", "Thappad?!", "Mummy!", "Violence! Violence!", "Abey!"],
+  "ouch": ["Aaah!", "Bigg Boss!!", "Ye kya tha?!", "Oye!", "Thappad?!", "Mummy!", "Drama! Drama!", "Abey!"],
   "host": {
     "id": "salman", "name": "Salman Khan", "short": "Salman", "host": true,
     "tag": "The host. Roams the house, drops dialogues, cannot be slapped.",

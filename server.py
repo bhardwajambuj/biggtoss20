@@ -20,7 +20,7 @@ import signal
 import struct
 import threading
 import time
-from urllib.parse import urlsplit, unquote
+from urllib.parse import unquote
 
 import backup_logs
 import playlog
@@ -59,7 +59,6 @@ BAG_COMBO_GAP = 1.5   # seconds between punches before a combo resets
 MAX_CLIENTS = 3000
 MAX_HOUSES = 400
 CODE_RE = re.compile(r"^[A-Z0-9]{3,8}$")
-NICK_RE = re.compile(r"[^A-Za-z0-9 _\-]")
 ROOM_WEIGHTS = [("garden", 30), ("living", 26), ("kitchen", 12), ("bed", 12),
                 ("bath", 8), ("conf", 3), ("r20", 4), ("r2x", 5)]
 
@@ -67,9 +66,14 @@ MIME = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8", ".json": "application/json",
     ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
-    ".ico": "image/x-icon", ".webmanifest": "application/manifest+json",
+    ".webp": "image/webp", ".ico": "image/x-icon",
+    ".webmanifest": "application/manifest+json",
     ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 }
+_STATIC_ASSET_EXTS = {".js", ".css", ".png", ".svg", ".webp", ".webmanifest", ".json"}
+_EXCLUDED_HTML_SLUGS = {"index", "stats", "404"}
+_ADSENSE_RE = re.compile(r"^(?:ca-)?(pub-\d{10,20})\Z")
+_HEAD_CLOSE_RE = re.compile(rb"</head>", re.IGNORECASE)
 
 # Caddy access logs (JSON lines). Override for local/dev.
 _DEFAULT_ACCESS_LOG = os.environ.get("ACCESS_LOG", "/var/log/caddy/access.log")
@@ -163,7 +167,7 @@ def live_snapshot():
             })
         if players:
             houses.append({
-                "code": h.code,
+                "code": playlog._mask(h.code, h.public),
                 "public": bool(h.public),
                 "players": players,
                 "count": len(players),
@@ -891,7 +895,7 @@ class Client:
             return
         idx = CAST_IDS.index(cid)
         code = m.get("house")
-        nick = NICK_RE.sub("", str(m.get("nick") or ""))[:14].strip()
+        nick = ""
         h = None
         if isinstance(code, str) and CODE_RE.match(code):
             h = HOUSES.get(code)
@@ -1047,11 +1051,47 @@ async def ws_session(reader, writer, headers):
 _gz_cache = {}
 
 
-def _respond(writer, status, body=b"", ctype="text/plain; charset=utf-8", extra="", head=False):
-    hdr = ("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: no-cache\r\n"
+def _adsense_pub_id():
+    """Return (ca_pub, pub) tuple if ADSENSE_PUB_ID is valid, else (None, None)."""
+    raw = os.environ.get("ADSENSE_PUB_ID", "").strip()
+    m = _ADSENSE_RE.match(raw)
+    if not m:
+        return None, None
+    pub = m.group(1)
+    return "ca-" + pub, pub
+
+
+def _respond(writer, status, body=b"", ctype="text/plain; charset=utf-8", extra="", head=False, cache_control="no-cache"):
+    hdr = ("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nCache-Control: %s\r\n"
            "X-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n"
-           "Connection: close\r\n%s\r\n" % (status, ctype, len(body), extra))
+           "Connection: close\r\n%s\r\n" % (status, ctype, len(body), cache_control, extra))
     writer.write(hdr.encode() + (b"" if head else body))
+
+
+def _redirect(writer, target, headers, head=False):
+    q = (headers.get("x-bt-query") or "").replace("\r", "").replace("\n", "")
+    loc = "%s?%s" % (target, q) if q else target
+    return _respond(writer, "301 Moved Permanently", b"", extra="Location: %s\r\n" % loc, head=head)
+
+
+def _respond_404(writer, head=False):
+    root_real = os.path.realpath(ROOT)
+    not_found = os.path.realpath(os.path.join(root_real, "404.html"))
+    extra = "X-Robots-Tag: noindex, nofollow\r\n"
+    if not_found.startswith(root_real + os.sep) and os.path.isfile(not_found):
+        with open(not_found, "rb") as f:
+            body = f.read()
+        return _respond(writer, "404 Not Found", body, MIME[".html"], extra=extra, head=head)
+    return _respond(writer, "404 Not Found", b"Not found", extra=extra, head=head)
+
+
+def _resolve_clean_html(root_real, slug):
+    if not slug or "/" in slug or "\\" in slug or "\x00" in slug or slug in _EXCLUDED_HTML_SLUGS or slug in (".", ".."):
+        return None
+    full = os.path.realpath(os.path.join(root_real, slug + ".html"))
+    if full.startswith(root_real + os.sep) and os.path.isfile(full):
+        return full
+    return None
 
 
 def _parse_stats_window_param(query):
@@ -1066,7 +1106,8 @@ def _parse_stats_window_param(query):
 def _respond_api_stats(writer, payload, head=False):
     body = json.dumps(payload, separators=(",", ":")).encode()
     return _respond(writer, "200 OK", body, MIME[".json"],
-                    "Cache-Control: no-store\r\nX-Robots-Tag: noindex, nofollow\r\n", head)
+                    "X-Robots-Tag: noindex, nofollow\r\n", head,
+                    cache_control="no-store")
 
 
 def serve_static(writer, method, path, headers):
@@ -1078,35 +1119,106 @@ def serve_static(writer, method, path, headers):
     if path == "/api/stats":
         window = _parse_stats_window_param(headers.get("x-bt-query"))
         return _respond_api_stats(writer, collect_stats(window), head=head)
-    noindex = path in ("/stats", "/stats/", "/stats.html")
-    if path in ("/stats", "/stats/"):
-        path = "/stats.html"
-    if path == "/favicon.ico":
-        path = "/favicon.svg"
+
+    decoded = unquote(path)
+    for p in (path, decoded):
+        if (
+            not p.startswith("/")
+            or "//" in p
+            or "\\" in p
+            or "\x00" in p
+            or any(seg in (".", "..") for seg in p.split("/"))
+        ):
+            return _respond_404(writer, head=head)
+
+    if decoded == "/index.html":
+        return _redirect(writer, "/", headers, head=head)
+    if decoded in ("/404", "/404/", "/404.html"):
+        return _respond_404(writer, head=head)
+
+    noindex = decoded in ("/stats", "/stats/", "/stats.html")
+    if decoded in ("/stats", "/stats/"):
+        decoded = "/stats.html"
+    if decoded == "/favicon.ico":
+        decoded = "/favicon.svg"
+
+    root_real = os.path.realpath(ROOT)
+
+    if not noindex and decoded.startswith("/") and not decoded.startswith("//"):
+        seg = decoded[1:]
+        if seg.endswith(".html"):
+            slug = seg[:-5]
+            if _resolve_clean_html(root_real, slug):
+                return _redirect(writer, "/" + slug, headers, head=head)
+        elif seg.endswith("/") and len(seg) > 1:
+            slug = seg[:-1]
+            if _resolve_clean_html(root_real, slug):
+                return _redirect(writer, "/" + slug, headers, head=head)
+
     gz_ok = "gzip" in headers.get("accept-encoding", "")
-    if path == "/data/world.json":
+    ca_pub = None
+    cache_control = "no-cache"
+
+    if decoded == "/data/world.json":
         body, ctype, key = WORLD_JSON, MIME[".json"], ("world", len(WORLD_JSON))
+        cache_control = "public, max-age=3600"
+    elif decoded == "/ads.txt":
+        ads_full = os.path.realpath(os.path.join(root_real, "ads.txt"))
+        if ads_full.startswith(root_real + os.sep) and os.path.isfile(ads_full):
+            ctype = MIME[".txt"]
+            with open(ads_full, "rb") as f:
+                body = f.read()
+            key = (ads_full, os.path.getmtime(ads_full))
+        else:
+            _, pub = _adsense_pub_id()
+            if not pub:
+                return _respond_404(writer, head=head)
+            body = ("google.com, %s, DIRECT, f08c47fec0942fa0\n" % pub).encode("utf-8")
+            ctype = MIME[".txt"]
+            ver = int(hashlib.sha1(body).hexdigest()[:12], 16)
+            key = ("ads.txt", ver)
     else:
-        rel = unquote(path).lstrip("/") or "index.html"
-        full = os.path.realpath(os.path.join(ROOT, rel))
-        if not (full == ROOT or full.startswith(ROOT + os.sep)) or not os.path.isfile(full):
-            return _respond(writer, "404 Not Found", b"Not found", head=head)
-        ctype = MIME.get(os.path.splitext(full)[1].lower(), "application/octet-stream")
+        rel = decoded.lstrip("/") or "index.html"
+        full = os.path.realpath(os.path.join(root_real, rel))
+        if not (full.startswith(root_real + os.sep) and os.path.isfile(full)):
+            clean_full = _resolve_clean_html(root_real, decoded[1:]) if decoded.startswith("/") and not decoded.startswith("//") else None
+            if not clean_full:
+                return _respond_404(writer, head=head)
+            full = clean_full
+        rel_real = os.path.relpath(full, root_real)
+        if rel_real == "404.html":
+            return _respond_404(writer, head=head)
+        if rel_real == "stats.html":
+            noindex = True
+        ext = os.path.splitext(full)[1].lower()
+        ctype = MIME.get(ext, "application/octet-stream")
+        cache_control = "public, max-age=3600" if ext in _STATIC_ASSET_EXTS else "no-cache"
         with open(full, "rb") as f:
             body = f.read()
-        key = (full, os.path.getmtime(full))
-    etag = '"%x-%x"' % (int(key[1] * 1000) if isinstance(key[1], float) else key[1], len(body))
+        mtime = os.path.getmtime(full)
+        if ctype.startswith("text/html") and not noindex:
+            ca_pub, _ = _adsense_pub_id()
+            if ca_pub and b"google-adsense-account" not in body.lower():
+                meta = ('<meta name="google-adsense-account" content="%s">\n' % ca_pub).encode("utf-8")
+                body = _HEAD_CLOSE_RE.sub(lambda m: meta + m.group(0), body, count=1)
+        key = (full, mtime, ca_pub) if ca_pub else (full, mtime)
+
+    ver = int(key[1] * 1000) if isinstance(key[1], float) else key[1]
+    if ca_pub:
+        etag = '"%x-%x-%s"' % (ver, len(body), hashlib.sha1(ca_pub.encode("utf-8")).hexdigest()[:8])
+    else:
+        etag = '"%x-%x"' % (ver, len(body))
     extra = "ETag: %s\r\n" % etag
     if noindex:
         extra += "X-Robots-Tag: noindex, nofollow\r\n"
     if headers.get("if-none-match", "").strip() == etag:
-        return _respond(writer, "304 Not Modified", b"", ctype, extra, head=True)
+        return _respond(writer, "304 Not Modified", b"", ctype, extra, head=True, cache_control=cache_control)
     if gz_ok and (ctype.startswith("text/") or "json" in ctype or "svg" in ctype or "xml" in ctype) and len(body) > 600:
         if key not in _gz_cache:
             _gz_cache[key] = gzip.compress(body, 6)
         body = _gz_cache[key]
         extra += "Content-Encoding: gzip\r\nVary: Accept-Encoding\r\n"
-    _respond(writer, "200 OK", body, ctype, extra, head)
+    _respond(writer, "200 OK", body, ctype, extra, head, cache_control=cache_control)
 
 
 async def handle(reader, writer):
@@ -1123,9 +1235,9 @@ async def handle(reader, writer):
                 break
             k, _, v = l.decode("latin1").partition(":")
             headers[k.strip().lower()] = v.strip()
-        split = urlsplit(target)
-        path = split.path
-        headers["x-bt-query"] = split.query or ""
+        raw_no_frag = target.split("#", 1)[0]
+        path, _, query = raw_no_frag.partition("?")
+        headers["x-bt-query"] = query
         if path == "/ws" and headers.get("upgrade", "").lower() == "websocket":
             await ws_session(reader, writer, headers)
         elif path == "/api/stats" and method in ("GET", "HEAD"):

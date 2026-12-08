@@ -346,11 +346,11 @@ function doSay(k) {
 
 // -------------------------------------------------------------------- input
 addEventListener('keydown', (ev) => {
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) ev.preventDefault();
+  if (joined && !switching && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) ev.preventDefault();
   if (ev.repeat) return;
-  if (switching) { if (ev.code === 'Escape' || ev.code === 'KeyC') closeSwitch(); else if (ev.code === 'Enter' && picked >= 0) $('#enter').click(); return; }
+  if (switching) { if (ev.code === 'Escape' || ev.code === 'KeyC') closeSwitch(); else if (ev.code === 'Enter' && picked >= 0 && !ev.target.closest('a, button, summary, input, textarea')) $('#enter').click(); return; }
   keys.add(ev.code);
-  if (!joined) { if (ev.code === 'Enter' && picked >= 0) $('#enter').click(); return; }
+  if (!joined) { if (ev.code === 'Enter' && picked >= 0 && !ev.target.closest('a, button, summary, input, textarea')) $('#enter').click(); return; }
   initAudio();
   if (ev.code === 'Space') doJump();
   else if (ev.code === 'KeyF' || ev.code === 'KeyJ' || ev.code === 'Enter') doSlap();
@@ -362,7 +362,7 @@ addEventListener('keydown', (ev) => {
 addEventListener('keyup', (ev) => keys.delete(ev.code));
 addEventListener('blur', () => keys.clear());
 canvas.addEventListener('pointerdown', (ev) => { if (joined && ev.pointerType === 'mouse') { initAudio(); doSlap(); } });
-addEventListener('contextmenu', (ev) => ev.preventDefault());
+canvas.addEventListener('contextmenu', (ev) => { if (joined && !switching) ev.preventDefault(); });
 
 function setupTouch() {
   const el = $('#stick'), knob = el.firstElementChild;
@@ -726,8 +726,14 @@ function drawMinimap() {
   c.restore();
 }
 
-let isMuted = localStorage.getItem('bt-mute') === '1';
-function toggleMute() { isMuted = !isMuted; setMuted(isMuted); localStorage.setItem('bt-mute', isMuted ? '1' : '0'); $('#bMute').textContent = isMuted ? 'Sound off' : 'Sound on'; }
+let isMuted = false;
+try { isMuted = localStorage.getItem('bt-mute') === '1'; } catch (e) {}
+function toggleMute() {
+  isMuted = !isMuted;
+  setMuted(isMuted);
+  try { localStorage.setItem('bt-mute', isMuted ? '1' : '0'); } catch (e) {}
+  $('#bMute').textContent = isMuted ? 'Sound off' : 'Sound on';
+}
 
 async function invite() {
   const url = `${location.origin}${location.pathname}?h=${houseCode}`;
@@ -771,6 +777,8 @@ function drawCard(i, animated) {
 }
 function buildCards() {
   const wrap = $('#cards');
+  const loading = $('#cardsLoading');
+  if (loading) loading.remove();
   cast.forEach((L, i) => {
     const d = document.createElement('div'); d.className = 'card' + (i >= 16 ? ' wild' : ''); d.dataset.i = i; d.style.setProperty('--c1', CARD_BG[i % CARD_BG.length]);
     d.setAttribute('role', 'option'); d.tabIndex = 0;
@@ -802,7 +810,11 @@ function refreshCards() {
     if (t && picked === i && (!joined || switching)) { picked = -1; d.classList.remove('sel'); $('#enter').disabled = true; drawCard(i, false); }
   });
 }
-function showSelect(on) { $('#select').hidden = !on; if (on) $('#hud').hidden = true; }
+function showSelect(on) {
+  $('#select').hidden = !on;
+  document.body.classList.toggle('playing', !on);
+  if (on) $('#hud').hidden = true;
+}
 
 // Mid-game costume change: reuse the select screen over the running game.
 const PICK_HINT = ['Pick your housemate', 'Everyone else is played by the house until a friend joins.'];
@@ -866,11 +878,16 @@ async function boot() {
   if (urlCode) toast(`You are invited to house ${urlCode}. Pick a housemate!`, 4000);
   resize(); addEventListener('resize', resize);
   connect();
-  $('#curtain').classList.add('gone');
+  const curtain = $('#curtain');
+  if (curtain) curtain.classList.add('gone');
   requestAnimationFrame(frame);
 }
 
-boot().catch((err) => { console.error(err); $('#curtain p').textContent = 'Could not open the house. Is the server running?'; });
+boot().catch((err) => {
+  console.error(err);
+  const msg = $('#cardsLoading p') || $('#curtain p');
+  if (msg) msg.textContent = 'Could not open the house. Is the server running?';
+});
 
 // Handy for debugging from the console.
 window.__bt = { ents, cam, my, get me() { return me; }, get joined() { return joined; }, get house() { return house; } };

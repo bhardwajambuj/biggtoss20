@@ -30,11 +30,15 @@
 <meta name="twitter:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
 <meta name="theme-color" content="#150c22">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
+<meta name="google-adsense-account" content="ca-pub-6778354004276731">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6778354004276731"
+     crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,6 +58,7 @@
       "@id": "https://biggtoss.com/#creator",
       "name": "@techieinbangalore",
       "url": "https://www.instagram.com/techieinbangalore/",
+      "email": "mailto:abvibelabs@gmail.com",
       "sameAs": [
         "https://www.instagram.com/techieinbangalore/",
         "https://x.com/techieinbnglore"
@@ -140,6 +145,19 @@
 <canvas id="game" aria-label="Bigg Toss game"></canvas>
 
 <section id="select">
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="brand" href="/">BIGG <span>TOSS</span></a>
+    <a href="/" aria-current="page">Play</a>
+    <a href="/how-to-play">How to Play</a>
+    <a href="/housemates">Housemates</a>
+    <a href="/rooms">House Rooms</a>
+    <a href="/strategy">Strategy</a>
+    <a href="/faq">FAQ</a>
+    <a href="/updates">Updates</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
+
   <header>
     <canvas id="logoEye" width="220" height="120"></canvas>
     <h1>BIGG <span>TOSS</span></h1>
@@ -149,6 +167,7 @@
     <p id="live" class="live" hidden></p>
   </header>
   <div id="cards" role="listbox" aria-label="Choose your housemate">
+    <div id="cardsLoading" class="cards-loading"><div class="spin"></div><p>Opening the house…</p></div>
     <noscript><p class="fine">Enable JavaScript to pick a housemate and play Bigg Toss live in your browser.</p></noscript>
   </div>
   <footer class="join">
@@ -157,21 +176,66 @@
     <button id="back">BACK</button>
   </footer>
   <p class="fine">Unofficial fan-made parody. Not affiliated with, endorsed by or connected to the show, its makers, broadcasters or anyone depicted. Cartoon slapstick only.
-    <a href="#" id="private">Start a private house</a></p>
+    <button type="button" id="private" class="link-btn">Start a private house</button></p>
 
   <section id="about" aria-label="About Bigg Toss, House Guide and FAQ">
     <div class="about-grid">
       <article class="about-card">
         <h2>About Bigg Toss</h2>
-        <p><strong>Bigg Toss</strong> is a free, instant-play multiplayer browser parody of the <strong>Bigg Boss Season 20</strong> house. Pick one of 18 housemates, roam 8 interconnected rooms, climb furniture, dodge slaps mid-air, and battle friends or house bots for top <strong>TRP</strong>.</p>
-        <p><b>Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> to slap, <code>E</code> to sit or use pods, <code>C</code> to switch housemate, and touch controls on mobile.</p>
+        <p><strong>Bigg Toss</strong> is a free, instant-play multiplayer browser parody of the <strong>Bigg Boss Season 20</strong> Wonderland house. Pick any of 18 illustrated housemates, step directly into a live shared house, climb sofas and tables, dodge swings in mid-air, and compete against real friends or lively house bots for top spot on the <strong>TRP Chart</strong>.</p>
+        <p>Every contestant starts with two Jeevandaan lives and five health points per life. Cartoon <em>thappad</em> comedy, dramatic Bigg Boss loudspeaker announcements, and an unslappable roaming host keep every room bustling from the moment you walk through the main gate. No downloads, no accounts, and smooth play across desktop keyboards and mobile touchscreens.</p>
+        <p><b>Quick Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> or mouse click to slap, <code>E</code> to sit or enter pods, <code>C</code> to switch housemate, <code>M</code> to toggle sound, and on-screen joystick + action buttons on phones. Read the complete <a href="/how-to-play">How to Play guide</a> for full scoring rules.</p>
       </article>
       <article class="about-card">
         <h2>House Rooms &amp; Cast</h2>
-        <p><b>8 Rooms:</b> Garden Area (shark pool &amp; punching bag), Living Area (Teapot Throne, balloon seat &amp; dining table), BB Food Truck Kitchen, Bedroom, Bathroom, Confession Room, Room 20 (Wall of Fame), and Room 2X (Jeevandaan pods).</p>
-        <p><b>Housemates:</b> Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu, Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel, and Nakul Dhull (Mitthu Don) — with Salman Khan roaming as host.</p>
+        <p><b>8 Interconnected Rooms:</b> Roam freely from the sunlit <strong>Garden Area</strong> (shark pool, snake tree, flower tap, and combo punching bag) into the <strong>Living Area</strong> (home of the chocolate Teapot Throne, hot-air balloon seat, sofas, and dining table), <strong>BB Food Truck Kitchen</strong>, 17-bed <strong>Bedroom</strong>, <strong>Bathroom</strong>, <strong>Confession Room</strong>, <strong>Room 20</strong> Wall of Fame, and <strong>Room 2X</strong> with Jeevandaan pressure pods. Explore every corner in the <a href="/rooms">House Rooms walkthrough</a>.</p>
+        <p><b>18 Playable Housemates:</b> Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu (Kushal Tanwar), Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, plus wildcards Manish Goel and Nakul Dhull (Mitthu Don) — with <strong>Salman Khan</strong> strolling the floor as the untouchable host. See every bio and signature dialogue in the <a href="/housemates">Housemates Directory</a>.</p>
       </article>
     </div>
+
+    <div class="about-grid">
+      <article class="about-card">
+        <h2>How TRP, Lives &amp; Private Houses Work</h2>
+        <p>Every landed cartoon slap awards instant TRP, evicting a rival's final life grants a big knockout bonus, sitting on the <strong>Teapot Throne</strong> streams passive TRP every second, and chaining hits on the Garden Punching Bag builds escalating combo payouts. Watch out for the Bedroom rooster — napping during the day costs TRP.</p>
+        <p>When you drop to one life, slip into <strong>Room 2X</strong> and sit inside a Jeevandaan pressure pod for six seconds to restore both lives before an eviction cuts your TRP in half. Click <strong>Start a private house</strong> above, enter, and tap <strong>Invite</strong> in the sidebar to share a custom 5-character room link with friends.</p>
+      </article>
+      <article class="about-card">
+        <h2>Tips for New Housemates</h2>
+        <p>Jump timing is your best defense: mid-air housemates dodge grounded slaps and can hop onto beds, sofas, and tables to reposition. Swap costumes mid-match with <code>C</code> without losing your spot, lives, or TRP score.</p>
+        <p>Read deeper tactics for throne defense, combo farming, and pod rotations in our <a href="/strategy">Strategy &amp; TRP Tips</a> guide, or check recent improvements in <a href="/updates">Updates &amp; Changelog</a>.</p>
+      </article>
+    </div>
+
+    <div class="guide-section">
+      <h2>Explore Bigg Toss Guides</h2>
+      <div class="guide-grid">
+        <a class="guide-card" href="/how-to-play">
+          <b>How to Play</b>
+          <span>Full desktop &amp; mobile controls, TRP scoring tables, Jeevandaan rules, and private friend lobbies.</span>
+        </a>
+        <a class="guide-card" href="/housemates">
+          <b>Housemates Cast</b>
+          <span>All 18 Season 20 contestants, wildcard profiles, signature taunts, and host Salman Khan.</span>
+        </a>
+        <a class="guide-card" href="/rooms">
+          <b>House Rooms</b>
+          <span>Tour all 8 rooms — from the Garden shark pool and Teapot Throne to Room 2X pods.</span>
+        </a>
+        <a class="guide-card" href="/strategy">
+          <b>Strategy &amp; TRP</b>
+          <span>Pro tips for holding the throne, dodging mid-air, chaining bag combos, and surviving evictions.</span>
+        </a>
+        <a class="guide-card" href="/faq">
+          <b>Full FAQ</b>
+          <span>Answers on gameplay, browser support, mobile touch play, private rooms, and parody disclaimers.</span>
+        </a>
+        <a class="guide-card" href="/updates">
+          <b>Updates</b>
+          <span>Latest Season 20 features, house improvements, balance tweaks, and changelog notes.</span>
+        </a>
+      </div>
+    </div>
+
     <div class="about-faq">
       <h2>Frequently Asked Questions</h2>
       <details open>
@@ -196,6 +260,27 @@
       </details>
     </div>
   </section>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="/">Play</a>
+      <a href="/how-to-play">How to Play</a>
+      <a href="/housemates">Housemates</a>
+      <a href="/rooms">House Rooms</a>
+      <a href="/strategy">Strategy</a>
+      <a href="/faq">FAQ</a>
+      <a href="/updates">Updates</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+    <div class="footer-meta">
+      <span>Created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener">@techieinbangalore</a></span>
+      <span>Contact: <a href="mailto:abvibelabs@gmail.com">abvibelabs@gmail.com</a></span>
+    </div>
+    <p class="footer-disclaimer">Unofficial fan-made parody. Not affiliated with, endorsed by, or connected to the show, its makers, broadcasters, or anyone depicted. Cartoon slapstick only.</p>
+  </footer>
 </section>
 
 <div id="hud" hidden>
@@ -236,7 +321,6 @@
 </div>
 
 <div id="toast"></div>
-<div id="curtain"><div class="spin"></div><p>Opening the house…</p></div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="/js/main.js"></script>
 </body>
 </html>

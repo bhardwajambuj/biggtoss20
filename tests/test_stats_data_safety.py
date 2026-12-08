@@ -429,6 +429,32 @@ class LoggingRetentionConfigTests(unittest.TestCase):
         self.assertTrue(all(h >= self.MIN_ROLL_KEEP_HOURS for h in hours), hours)
         self.assertNotRegex(text, r"\bmaxage\b")
 
+    def test_caddyfile_redirs_are_permanent_and_keep_logging(self) -> None:
+        text = (DEPLOY / "Caddyfile.production").read_text(encoding="utf-8")
+        code_lines = [
+            line.strip()
+            for line in text.splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        redirs = [line for line in code_lines if re.match(r"^redir\b", line)]
+        self.assertGreaterEqual(len(redirs), 2, "Caddyfile must redirect alternate hostnames/IP")
+        for redir in redirs:
+            self.assertRegex(
+                redir,
+                r"^redir\s+https://biggtoss\.com\{uri\}\s+permanent$",
+                f"Caddyfile redir must use permanent 301 redirect: {redir}",
+            )
+        # Ensure canonical + redirect site blocks all retain access log config without destructive options
+        log_outputs = re.findall(r"output\s+file\s+/var/log/caddy/access\.log", text)
+        self.assertEqual(len(log_outputs), 3, "Every Caddyfile site block must log to /var/log/caddy/access.log")
+        keeps = [int(x) for x in re.findall(r"roll_keep\s+(\d+)", text)]
+        hours = [int(x) for x in re.findall(r"roll_keep_for\s+(\d+)h", text)]
+        self.assertEqual(len(keeps), 3)
+        self.assertEqual(len(hours), 3)
+        self.assertTrue(all(k >= self.MIN_ROLL_KEEP for k in keeps), keeps)
+        self.assertTrue(all(h >= self.MIN_ROLL_KEEP_HOURS for h in hours), hours)
+        self.assertNotRegex(text, r"\bmaxage\b")
+
     def test_logrotate_never_deletes_by_age(self) -> None:
         text = (DEPLOY / "logrotate.caddy-bigtoss").read_text(encoding="utf-8")
         self.assertNotRegex(text, r"\bmaxage\b")
