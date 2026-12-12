@@ -102,15 +102,17 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
 <div class="wrap">
   <header>
     <div>
-      <h1>BIGG <span>TOSS</span> STATS</h1>
-      <p class="sub">Live players, historical traffic from the server access log (distinct users are unique IP addresses) and play history from the game's own log.</p>
+      <h1 id="statsTitle">BIGG <span>TOSS</span> STATS</h1>
+      <p class="sub">Live players, historical traffic from the server access log (distinct users are unique IP addresses) and play history from each edition's own DB.</p>
     </div>
     <div class="tools">
+      <button type="button" data-ed="hindi" class="on">Hindi S20</button>
+      <button type="button" data-ed="marathi">Marathi S6</button>
       <button type="button" data-w="24h">24h</button>
       <button type="button" data-w="7d">7d</button>
       <button type="button" data-w="30d">30d</button>
       <button type="button" data-w="all" class="on">All</button>
-      <a class="back" href="/">Back to house</a>
+      <a class="back" href="/">Back to hub</a>
     </div>
   </header>
   <p class="note" id="note">Loading…</p>
@@ -168,6 +170,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
 <script>
 const $ = (s) => document.querySelector(s);
 let windowKey = "all";
+let editionKey = (location.pathname.includes("marathi") || new URLSearchParams(location.search).get("edition") === "marathi") ? "marathi" : "hindi";
 let timer = null;
 
 function fmt(ts) {
@@ -401,14 +404,24 @@ function render(data) {
 }
 
 async function load() {
+  const api = editionKey === "marathi" ? "/api/marathi/stats" : "/api/stats";
+  $("#statsTitle").innerHTML = editionKey === "marathi" ? "BIGG TOSS <span>MARATHI</span> STATS" : "BIGG <span>TOSS</span> STATS";
+  document.querySelectorAll(".tools button[data-ed]").forEach((b) => b.classList.toggle("on", b.dataset.ed === editionKey));
   try {
-    const r = await fetch(`/api/stats?window=${encodeURIComponent(windowKey)}`, { cache: "no-store" });
+    const r = await fetch(`${api}?window=${encodeURIComponent(windowKey)}`, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     render(await r.json());
   } catch (e) {
     $("#note").innerHTML = `<span class="err">Could not load stats: ${esc(e.message)}</span>`;
   }
 }
+
+document.querySelectorAll(".tools button[data-ed]").forEach((b) => {
+  b.addEventListener("click", () => {
+    editionKey = b.dataset.ed;
+    load();
+  });
+});
 
 document.querySelectorAll(".tools button[data-w]").forEach((b) => {
   b.addEventListener("click", () => {

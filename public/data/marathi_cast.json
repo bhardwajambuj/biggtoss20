@@ -1,0 +1,393 @@
+{
+  "generic": [
+    "Bigg Boss aadesh detaat...",
+    "Footage khau nakos!",
+    "Mudda kay aahe?",
+    "Lai Bhari!",
+    "Chaha gheun ye re!",
+    "Nominate karnar tula!",
+    "800 khidkya, 900 daara!",
+    "Ha game aahe, samajla ka!",
+    "Bhau Cha Dhakka madhe baghu!",
+    "Power Key majhich aahe!"
+  ],
+  "ouch": [
+    "Aai ga!",
+    "Bigg Boss!!",
+    "Kay he?!",
+    "Are deva!",
+    "Thappad?!",
+    "Bhau bagha na!",
+    "Drama! Drama!",
+    "Ae vedya!"
+  ],
+  "host": {
+    "id": "riteish",
+    "name": "Riteish Deshmukh",
+    "short": "Riteish",
+    "host": true,
+    "tag": "Bhau Cha Dhakka host. Lai Bhari style. Cannot be slapped.",
+    "skin": "#dfb086",
+    "h": 1.05,
+    "w": 1.15,
+    "neck": 4.5,
+    "hair": { "front": "pomp", "c": "#15100e" },
+    "beard": "designer",
+    "beardc": "#18120f",
+    "face": { "brows": "heavy", "smirk": 1, "eye": "#3a2214" },
+    "outfit": { "k": "bandhgala", "c1": "#f3f1eb", "c2": "#1b1d24", "c3": "#111111", "c4": "#b3123f" },
+    "acc": ["mic", "watch"],
+    "quips": [
+      "Bhau Aalay, Daar Ughadlay!",
+      "Dar Ughadnar, Nashibacha Game Palatnar!",
+      "Laadad alaay ka?",
+      "Pratyek krutila pratikriya aste!",
+      "Magcha season vajavlay, ha season gazavlay!",
+      "Lai Bhari! Pan thoda game pan khela!",
+      "Bhau Cha Dhakka milnar aaj saglyanna!",
+      "800 khidkya, 900 daara... kuthe lapnar aahat?",
+      "Swarg ki Narak? Aaj hisaab honar!",
+      "Shortcut ghetla ka Mehnat? Saturday la baghu!",
+      "Mauli, camera sagla baghto aahe!",
+      "Aata majha satakla na, tar Power Key pan vachavu shakat nahi.",
+      "Ek number khelat aahat, pan thappad jara jastach zale!",
+      "Ha gharcha Sabhamandap aahe, akhada nahi!",
+      "TRP cha meter todla tumhi lokanni!",
+      "Kasa kay Maharashtra? Chalu de!"
+    ],
+    "block": [
+      "Host la haath lavnar? Bhau Cha Dhakka pahije ka!",
+      "Are! Mi contestant nahi, host aahe re!",
+      "Lai Bhari try hoti, pan Bhau untouchable aahe!",
+      "Haath khali! Bhau Cha Dhakka madhe bhetu!",
+      "900 daara madhla ek pan darvaza tula vachavnar nahi!",
+      "Evict honyachi itki ghaai aahe ka?"
+    ]
+  },
+  "cast": [
+    {
+      "id": "tanvi",
+      "name": "Tanvi Kolte",
+      "short": "Tanvi",
+      "tag": "Season 6 Winner. Dhakkad Girl with a trophy mindset.",
+      "skin": "#f3cca9",
+      "h": 0.96,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "center", "c": "#18110e" },
+      "face": { "eye": "#4a7a6c" },
+      "outfit": { "k": "lehenga", "c1": "#c81d4e", "c2": "#f5c542", "c3": "#6b0f2b" },
+      "acc": ["hoops"],
+      "quips": [
+        "Dhakkad Girl aahe mi!",
+        "Tantta Queen nahi, Season 6 Winner aahe!",
+        "100 divas khelun aata mi ek brand jhaley!"
+      ]
+    },
+    {
+      "id": "raqesh",
+      "name": "Raqesh Bapat",
+      "short": "Raqesh",
+      "tag": "First Runner-Up. Calm, artistic and razor-sharp.",
+      "skin": "#eec7a2",
+      "h": 1.07,
+      "w": 1.07,
+      "hair": { "front": "part", "c": "#2b1e16" },
+      "beard": "beard",
+      "beardc": "#261b14",
+      "outfit": { "k": "bandhgala", "c1": "#243b55", "c2": "#181d26", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["watch"],
+      "quips": [
+        "Shortcut nako, Mehnaticha Daar ch nivadnaar!",
+        "Task na karta shahana banu naka!",
+        "Shant rahoon game khelto mi."
+      ]
+    },
+    {
+      "id": "vishal",
+      "name": "Vishal Kotian",
+      "short": "Vishal",
+      "tag": "2nd Runner-Up. Mastermind and Power Key hunter.",
+      "skin": "#dda97c",
+      "h": 1.02,
+      "w": 1.11,
+      "hair": { "front": "slick", "c": "#15100e" },
+      "beard": "beard",
+      "outfit": { "k": "jacket", "c1": "#7b1635", "c2": "#17171f", "c3": "#111111", "c4": "#f5f5f5" },
+      "acc": ["shades", "powerkey"],
+      "quips": [
+        "Mastermind aahe mi ya gharacha!",
+        "Power Key majhya khishat aahe!",
+        "Chavi konachya hatat aahe te bagh!"
+      ]
+    },
+    {
+      "id": "anushri",
+      "name": "Anushri Mane",
+      "short": "Anushri",
+      "tag": "Finalist. Fierce Sherni with zero filter.",
+      "skin": "#f4d0b2",
+      "h": 0.95,
+      "w": 0.9,
+      "fem": 1,
+      "hair": { "back": "long", "front": "part", "c": "#16100e" },
+      "face": { "chinMole": 1 },
+      "outfit": { "k": "lehenga", "c1": "#16a6a0", "c2": "#f5c542", "c3": "#0e6965" },
+      "acc": ["jhumka"],
+      "quips": [
+        "Sherni aahe mi, ekti khelte!",
+        "Filter nahi, straight tondavar bolte!",
+        "Footage nako, real game dakhav!"
+      ]
+    },
+    {
+      "id": "deepali",
+      "name": "Deepali Sayed",
+      "short": "Deepali",
+      "tag": "Finalist. Veteran actress, politician & Nauvari boss.",
+      "skin": "#f0c49d",
+      "h": 0.93,
+      "w": 0.97,
+      "fem": 1,
+      "hair": { "back": "bun", "front": "center", "c": "#3b2214" },
+      "face": { "eye": "#7a4b2a" },
+      "outfit": { "k": "nauvari", "c1": "#9e1239", "c2": "#f5c542", "c3": "#54081d" },
+      "acc": ["chandrakor", "nath", "jhumka", "gajra"],
+      "quips": [
+        "Peshwai thatat khel honar!",
+        "Rajkaran mala shikavu naka!",
+        "Nauvari nesli mhanje game pakka!"
+      ]
+    },
+    {
+      "id": "sagar",
+      "name": "Sagar Karande",
+      "short": "Sagar",
+      "tag": "Comedy king. Chala Hawa Yeu Dya punchline machine.",
+      "skin": "#d9a273",
+      "h": 0.99,
+      "w": 1.12,
+      "hair": { "front": "short", "c": "#1b1411" },
+      "beard": "moustache-stubble",
+      "outfit": { "k": "kurta", "c1": "#fff3d6", "c2": "#f5ecd8", "c3": "#5a3a22", "vest": "#d95338" },
+      "acc": ["glasses"],
+      "quips": [
+        "Mazha profession aahe te, tyavar jaycha nay!",
+        "Vishal, chavi ka chorlis tu?!",
+        "Chala hawa yeu dya! Ek punch ani out!"
+      ]
+    },
+    {
+      "id": "karan",
+      "name": "Karan Sonawane",
+      "short": "Focused",
+      "tag": "Focused Indian. Viral creator & roast specialist.",
+      "skin": "#d8a276",
+      "h": 1.0,
+      "w": 1.02,
+      "hair": { "front": "fade", "c": "#15100d" },
+      "beard": "beard",
+      "outfit": { "k": "hoodie", "c1": "#5b38c9", "c2": "#22222a", "c3": "#ffe14a" },
+      "acc": ["capback"],
+      "quips": [
+        "Focused Indian aahe bhava, roast tayar aahe!",
+        "Fake pana chalnar nahi ithe!",
+        "Yavar ek reel tar bantech!"
+      ]
+    },
+    {
+      "id": "prajakta",
+      "name": "Prajakta Shukre",
+      "short": "Prajakta",
+      "tag": "Playback singer. Sweet melody, deadly thappad.",
+      "skin": "#ecc19c",
+      "h": 0.94,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "long", "front": "part", "c": "#16100e" },
+      "outfit": { "k": "suit", "c1": "#c9243f", "c2": "#99172d", "c3": "#f5c542" },
+      "acc": ["jhumka"],
+      "quips": [
+        "Gharatlya karkash aawajamadhye pan mi shant rahile!",
+        "Sur pakka aahe, thappad pan kadak!"
+      ]
+    },
+    {
+      "id": "prabhu",
+      "name": "Prabhu Shelke",
+      "short": "Prabhu",
+      "tag": "Kalu Don from Jalna. Viral comedy & pure swag.",
+      "skin": "#c58b5f",
+      "h": 0.9,
+      "w": 0.86,
+      "hair": { "front": "fade", "c": "#110d0c" },
+      "beard": "stubble",
+      "outfit": { "k": "tee", "c1": "#ffc928", "c2": "#2a3d66", "c3": "#ff3d6e", "baggy": 1 },
+      "acc": ["chain"],
+      "quips": [
+        "Kalu Don aalay re!",
+        "Murgi ki kapura! Jalna cha swag!",
+        "Naad khula! Aapla swag alagach aahe!"
+      ]
+    },
+    {
+      "id": "sonali",
+      "name": "Sonali Raut",
+      "short": "Sonali",
+      "tag": "Glamour supermodel & returning Bigg Boss veteran.",
+      "skin": "#f5d3b4",
+      "h": 1.04,
+      "w": 0.89,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "part", "c": "#3a2216", "hl": "#b98450" },
+      "outfit": { "k": "gown", "c1": "#d4a024", "c2": "#ffe878", "c3": "#9e7312" },
+      "acc": ["shadestop", "hoops"],
+      "quips": [
+        "Bigg Boss Hindi cha trailer baghitlay... pan BB6 madhye full movie dakhavnar!",
+        "Glamour ani drama donhi full ON!"
+      ]
+    },
+    {
+      "id": "ruchita",
+      "name": "Ruchita Jamdar",
+      "short": "Ruchita",
+      "tag": "Kolhapurchi Tikhi Mirchi. Dancer & Roadies fighter.",
+      "skin": "#e1ae83",
+      "h": 0.95,
+      "w": 0.94,
+      "fem": 1,
+      "hair": { "back": "pony", "front": "short", "c": "#16110e" },
+      "outfit": { "k": "track", "c1": "#e3173e", "c2": "#1e1e26", "c3": "#ffffff" },
+      "acc": ["gloves"],
+      "punch": 1,
+      "quips": [
+        "Kolhapurchi Tikhi Mirchi aahe mi!",
+        "Power Key chorli kay? Game aahe bhau!",
+        "Task madhe konachich chalnar nahi!"
+      ]
+    },
+    {
+      "id": "divya",
+      "name": "Divya Shinde",
+      "short": "Divya",
+      "tag": "Sarkar. Junnar chi Waghin & fearless activist.",
+      "skin": "#e5b68e",
+      "h": 0.95,
+      "w": 0.95,
+      "fem": 1,
+      "hair": { "back": "long", "front": "center", "c": "#16100e" },
+      "outfit": { "k": "suit", "c1": "#ff7a1a", "c2": "#fff7e6", "c3": "#7a2c10", "nodupatta": 1 },
+      "acc": ["glasses", "chandrakor"],
+      "quips": [
+        "Mi Junnar chi aahe, haatat bangdyan aivaji talwar dili jaate!",
+        "Sarkar boltoy, awaaz khali!",
+        "Awaaz uthvnarach mi, konala bhit nahi!"
+      ]
+    },
+    {
+      "id": "roshan",
+      "name": "Roshan Bhajankar",
+      "short": "Roshan",
+      "tag": "Desi Bodybuilder from Amravati. Pure muscle & grit.",
+      "skin": "#d9a478",
+      "h": 1.05,
+      "w": 1.24,
+      "hair": { "front": "fade", "c": "#140f0d" },
+      "beard": "beard",
+      "outfit": { "k": "tank", "c1": "#1b1f26", "c2": "#2f4f4f", "c3": "#111111" },
+      "acc": [],
+      "quips": [
+        "Hamal pasun Bigg Boss paryant — mehnaticha josh!",
+        "Biceps bagh ani side la ho!",
+        "Gym, mirror ani TRP — bass!"
+      ]
+    },
+    {
+      "id": "sachin",
+      "name": "Sachin Kumavat",
+      "short": "Sachin",
+      "tag": "Khandesh King. Ahirani folk beats & pheta pride.",
+      "skin": "#d59f72",
+      "h": 1.01,
+      "w": 1.06,
+      "hair": { "front": "short", "c": "#18120e" },
+      "beard": "handlebar",
+      "outfit": { "k": "kurta", "c1": "#ffc928", "c2": "#ffffff", "c3": "#5a3a22", "vest": "#7b2cbf" },
+      "acc": ["pheta"],
+      "quips": [
+        "Bablya ekas kesavar fuge! Khandesh King aalay!",
+        "Ras pyayala ye mhanla may — Ahirani tadka!",
+        "Khandeshi tadka padla ki sagla ghar nachnar!"
+      ]
+    },
+    {
+      "id": "ayush",
+      "name": "Ayush Salunke",
+      "short": "Ayush",
+      "tag": "TV actor & choreographer. Stage star with crisp moves.",
+      "skin": "#efc6a1",
+      "h": 0.99,
+      "w": 0.97,
+      "hair": { "front": "quiff", "c": "#261a14" },
+      "beard": "stubble",
+      "outfit": { "k": "shirt", "c1": "#5fa8ff", "c2": "#262936", "c3": "#111111" },
+      "acc": [],
+      "quips": [
+        "Background dancer hoto ya stage var, aata contestant aahe!",
+        "Step miss zali tari thappad miss nahi honar!"
+      ]
+    },
+    {
+      "id": "radha",
+      "name": "Radha Patil",
+      "short": "Radha",
+      "tag": "Radha Mumbaikar. Lavani queen with ghungroo fire.",
+      "skin": "#e8b990",
+      "h": 0.95,
+      "w": 0.95,
+      "fem": 1,
+      "hair": { "back": "bun", "front": "center", "c": "#130d0b" },
+      "outfit": { "k": "nauvari", "c1": "#1b9c52", "c2": "#f5c542", "c3": "#0e5e30" },
+      "acc": ["chandrakor", "nath", "jhumka", "gajra"],
+      "quips": [
+        "Lavani kalakaranchi shaan kami honar nahi!",
+        "Ghungroo cha theka ani kadak jhatka!"
+      ]
+    },
+    {
+      "id": "rakhi",
+      "name": "Rakhi Sawant",
+      "short": "Rakhi",
+      "tag": "Wildcard Naagin Queen. Day 30 entertainment tsunami.",
+      "skin": "#f3cfb0",
+      "h": 0.96,
+      "w": 0.95,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "bangs", "c": "#2e1a12", "hl": "#f5c542" },
+      "outfit": { "k": "gown", "c1": "#e6b422", "c2": "#fff099", "c3": "#9e7312" },
+      "acc": ["cobra", "hoops"],
+      "quips": [
+        "Tanvi Kolte, ataa mi tula solte!",
+        "Rakesh Poapat, naagin dasnar aaj!",
+        "Main entertainment ki dukaan hoon re Baba!"
+      ]
+    },
+    {
+      "id": "sanket",
+      "name": "Sanket Pathak",
+      "short": "Sanket",
+      "tag": "Wildcard. Marathi TV hero & secret door strategist.",
+      "skin": "#ecc4a0",
+      "h": 1.05,
+      "w": 1.04,
+      "hair": { "front": "flow", "c": "#1a1310" },
+      "beard": "stubble",
+      "outfit": { "k": "blazer", "c1": "#6e142c", "c2": "#1c1f26", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["watch"],
+      "quips": [
+        "Wildcard entry aahe, game paltavnar!",
+        "900 daara madhla secret darvaza majha!"
+      ]
+    }
+  ]
+}

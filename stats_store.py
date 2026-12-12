@@ -29,7 +29,7 @@ SCHEMA_VERSION = "1"
 LOGGING_SINCE_DATE = "2026-11-27"
 LOGGING_SINCE_NOTE = "Access logging started 2026-11-27; earlier traffic was not recorded."
 
-_STATS_SKIP = frozenset(("/stats", "/api/stats", "/healthz", "/favicon.ico"))
+_STATS_SKIP = frozenset(("/stats", "/marathi-stats", "/api/stats", "/api/marathi/stats", "/api/editions", "/healthz", "/favicon.ico"))
 _KIND_PAGE = 1
 _KIND_GAME = 2
 _KIND_OTHER = 3
@@ -115,9 +115,11 @@ def _day_str_to_id(day_str):
 class StatsStore:
     """Incremental SQLite-backed store for Caddy JSON access logs."""
 
-    def __init__(self, access_log, db_path=None):
+    def __init__(self, access_log, db_path=None, page_uris=("/", ""), ws_prefix="/ws"):
         self.access_log = access_log
         self._requested_db_path = db_path
+        self._page_uris = tuple(page_uris)
+        self._ws_prefix = ws_prefix
         self._db_path = None
         self._db_mode = "memory"
         self._conn = None
@@ -366,8 +368,8 @@ class StatsStore:
         ip = raw_ip.split("%")[0]
         if ip.startswith("::ffff:"):
             ip = ip[7:]
-        is_page = uri in ("/", "") and status < 400
-        is_game = uri.startswith("/ws") and status in (101, 200)
+        is_page = uri in self._page_uris and status < 400
+        is_game = uri.startswith(self._ws_prefix) and status in (101, 200)
         if is_page:
             kind = _KIND_PAGE
         elif is_game:

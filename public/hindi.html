@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-edition="hindi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (new URLSearchParams(location.search).has("mobile")) document.documentElement.classList.add("mobile");</script>
+<title>Bigg Toss Hindi · Free Multiplayer Season 20 House Browser Game</title>
+<meta name="description" content="Play Bigg Toss Hindi free in your browser — a multiplayer parody of the Bigg Boss Season 20 house. Pick from 18 housemates, claim the teapot throne, and slap for TRP.">
+<meta name="keywords" content="Bigg Toss, Bigg Toss Hindi, Bigg Boss 20 game, Bigg Boss Season 20 browser game, multiplayer slap game, thappad game, Indian meme browser game, techieinbangalore">
+<meta name="author" content="@techieinbangalore">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://biggtoss.com/hindi">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:url" content="https://biggtoss.com/hindi">
+<meta property="og:site_name" content="Bigg Toss">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Bigg Toss Hindi · the Season 20 house, but everyone can slap everyone">
+<meta property="og:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://biggtoss.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://biggtoss.com/hindi">
+<meta name="twitter:creator" content="@techieinbnglore">
+<meta name="twitter:title" content="Bigg Toss Hindi · slap your way through the Season 20 house">
+<meta name="twitter:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
+<meta name="twitter:image" content="https://biggtoss.com/og-image.png">
+<meta name="twitter:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
+<meta name="theme-color" content="#150c22">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<meta name="google-adsense-account" content="ca-pub-6778354004276731">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6778354004276731"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "@id": "https://biggtoss.com/hindi#game",
+      "name": "Bigg Toss Hindi · Season 20",
+      "url": "https://biggtoss.com/hindi",
+      "image": "https://biggtoss.com/og-image.png",
+      "description": "An unofficial multiplayer browser parody of the Bigg Boss Season 20 house. Pick from 18 housemates, roam 8 rooms including the Garden Area, Living Area, Bedroom, Confession Room, Room 20, and Room 2X, sit on the teapot throne, hit the punching bag, and slap rivals for TRP.",
+      "genre": ["Multiplayer", "Arcade", "Parody", "Browser Game"],
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any (Web Browser)",
+      "playMode": ["MultiPlayer", "SinglePlayer"],
+      "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 18 },
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+      "inLanguage": "en"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<canvas id="game" aria-label="Bigg Toss Hindi game"></canvas>
+
+<section id="select">
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="brand" href="/">BIGG <span>TOSS</span></a>
+    <a href="/">Choose Edition</a>
+    <a href="/hindi" aria-current="page">Hindi S20</a>
+    <a href="/marathi">Marathi S6</a>
+    <a href="/how-to-play">How to Play</a>
+    <a href="/housemates">Housemates</a>
+    <a href="/rooms">House Rooms</a>
+    <a href="/strategy">Strategy</a>
+    <a href="/faq">FAQ</a>
+    <a href="/about">About</a>
+  </nav>
+
+  <header>
+    <canvas id="logoEye" width="220" height="120"></canvas>
+    <h1>BIGG <span>TOSS</span></h1>
+    <p class="season">HINDI · SEASON <b>20</b> <a class="edition-switch-pill" href="/marathi">Switch to Marathi S6 &rarr;</a></p>
+    <p class="sub">Two lives. One teapot throne. Unlimited <b>thappad</b>.</p>
+    <p class="credit">Created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>@techieinbangalore</a></p>
+    <p id="live" class="live" hidden></p>
+  </header>
+  <div id="cards" role="listbox" aria-label="Choose your housemate">
+    <div id="cardsLoading" class="cards-loading"><div class="spin"></div><p>Opening the house…</p></div>
+    <noscript><p class="fine">Enable JavaScript to pick a housemate and play Bigg Toss live in your browser.</p></noscript>
+  </div>
+  <footer class="join">
+    <div id="picked"><b>Pick your housemate</b><span>Everyone else is played by the house until a friend joins.</span></div>
+    <button id="enter" disabled>ENTER THE HOUSE</button>
+    <button id="back">BACK</button>
+  </footer>
+  <p class="fine">Unofficial fan-made parody. Not affiliated with, endorsed by or connected to the show, its makers, broadcasters or anyone depicted. Cartoon slapstick only.
+    <button type="button" id="private" class="link-btn">Start a private house</button></p>
+
+  <section id="about" aria-label="About Bigg Toss Hindi Season 20">
+    <div class="about-grid">
+      <article class="about-card">
+        <h2>About Bigg Toss Hindi · Season 20</h2>
+        <p><strong>Bigg Toss Hindi</strong> is a free, instant-play multiplayer browser parody of the <strong>Bigg Boss Season 20</strong> Wonderland house. Pick any of 18 illustrated housemates, step directly into a live shared house, climb sofas and tables, dodge swings in mid-air, and compete against real friends or lively house bots for top spot on the <strong>TRP Chart</strong>.</p>
+        <p><b>Quick Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> or mouse click to slap, <code>E</code> to sit or enter pods, <code>C</code> to switch housemate, <code>M</code> to toggle sound. Read the complete <a href="/how-to-play">How to Play guide</a> for full scoring rules.</p>
+      </article>
+      <article class="about-card">
+        <h2>House Rooms &amp; Cast</h2>
+        <p><b>8 Interconnected Rooms:</b> Roam freely from the sunlit <strong>Garden Area</strong> (shark pool, flower tap, snake tree, and combo punching bag) into the <strong>Living Area</strong> (Teapot Throne, hot-air balloon seat, sofas, and dining table), <strong>BB Food Truck Kitchen</strong>, 17-bed <strong>Bedroom</strong>, <strong>Bathroom</strong>, <strong>Confession Room</strong>, <strong>Room 20</strong> Wall of Fame, and <strong>Room 2X</strong> with Jeevandaan pressure pods.</p>
+        <p><b>18 Playable Housemates:</b> Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu, Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, plus wildcards Manish Goel and Nakul Dhull — with <strong>Salman Khan</strong> strolling the floor as the untouchable host.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="/">Edition Hub</a>
+      <a href="/hindi">Hindi S20</a>
+      <a href="/marathi">Marathi S6</a>
+      <a href="/how-to-play">How to Play</a>
+      <a href="/housemates">Housemates</a>
+      <a href="/rooms">House Rooms</a>
+      <a href="/strategy">Strategy</a>
+      <a href="/faq">FAQ</a>
+      <a href="/updates">Updates</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+    <div class="footer-meta">
+      <span>Created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener">@techieinbangalore</a></span>
+      <span>Contact: <a href="mailto:abvibelabs@gmail.com">abvibelabs@gmail.com</a></span>
+    </div>
+    <p class="footer-disclaimer">Unofficial fan-made parody. Not affiliated with, endorsed by, or connected to the show, its makers, broadcasters, or anyone depicted. Cartoon slapstick only.</p>
+  </footer>
+</section>
+
+<div id="hud" hidden>
+  <div id="chip">
+    <canvas id="chipFace" width="112" height="112"></canvas>
+    <div>
+      <b id="chipName"></b>
+      <div class="vitals"><span id="lives"></span><span id="hp"></span></div>
+      <div class="trp"><i>TRP</i><span id="trp">0</span></div>
+    </div>
+  </div>
+  <div id="ticker"><canvas id="tickEye" width="88" height="56"></canvas><span></span></div>
+  <aside id="side">
+    <div id="board"></div>
+    <div id="actions">
+      <button id="bInvite" title="Copy invite link">Invite</button>
+      <button id="bShare" title="Share your score card">Share</button>
+      <button id="bSwitch" title="Switch housemate (C)">Switch</button>
+      <button id="bMute" title="Sound (M)">Sound on</button>
+    </div>
+    <canvas id="minimap" width="352" height="240"></canvas>
+    <a id="madeby" href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg><span>by&nbsp;</span>@techieinbangalore</a>
+  </aside>
+  <div id="roomtag"></div>
+  <div id="flash"></div>
+  <div id="prompt"></div>
+  <div id="quips"></div>
+  <div id="hint"><kbd>WASD</kbd> move <kbd>Space</kbd> jump <kbd>F</kbd> slap <kbd>E</kbd> sit <kbd>C</kbd> switch</div>
+  <div id="touch">
+    <div id="stick"><i></i></div>
+    <div id="pad">
+      <button id="tSay">BOL</button>
+      <button id="tSit">SIT</button>
+      <button id="tJump">JUMP</button>
+      <button id="tSlap">SLAP</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -56,20 +56,24 @@ backup = None            # manifest of the backup taken for this SCHEMA_VERSION
 problem = None           # why nothing is being saved, when storage is "off"
 
 
-def _candidates():
-    env = os.environ.get("SESSION_LOG")
+def _candidates_for(env_var="SESSION_LOG", default_filename="sessions.jsonl"):
+    env = os.environ.get(env_var)
     if env:
         yield "custom", env
     home = os.path.expanduser("~")
     if home and home not in ("~", "/"):
         # Outside the code checkout on purpose: a deploy that replaces or
         # cleans the checkout must not take the history with it.
-        yield "home", os.path.join(home, ".bigtoss", "sessions.jsonl")
-    yield "repo", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "sessions.jsonl")
+        yield "home", os.path.join(home, ".bigtoss", default_filename)
+    yield "repo", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", default_filename)
 
 
-def _load(p):
-    """Rebuild SESSIONS from an existing log."""
+def _candidates():
+    yield from _candidates_for("SESSION_LOG", "sessions.jsonl")
+
+
+def _load_into(p, sessions):
+    """Rebuild sessions list from an existing log."""
     opened, last_ts = {}, 0.0
 
     def cut():      # sessions that never got a leave: close them at the last sign of life
@@ -96,7 +100,7 @@ def _load(p):
                      "pub": 1 if ev.get("pub") else 0, "char": str(ev.get("char") or "?"), "dur": None}
                 r["segs"] = [(ts, r["char"])]
                 opened[r["sid"]] = r
-                SESSIONS.append(r)
+                sessions.append(r)
             elif kind == "char":
                 r = opened.get(str(ev.get("sid")))
                 if r and ev.get("char"):
@@ -111,20 +115,59 @@ def _load(p):
     cut()
 
 
-def _write(kind, **fields):
+def _load(p):
+    _load_into(p, SESSIONS)
+
+
+def _format_event(kind, fields):
     names = SCHEMA[kind][1:]
     if set(fields) != set(names):
         raise ValueError("play log event %r does not match SCHEMA" % kind)
-    if _fh is None:
-        return
     ev = {"e": kind}
     for k in names:
         ev[k] = fields[k]
+    return json.dumps(ev, separators=(",", ":")) + "\n"
+
+
+def _write_fh(fh, kind, **fields):
+    line = _format_event(kind, fields)
+    if fh is None:
+        return
     try:
-        _fh.write(json.dumps(ev, separators=(",", ":")) + "\n")
-        _fh.flush()
+        fh.write(line)
+        fh.flush()
     except OSError:
         pass
+
+
+def _write(kind, **fields):
+    _write_fh(_fh, kind, **fields)
+
+
+def _open_candidates(candidates, sessions, access_log=None, env_var="SESSION_LOG"):
+    problem_msg = "no writable place for the play log (set %s)" % env_var
+    for kind, p in candidates:
+        try:
+            os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+            fh = open(p, "at", encoding="utf-8")      # append only: existing history is kept
+        except OSError:
+            continue
+        full = os.path.abspath(p)
+        try:
+            groups = [("play", backup_logs.log_files(full))]
+            if access_log:
+                groups.append(("access", backup_logs.log_files(access_log)))
+            bk, _ = backup_logs.ensure_for_schema(
+                os.path.join(os.path.dirname(full), "backups"), SCHEMA_VERSION,
+                groups, key=full)
+        except backup_logs.BackupError as e:
+            fh.close()
+            return None, "off", None, None, (
+                "the log files could not be backed up before using data format v%d: %s" % (SCHEMA_VERSION, e)
+            )
+        _load_into(p, sessions)
+        return fh, kind, p, bk, None
+    return None, "off", None, None, problem_msg
 
 
 def open_log(access_log=None):
@@ -137,65 +180,62 @@ def open_log(access_log=None):
     global _fh, storage, path, backup, problem
     if _fh is not None:
         return
-    problem = "no writable place for the play log (set SESSION_LOG)"
-    for kind, p in _candidates():
-        try:
-            os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
-            fh = open(p, "at", encoding="utf-8")      # append only: existing history is kept
-        except OSError:
-            continue
-        full = os.path.abspath(p)
-        try:
-            backup, _ = backup_logs.ensure_for_schema(
-                os.path.join(os.path.dirname(full), "backups"), SCHEMA_VERSION,
-                [("play", backup_logs.log_files(full)), ("access", backup_logs.log_files(access_log))], key=full)
-        except backup_logs.BackupError as e:
-            # No verified backup, so the history must not get lines in the new format.
-            fh.close()
-            problem = "the log files could not be backed up before using data format v%d: %s" % (SCHEMA_VERSION, e)
-            return
-        _load(p)
-        _fh, storage, path, problem = fh, kind, p, None
-        _write("boot", ts=round(time.time(), 2), v=SCHEMA_VERSION)
+    fh, kind, p, bk, prob = _open_candidates(_candidates(), SESSIONS, access_log=access_log, env_var="SESSION_LOG")
+    if fh is None:
+        problem = prob
         return
+    _fh, storage, path, backup, problem = fh, kind, p, bk, None
+    _write("boot", ts=round(time.time(), 2), v=SCHEMA_VERSION)
+
+
+def _start_session(sessions, active, write_fn, seq_id, pid, house, public, char, players):
+    if not (isinstance(pid, str) and PID_RE.match(pid)):
+        pid = ""
+    r = {"sid": seq_id, "ts": time.time(), "u": pid, "house": house,
+         "pub": 1 if public else 0, "char": char, "dur": None}
+    r["segs"] = [(r["ts"], char)]      # (since when, character): grows when the player switches
+    sessions.append(r)
+    active[r["sid"]] = r
+    write_fn("join", ts=round(r["ts"], 2), sid=r["sid"], u=pid, house=house, pub=r["pub"], char=char, n=players)
+    return r
 
 
 def start(pid, house, public, char, players):
     """A player entered a house. Returns the session to hand back to end()."""
     global _seq
     _seq += 1
-    if not (isinstance(pid, str) and PID_RE.match(pid)):
-        pid = ""
-    r = {"sid": "%s-%d" % (_boot, _seq), "ts": time.time(), "u": pid, "house": house,
-         "pub": 1 if public else 0, "char": char, "dur": None}
-    r["segs"] = [(r["ts"], char)]      # (since when, character): grows when the player switches
-    SESSIONS.append(r)
-    ACTIVE[r["sid"]] = r
-    _write("join", ts=round(r["ts"], 2), sid=r["sid"], u=pid, house=house, pub=r["pub"], char=char, n=players)
-    return r
+    return _start_session(SESSIONS, ACTIVE, _write, "%s-%d" % (_boot, _seq), pid, house, public, char, players)
 
 
-def switch(r, char):
-    """The player became another character without leaving the house."""
+def _switch_session(write_fn, r, char):
     if not r or r["dur"] is not None or r["char"] == char:
         return
     t = time.time()
     r["char"] = char
     r["segs"].append((t, char))
-    _write("char", ts=round(t, 2), sid=r["sid"], char=char)
+    write_fn("char", ts=round(t, 2), sid=r["sid"], char=char)
 
 
-def end(r, trp=0, slaps=0, players=0, at=None):
-    """The player left. `at` backdates the end to when they were last heard
-    from, for connections that went quiet and then timed out."""
+def switch(r, char):
+    """The player became another character without leaving the house."""
+    _switch_session(_write, r, char)
+
+
+def _end_session(active, write_fn, r, trp=0, slaps=0, players=0, at=None):
     if not r or r["dur"] is not None:
         return
     t = time.time()
     if at is not None:
         t = min(t, max(at, r["ts"]))
     r["dur"] = max(0.0, t - r["ts"])
-    ACTIVE.pop(r["sid"], None)
-    _write("leave", ts=round(t, 2), sid=r["sid"], dur=round(r["dur"], 1), trp=trp, slaps=slaps, n=players)
+    active.pop(r["sid"], None)
+    write_fn("leave", ts=round(t, 2), sid=r["sid"], dur=round(r["dur"], 1), trp=trp, slaps=slaps, n=players)
+
+
+def end(r, trp=0, slaps=0, players=0, at=None):
+    """The player left. `at` backdates the end to when they were last heard
+    from, for connections that went quiet and then timed out."""
+    _end_session(ACTIVE, _write, r, trp=trp, slaps=slaps, players=players, at=at)
 
 
 def tick():
@@ -224,18 +264,11 @@ def _mask(code, public):
     return code if public else code[:2] + "***"
 
 
-def stats(since=None, recent=40):
-    """Summary for the stats page. `since` is a unix time, or None for everything.
-
-    A visit is one sitting by one player: sessions less than VISIT_GAP apart
-    (a reconnect, a house change, a server restart) are the same visit. A
-    returning player is one with a second visit, i.e. who came back after
-    being away for longer than that.
-    """
+def _compute_stats(sessions, active_map, stg, prob, bk, since=None, recent=40):
     now = time.time()
     visits, last = [], {}
     houses, cur = [], {}
-    for r in SESSIONS:
+    for r in sessions:
         d = r["dur"] if r["dur"] is not None else max(0.0, now - r["ts"])
         end_ts = r["ts"] + d
         active = r["dur"] is None
@@ -298,8 +331,6 @@ def stats(since=None, recent=40):
               "avg_play": round(d["play"] / d["visits"], 1), "total_play": round(d["play"])}
              for d in sorted(days.values(), key=lambda d: d["t"], reverse=True)[:60]]
 
-    # Most played characters: a character counts once per visit it was played in,
-    # so reconnects do not inflate it; ties go to the one played for longer.
     chars = {}
     for v in win:
         for ch, play in v["chars"].items():
@@ -310,13 +341,13 @@ def stats(since=None, recent=40):
     ranked = sorted(chars.values(), key=lambda c: (-c["visits"], -c["play"], c["char"]))
 
     return {
-        "tracking": storage != "off",
-        "storage": storage,
-        "problem": problem if storage == "off" else None,
+        "tracking": stg != "off",
+        "storage": stg,
+        "problem": prob if stg == "off" else None,
         "schema": SCHEMA_VERSION,
-        "backup": {"name": backup["name"], "at": round(backup.get("created") or 0),
-                   "files": len(backup.get("files", [])), "bytes": backup.get("bytes", 0)} if backup else None,
-        "since": round(SESSIONS[0]["ts"]) if SESSIONS else None,
+        "backup": {"name": bk["name"], "at": round(bk.get("created") or 0),
+                   "files": len(bk.get("files", [])), "bytes": bk.get("bytes", 0)} if bk else None,
+        "since": round(sessions[0]["ts"]) if sessions else None,
         "visit_gap_min": VISIT_GAP // 60,
         "visits": len(win),
         "players": len(known),
@@ -327,7 +358,7 @@ def stats(since=None, recent=40):
         "avg_play": round(sum(plays) / len(plays), 1) if plays else 0,
         "median_play": round(_median(plays), 1),
         "total_play": round(sum(plays)),
-        "playing_now": len(ACTIVE),
+        "playing_now": len(active_map),
         "houses": len(hwin),
         "shared_houses": sum(1 for h in hwin if h["peak"] >= 2),
         "max_together": max((h["peak"] for h in hwin), default=0),
@@ -344,3 +375,80 @@ def stats(since=None, recent=40):
                         "open": round(h["end"] - h["start"]), "active": h["active"]}
                        for h in reversed(hwin[-recent:])],
     }
+
+
+def stats(since=None, recent=40):
+    """Summary for the stats page. `since` is a unix time, or None for everything."""
+    return _compute_stats(SESSIONS, ACTIVE, storage, problem, backup, since=since, recent=recent)
+
+
+class PlayLog:
+    """Isolated play-history tracker for an edition (e.g. Marathi)."""
+
+    def __init__(self, env_var, default_filename):
+        self.env_var = env_var
+        self.default_filename = default_filename
+        self._fh = None
+        self._boot = "%x" % int(time.time() * 1000)
+        self._seq = 0
+        self.SESSIONS = []
+        self.ACTIVE = {}
+        self.storage = "off"
+        self.path = None
+        self.backup = None
+        self.problem = None
+
+    def _write(self, kind, **fields):
+        _write_fh(self._fh, kind, **fields)
+
+    def open_log(self, access_log=None):
+        if self._fh is not None:
+            return
+        cands = _candidates_for(self.env_var, self.default_filename)
+        fh, kind, p, bk, prob = _open_candidates(cands, self.SESSIONS, access_log=access_log, env_var=self.env_var)
+        if fh is None:
+            self.problem = prob
+            return
+        self._fh, self.storage, self.path, self.backup, self.problem = fh, kind, p, bk, None
+        self._write("boot", ts=round(time.time(), 2), v=SCHEMA_VERSION)
+
+    def start(self, pid, house, public, char, players):
+        self._seq += 1
+        return _start_session(
+            self.SESSIONS, self.ACTIVE, self._write,
+            "%s-%d" % (self._boot, self._seq), pid, house, public, char, players,
+        )
+
+    def switch(self, r, char):
+        _switch_session(self._write, r, char)
+
+    def end(self, r, trp=0, slaps=0, players=0, at=None):
+        _end_session(self.ACTIVE, self._write, r, trp=trp, slaps=slaps, players=players, at=at)
+
+    def tick(self):
+        if self.ACTIVE:
+            self._write("tick", ts=round(time.time(), 2))
+
+    def close_all(self):
+        for r in list(self.ACTIVE.values()):
+            self.end(r)
+
+    def reset_for_tests(self):
+        if self._fh is not None:
+            try:
+                self._fh.close()
+            except OSError:
+                pass
+        self._fh = None
+        self.SESSIONS = []
+        self.ACTIVE = {}
+        self.storage = "off"
+        self.path = None
+        self.backup = None
+        self.problem = None
+
+    def stats(self, since=None, recent=40):
+        return _compute_stats(self.SESSIONS, self.ACTIVE, self.storage, self.problem, self.backup, since=since, recent=recent)
+
+
+marathi_playlog = PlayLog("MARATHI_SESSION_LOG", "marathi_sessions.jsonl")

@@ -35,7 +35,9 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 
 ## Pages & Guides
 
-- [Play Bigg Toss](https://biggtoss.com/): Live Season 20 multiplayer browser game lobby (public houses and private `?h=CODE` friend rooms) plus quick overview and FAQs.
+- [Choose Bigg Toss Edition](https://biggtoss.com/): Portal to pick between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6).
+- [Play Bigg Toss Hindi (Season 20)](https://biggtoss.com/hindi): Live Season 20 multiplayer browser game lobby (public houses and private `?h=CODE` friend rooms).
+- [Play Bigg Toss Marathi (Season 6)](https://biggtoss.com/marathi): Live Season 6 (800 Khidkya, 900 Daara) multiplayer browser game lobby hosted by Riteish Deshmukh.
 - [How to Play](https://biggtoss.com/how-to-play): Full rules, desktop and mobile touch controls, TRP scoring breakdown, Jeevandaan lives, and private house setup.
 - [Housemates Directory](https://biggtoss.com/housemates): Complete Season 20 cast guide covering all 18 playable contestants (including 2 wildcards), signature quips, and host Salman Khan.
 - [House Rooms & Map Walkthrough](https://biggtoss.com/rooms): Room-by-room guide to all 8 interconnected Wonderland house zones, interactive seats, the shark pool, and Room 2X pods.

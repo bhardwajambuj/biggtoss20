@@ -18,27 +18,105 @@ const TAU = Math.PI * 2;
 const SIGN = 'Bangers, Impact, "Arial Black", sans-serif';
 const BODY = '"Baloo 2", system-ui, sans-serif';
 const SPEED = 215, SWIM = 132, MAXHP = 5, SLAP_CD = 0.44;
-const SLAP_WORDS = ['THAPPAD!', 'CHATAK!', 'SATAAK!', 'DHISHOOM!', 'TADAAK!', 'OYE HOYE!'];
+const EDITION_ID = (document.documentElement.dataset.edition || 'hindi').toLowerCase() === 'marathi' ? 'marathi' : 'hindi';
+const EDITIONS = {
+  hindi: {
+    id: 'hindi',
+    wsPath: '/ws',
+    worldUrl: 'data/world.json',
+    castUrl: 'data/cast.json',
+    slapWords: ['THAPPAD!', 'CHATAK!', 'SATAAK!', 'DHISHOOM!', 'TADAAK!', 'OYE HOYE!'],
+    blockWords: ['BLOCKED!', 'NO ENTRY!', 'BHAI!', 'NICE TRY!'],
+    seatPrompt: { sit: 'Sit', bed: 'Sleep (Bigg Boss is watching)', throne: 'Take the Teapot Throne (+TRP)', pod: 'Enter the Jeevandaan pod', conf: 'Confess to Bigg Boss', basket: 'Hop in the balloon' },
+    ambient: [
+      'Bigg Boss chahte hain ki sabhi gharwale garden area mein ikattha hon.',
+      'Yaad rahe: is ghar mein 104 cameras hain. Sab dikh raha hai.',
+      'Room 2X ke pods mein baithkar khoya hua Jeevandaan wapas paayein.',
+      'Teapot throne par baithne wale ko har second TRP milti hai.',
+      'Din mein sona mana hai. Murga sab dekh raha hai.',
+      'Hawa mein ho toh thappad nahi lagta. Jump karke bachiye!',
+    ],
+    confess: [
+      '{n}, sach bataiye: aaj kitne thappad maare?',
+      'Bigg Boss ko aapka game thoda weak lag raha hai, {n}.',
+      '{n}, ye baat is kamre se bahar nahi jaani chahiye. (104 cameras: "theek hai.")',
+      'Aap nominated hain, {n}. Mazaak tha. Ya shayad nahi.',
+      'Bigg Boss chahte hain ki aap teapot throne par kabza karein.',
+    ],
+    bedToast: 'Shhh… sona mana hai. The rooster is watching.',
+    podHasLives: 'You already have both lives. Tathas-two!',
+    podWaitToast: 'Pressure pod engaged. Hold on for 6 seconds…',
+    lifeLostFlash: 'TATHAS-TWO!',
+    lifeLostMsg: 'You lost a Jeevandaan. Last life! The pods in Room 2X can restore it.',
+    hostBlockToast: 'You cannot slap the host. Bhai is untouchable.',
+    joinMine: (n) => `Bigg Toss ke ghar mein swagat hai, ${n}! Thappad maaro, TRP kamao.`,
+    joinOther: (n) => `${n} ne ghar mein entry le li hai!`,
+    captainTicker: (n) => `${n} teapot throne par! Captain ko har second TRP milti hai.`,
+    roosterTicker: (n) => `Kukdoo-koo! ${n}, is ghar mein din mein sona mana hai. -5 TRP.`,
+    roosterFlash: 'Sona mana hai. -5 TRP',
+    regainTicker: (n) => `${n} ko mila Extra Jeevandaan. Tathas-two!`,
+    regainFlash: 'Both lives restored. Tathas-two!',
+    lifeLostTicker: (v) => `${v} ne ek Jeevandaan kho diya. Tathas-two: ab sirf EK life bachi hai!`,
+    evictTicker: (v, a) => `${v}, aapka safar yahin samaapt hota hai. EVICTED by ${a}!`,
+    inviteToast: 'Invite link copied. Send it to your gharwale!',
+    shareTitle: 'BIGG TOSS',
+    shareFile: 'bigg-toss.png',
+    shareMsg: (slaps, name) => `I landed ${slaps} thappad as ${name} in the Bigg Toss house. Come get slapped:`,
+  },
+  marathi: {
+    id: 'marathi',
+    wsPath: '/marathi-ws',
+    worldUrl: 'data/marathi_world.json',
+    castUrl: 'data/marathi_cast.json',
+    slapWords: ['DHAKKA!', 'THAPPAD!', 'LAI BHARI!', 'CHATAK!', 'NAAD KHULA!', 'SATAAK!'],
+    blockWords: ['BHAU!', 'NO ENTRY!', 'LAI BHARI!', 'NICE TRY!'],
+    seatPrompt: { sit: 'Sit', bed: 'Sleep (Kombda is watching)', throne: 'Claim the Power Throne (+TRP)', pod: 'Enter the Power Key pod', conf: 'Enter BB Darbar (Confess)', basket: 'Hop in the Jhula swing' },
+    ambient: [
+      'Bigg Boss aadesh detaat ki saglyanni Aangan madhe jamaa whave.',
+      '800 khidkya ani 900 daara: sagla camera madhe record hotoy.',
+      'Power Chamber madhlya pods madhe 6 second basa ani Jeevandaan parat milva!',
+      'Rajgad Power Throne var basnaryala pratyek second TRP milto.',
+      'Divsa jhopne mana aahe. Kombda sagla baghto aahe!',
+      'Havet asaal tar thappad lagat nahi. Jump karun vachva!',
+    ],
+    confess: [
+      '{n}, khara saanga: aaj kiti thappad maarle?',
+      'Bigg Boss la tumcha game thoda slow vatato aahe, {n}.',
+      '{n}, hi gosht BB Darbar baher jaata kama naye. (900 daara: "chalel.")',
+      'Tumhi nominated aahat, {n}. Majja keli. Ki kharach?',
+      'Bigg Boss ichchhitaat ki tumhi Power Throne var kabja karava.',
+    ],
+    bedToast: 'Shhh… divsa jhopne mana aahe. Kombda baghto aahe.',
+    podHasLives: 'Tumchya kade aadhi pasun donhi lives aahet. Lai Bhari!',
+    podWaitToast: 'Power Key pod chalu! 6 second thamba…',
+    lifeLostFlash: 'LAST LIFE!',
+    lifeLostMsg: 'Ek Jeevandaan gela! Power Chamber madhlya pods madhe life parat milva.',
+    hostBlockToast: 'Host la haath lavnar? Riteish Bhau untouchable aahet!',
+    joinMine: (n) => `Bigg Toss Marathi Season 6 madhe swagat aahe, ${n}! Lai Bhari khela!`,
+    joinOther: (n) => `${n} ne 900 daara madhun entry ghetli aahe!`,
+    captainTicker: (n) => `${n} Rajgad Power Throne var! Pratyek second TRP chalu!`,
+    roosterTicker: (n) => `Kukdoo-koo! ${n}, divsa jhopne mana aahe. -5 TRP.`,
+    roosterFlash: 'Divsa jhopne mana! -5 TRP',
+    regainTicker: (n) => `${n} la milali Power Key Jeevandaan! Lai Bhari!`,
+    regainFlash: 'Both lives restored. Lai Bhari!',
+    lifeLostTicker: (v) => `${v} chi ek life geli! Aata fakt EKACH Jeevandaan shillak!`,
+    evictTicker: (v, a) => `${v}, tumcha Season 6 cha pravas ithech sampato! EVICTED by ${a}!`,
+    inviteToast: 'Invite link copied! Pathva tumchya Marathi gharwalyanna!',
+    shareTitle: 'BIGG TOSS MARATHI',
+    shareFile: 'bigg-toss-marathi.png',
+    shareMsg: (slaps, name) => `I landed ${slaps} thappad as ${name} in the Bigg Toss Marathi Season 6 house! Come get slapped:`,
+  },
+};
+const ED = EDITIONS[EDITION_ID];
+
+const SLAP_WORDS = ED.slapWords;
 const PUNCH_WORDS = ['PUNCH!', 'KNOCKOUT!', 'DHISHOOM!'];
-const BLOCK_WORDS = ['BLOCKED!', 'NO ENTRY!', 'BHAI!', 'NICE TRY!'];
+const BLOCK_WORDS = ED.blockWords;
 const BAG_RANGE = 78;   // keep in step with BAG_RANGE in server.py
 const CARD_BG = ['#8a4fd0', '#16a6a0', '#ff9d3c', '#ffc928', '#2f7de1', '#ff7a59', '#ffc928', '#39d98a', '#8a4fd0', '#ff8fc0', '#2f7de1', '#ff9d3c', '#16a6a0', '#ff6fae', '#ffc928', '#e3476b', '#39c6e8', '#ffb03c'];
-const SEAT_PROMPT = { sit: 'Sit', bed: 'Sleep (Bigg Boss is watching)', throne: 'Take the Teapot Throne (+TRP)', pod: 'Enter the Jeevandaan pod', conf: 'Confess to Bigg Boss', basket: 'Hop in the balloon' };
-const AMBIENT = [
-  'Bigg Boss chahte hain ki sabhi gharwale garden area mein ikattha hon.',
-  'Yaad rahe: is ghar mein 104 cameras hain. Sab dikh raha hai.',
-  'Room 2X ke pods mein baithkar khoya hua Jeevandaan wapas paayein.',
-  'Teapot throne par baithne wale ko har second TRP milti hai.',
-  'Din mein sona mana hai. Murga sab dekh raha hai.',
-  'Hawa mein ho toh thappad nahi lagta. Jump karke bachiye!',
-];
-const CONFESS = [
-  '{n}, sach bataiye: aaj kitne thappad maare?',
-  'Bigg Boss ko aapka game thoda weak lag raha hai, {n}.',
-  '{n}, ye baat is kamre se bahar nahi jaani chahiye. (104 cameras: "theek hai.")',
-  'Aap nominated hain, {n}. Mazaak tha. Ya shayad nahi.',
-  'Bigg Boss chahte hain ki aap teapot throne par kabza karein.',
-];
+const SEAT_PROMPT = ED.seatPrompt;
+const AMBIENT = ED.ambient;
+const CONFESS = ED.confess;
 
 const canvas = $('#game'), ctx = canvas.getContext('2d');
 let world, data, cast, house, mini;
@@ -123,7 +201,7 @@ const volAt = (x, y) => (me < 0 ? 0 : clamp(1.15 - Math.hypot(x - ents[me].x, y 
 let ws = null, wsOpen = false, retry = 0;
 let wantJoin = false;
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${ED.wsPath}`);
   ws.onopen = () => { wsOpen = true; retry = 0; if (joined || wantJoin) { wantJoin = false; sendJoin(); } else send({ t: 'peek', house: urlCode || null }); };
   ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMessage(m); };
   ws.onclose = () => {
@@ -203,8 +281,8 @@ function onRoster(list) {
     let seat = r[5];
     if (i === me && T < my.ignoreSeat) seat = was;
     if (seat !== was) {
-      if (was >= 0 && seat < 0) { const s = world.seats[was]; e.x = s.ex; e.y = s.ey; }
-      if (seat >= 0) { sfx.sit(volAt(world.seats[seat].x, world.seats[seat].y)); if (i === me) onSat(seat); }
+      if (was >= 0 && seat < 0 && world.seats[was]) { const s = world.seats[was]; e.x = s.ex; e.y = s.ey; }
+      if (seat >= 0 && world.seats[seat]) { sfx.sit(volAt(world.seats[seat].x, world.seats[seat].y)); if (i === me) onSat(seat); }
       e.seat = seat;
     }
   });
@@ -216,8 +294,8 @@ function onSat(si) {
   my.seatedAt = T; my.kx = my.ky = 0;
   const k = world.seats[si].k;
   if (k === 'conf') { my.confT = T + 1; }
-  if (k === 'bed') toast('Shhh… sona mana hai. The rooster is watching.');
-  if (k === 'pod') toast(ents[me].lives < 2 ? 'Pressure pod engaged. Hold on for 6 seconds…' : 'You already have both lives. Tathas-two!');
+  if (k === 'bed') toast(ED.bedToast);
+  if (k === 'pod') toast(ents[me].lives < 2 ? ED.podWaitToast : ED.podHasLives);
 }
 
 function onSlap(m) {
@@ -240,9 +318,9 @@ function onSlap(m) {
   if (m.a === me) { cam.shake = Math.max(cam.shake, 6); floater(v.x, hy - 46, m.ko === 2 ? '+60 TRP' : '+10 TRP', '#ffe14a'); }
   if (m.ko) {
     v.koT = 1.4; sfx.ko(vol);
-    if (m.ko === 1) ticker(`${nameOf(v)} ne ek Jeevandaan kho diya. Tathas-two: ab sirf EK life bachi hai!`);
-    else ticker(`${nameOf(v)}, aapka safar yahin samaapt hota hai. EVICTED by ${nameOf(a)}!`);
-    if (m.v === me) flash(m.ko === 1 ? 'TATHAS-TWO!' : 'EVICTED!', m.ko === 1 ? 'You lost a Jeevandaan. Last life! The pods in Room 2X can restore it.' : 'Half your TRP is gone. Back in through the main gate.');
+    if (m.ko === 1) ticker(ED.lifeLostTicker(nameOf(v)));
+    else ticker(ED.evictTicker(nameOf(v), nameOf(a)));
+    if (m.v === me) flash(m.ko === 1 ? ED.lifeLostFlash : 'EVICTED!', m.ko === 1 ? ED.lifeLostMsg : 'Half your TRP is gone. Back in through the main gate.');
     else if (m.a === me) flash(m.ko === 2 ? 'EVICTION!' : 'JEEVANDAAN GONE!', m.ko === 2 ? `You sent ${v.L.short} out of the house. +50 TRP` : `${v.L.short} is on their last life.`);
   }
 }
@@ -272,17 +350,17 @@ function onHostBlock(a, mine, vol) {
   fx.push({ k: 'burst', x: (a.x + h.x) / 2, y: hy - 8, text: pick(BLOCK_WORDS), t: 0, life: 0.8, rot: (Math.random() - 0.5) * 0.4 });
   fx.push({ k: 'ring', x: h.x, y: h.y, t: 0, life: 0.45 });
   sfx.ding(vol * 0.8);
-  if (mine) { cam.shake = Math.max(cam.shake, 5); my.kx = -a.f * 260; toast('You cannot slap the host. Bhai is untouchable.'); }
+  if (mine) { cam.shake = Math.max(cam.shake, 5); my.kx = -a.f * 260; toast(ED.hostBlockToast); }
 }
 
 function onBiggBoss(m) {
   const e = ents[m.i]; if (!e) return;
   if (m.k === 'switch') { const o = ents[m.o]; ticker(m.i === me ? `Naya roop! Ab aap ${e.L.name} ho. Jagah, lives aur TRP wahi.` : `${m.n || (o ? o.L.short : 'Koi')} ab ${e.L.short} ban gaye! Pehchaan kaun?`); return; }
   const mine = m.i === me, n = nameOf(e), vol = mine ? 1 : volAt(e.x, e.y);
-  if (m.k === 'join') ticker(mine ? `Bigg Toss ke ghar mein swagat hai, ${n}! Thappad maaro, TRP kamao.` : `${n} ne ghar mein entry le li hai!`);
-  else if (m.k === 'captain') { ticker(`${n} teapot throne par! Captain ko har second TRP milti hai.`); sfx.ding(Math.max(0.3, vol)); }
-  else if (m.k === 'rooster') { sfx.rooster(vol); if (vol > 0.2) ticker(`Kukdoo-koo! ${n}, is ghar mein din mein sona mana hai. -5 TRP.`); if (mine) flash('KUKDOO-KOO!', 'Sona mana hai. -5 TRP'); }
-  else if (m.k === 'regain') { ticker(`${n} ko mila Extra Jeevandaan. Tathas-two!`); sfx.life(Math.max(0.3, vol)); if (mine) flash('JEEVANDAAN!', 'Both lives restored. Tathas-two!'); }
+  if (m.k === 'join') ticker(mine ? ED.joinMine(n) : ED.joinOther(n));
+  else if (m.k === 'captain') { ticker(ED.captainTicker(n)); sfx.ding(Math.max(0.3, vol)); }
+  else if (m.k === 'rooster') { sfx.rooster(vol); if (vol > 0.2) ticker(ED.roosterTicker(n)); if (mine) flash('KUKDOO-KOO!', ED.roosterFlash); }
+  else if (m.k === 'regain') { ticker(ED.regainTicker(n)); sfx.life(Math.max(0.3, vol)); if (mine) flash('JEEVANDAAN!', ED.regainFlash); }
 }
 
 function quipFor(e, q) {
@@ -737,7 +815,7 @@ function toggleMute() {
 
 async function invite() {
   const url = `${location.origin}${location.pathname}?h=${houseCode}`;
-  try { await navigator.clipboard.writeText(url); toast('Invite link copied. Send it to your gharwale!'); }
+  try { await navigator.clipboard.writeText(url); toast(ED.inviteToast); }
   catch (e) { prompt('Copy this invite link:', url); }
 }
 
@@ -748,20 +826,20 @@ async function shareCard() {
   c.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(540, 640); c.arc(540, 640, 1200, (i * TAU) / 16, (i * TAU) / 16 + TAU / 32); c.fill(); }
   drawEye(c, 150, 120, 52);
   const text = (s, x, y, size, fill, font = SIGN, sw = 14) => { c.font = `${font === SIGN ? 400 : 800} ${size}px ${font}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = sw; c.strokeStyle = OUT; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y); };
-  text('BIGG TOSS', 600, 165, 150, '#ffe14a', SIGN, 20);
+  text(ED.shareTitle, 600, 165, ED.id === 'marathi' ? 105 : 150, '#ffe14a', SIGN, 20);
   c.fillStyle = 'rgba(20,8,40,.3)'; c.beginPath(); c.ellipse(540, 742, 190, 40, 0, 0, TAU); c.fill();
   c.save(); c.translate(540, 740); c.scale(6.2, 6.2); drawAvatar(c, L, { t: 1, f: 1, slap: 0.45 }); c.restore();
   text(`${e.nick ? e.nick + ' as ' : ''}${L.name}`, 540, 850, 62, '#fff', SIGN, 12);
   text(`${e.slaps} THAPPAD · ${e.trp} TRP`, 540, 940, 84, '#ffe14a', SIGN, 16);
   text(`Come get slapped: ${location.host}`, 540, 1020, 38, '#fff', BODY, 8);
   const url = `${location.origin}${location.pathname}?h=${houseCode}`;
-  const msg = `I landed ${e.slaps} thappad as ${L.name} in the Bigg Toss house. Come get slapped:`;
+  const msg = ED.shareMsg(e.slaps, L.name);
   const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-  const file = new File([blob], 'bigg-toss.png', { type: 'image/png' });
+  const file = new File([blob], ED.shareFile, { type: 'image/png' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: msg, url }); return; }
   } catch (err) { if (err && err.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bigg-toss.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ED.shareFile; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   try { await navigator.clipboard.writeText(`${msg} ${url}`); toast('Score card downloaded and caption copied!'); } catch (err) { toast('Score card downloaded!'); }
 }
 
@@ -839,14 +917,17 @@ function closeSwitch() { if (!switching) return; endSwitch(); showSelect(false);
 
 // --------------------------------------------------------------------- boot
 async function boot() {
-  const [w, d] = await Promise.all([fetch('data/world.json').then((r) => r.json()), fetch('data/cast.json').then((r) => r.json())]);
+  const [w, d] = await Promise.all([
+    fetch(ED.worldUrl, { cache: 'no-cache' }).then((r) => r.json()),
+    fetch(ED.castUrl, { cache: 'no-cache' }).then((r) => r.json()),
+  ]);
   world = w; data = d; cast = d.cast;
   solids = world.props.filter((p) => p.s).map((p) => ({ r: p.r, top: p.top || 0, sy: p.k === 'ctable' ? p.r[1] + p.r[3] : p.r[1] + 1 }));
   cast.forEach((L, i) => { L.seed = i * 1.7; });
   if (data.host) data.host.seed = cast.length * 1.7;
   mini = world.doors.find((x) => x.mini).r;
   try { await Promise.race([Promise.all([document.fonts.load('30px Bangers'), document.fonts.load('700 14px "Baloo 2"')]), new Promise((r) => setTimeout(r, 2000))]); } catch (e) { /* fall back to system fonts */ }
-  house = new House(world, cast);
+  house = new House(world, cast, ED.id);
   for (let i = 0; i < cast.length; i++) ents.push(makeEnt(i));
   buildCards();
   drawEye($('#logoEye').getContext('2d'), 110, 60, 42);

@@ -3,10 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>if (new URLSearchParams(location.search).has("mobile")) document.documentElement.classList.add("mobile");</script>
-<title>Bigg Toss · Free Multiplayer Season 20 House Browser Game</title>
-<meta name="description" content="Play Bigg Toss free in your browser — a multiplayer parody of the Bigg Boss Season 20 house. Pick from 18 housemates, claim the teapot throne, and slap for TRP.">
-<meta name="keywords" content="Bigg Toss, Bigg Boss 20 game, Bigg Boss Season 20 browser game, multiplayer slap game, thappad game, Indian meme browser game, free HTML5 multiplayer game, techieinbangalore">
+<script>
+// Preserve direct ?h=CODE invite links to the original Hindi Season 20 house.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var h = (q.get("h") || "").toUpperCase();
+  if (/^[A-Z0-9]{3,8}$/.test(h)) {
+    location.replace("/hindi" + location.search);
+  }
+})();
+</script>
+<title>Bigg Toss · Choose Hindi Season 20 or Marathi Season 6 Browser Game</title>
+<meta name="description" content="Play Bigg Toss free in your browser — choose between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6). Pick a housemate, enter the house, and slap for TRP.">
+<meta name="keywords" content="Bigg Toss, Bigg Toss Hindi, Bigg Toss Marathi, Bigg Boss 20 game, Bigg Boss Marathi Season 6 game, multiplayer slap game, thappad game, techieinbangalore">
 <meta name="author" content="@techieinbangalore">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://biggtoss.com/">
@@ -14,20 +23,20 @@
 <meta property="og:url" content="https://biggtoss.com/">
 <meta property="og:site_name" content="Bigg Toss">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Bigg Toss · the Season 20 house, but everyone can slap everyone">
-<meta property="og:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
+<meta property="og:title" content="Bigg Toss · Choose Hindi Season 20 or Marathi Season 6">
+<meta property="og:description" content="Pick your Bigg Toss house: Hindi Season 20 with Salman Khan or Marathi Season 6 (800 Khidkya, 900 Daara) with Riteish Deshmukh. Play free in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://biggtoss.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
+<meta property="og:image:alt" content="Bigg Toss multiplayer browser game edition selector">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://biggtoss.com/">
 <meta name="twitter:creator" content="@techieinbnglore">
-<meta name="twitter:title" content="Bigg Toss · slap your way through the Season 20 house">
-<meta name="twitter:description" content="Pick a housemate. Two lives. One teapot throne. Unlimited thappad. Play free in your browser.">
+<meta name="twitter:title" content="Bigg Toss · Hindi Season 20 &amp; Marathi Season 6">
+<meta name="twitter:description" content="Choose your house: Bigg Toss Hindi Season 20 or Bigg Toss Marathi Season 6. Unlimited thappad, free in your browser.">
 <meta name="twitter:image" content="https://biggtoss.com/og-image.png">
-<meta name="twitter:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
+<meta name="twitter:image:alt" content="Bigg Toss multiplayer browser game edition selector">
 <meta name="theme-color" content="#150c22">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
@@ -48,8 +57,8 @@
       "@id": "https://biggtoss.com/#website",
       "url": "https://biggtoss.com/",
       "name": "Bigg Toss",
-      "alternateName": ["Bigg Toss Season 20", "Bigg Toss Game"],
-      "description": "Free multiplayer browser parody game set in the Bigg Boss Season 20 Wonderland house.",
+      "alternateName": ["Bigg Toss Season 20", "Bigg Toss Marathi", "Bigg Toss Game"],
+      "description": "Free multiplayer browser parody games set in the Bigg Boss Hindi Season 20 and Bigg Boss Marathi Season 6 houses.",
       "inLanguage": "en",
       "publisher": { "@id": "https://biggtoss.com/#creator" }
     },
@@ -70,7 +79,7 @@
       "name": "Bigg Toss",
       "url": "https://biggtoss.com/",
       "image": "https://biggtoss.com/og-image.png",
-      "description": "An unofficial multiplayer browser parody of the Bigg Boss Season 20 house. Pick from 18 housemates, roam 8 rooms including the Garden Area, Living Area, Bedroom, Confession Room, Room 20, and Room 2X, sit on the teapot throne, hit the punching bag, and slap rivals for TRP.",
+      "description": "An unofficial multiplayer browser parody offering two full playable houses: Bigg Toss Hindi (Season 20 Wonderland house) and Bigg Toss Marathi (Season 6 800 Khidkya 900 Daara house).",
       "genre": ["Multiplayer", "Arcade", "Parody", "Browser Game"],
       "gamePlatform": "Web Browser",
       "applicationCategory": "Game",
@@ -100,7 +109,7 @@
           "name": "What is Bigg Toss?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, explore 8 interconnected rooms, claim the teapot throne, and slap rivals to earn TRP."
+            "text": "Bigg Toss is an unofficial, free-to-play multiplayer browser parody game featuring two full playable editions: Bigg Toss Hindi (Season 20 Wonderland house) and Bigg Toss Marathi (Season 6 800 Khidkya 900 Daara house)."
           }
         },
         {
@@ -108,7 +117,7 @@
           "name": "Do I need to download or install anything to play Bigg Toss?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups."
+            "text": "No. Both Bigg Toss Hindi and Bigg Toss Marathi run directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups."
           }
         },
         {
@@ -116,7 +125,7 @@
           "name": "How do I play Bigg Toss with friends?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends."
+            "text": "Pick Hindi or Marathi, click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends."
           }
         },
         {
@@ -124,15 +133,15 @@
           "name": "How do you earn TRP and recover lives in Bigg Toss?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod."
+            "text": "You earn TRP by slapping housemates, sitting on the Teapot or Power Throne, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X / Power Chamber and sit in a Jeevandaan pod."
           }
         },
         {
           "@type": "Question",
-          "name": "Can you slap Salman Khan in Bigg Toss?",
+          "name": "Can you slap Salman Khan or Riteish Deshmukh in Bigg Toss?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Salman Khan roams the house as the unslappable host and blocks every slap attempt with classic dialogues."
+            "text": "No. Salman Khan (Hindi Season 20) and Riteish Deshmukh (Marathi Season 6) roam their respective houses as unslappable hosts and block every slap attempt with classic dialogues."
           }
         }
       ]
@@ -142,96 +151,115 @@
 </script>
 </head>
 <body>
-<canvas id="game" aria-label="Bigg Toss game"></canvas>
-
-<section id="select">
+<div class="portal-wrap">
   <nav class="site-nav" aria-label="Primary navigation">
     <a class="brand" href="/">BIGG <span>TOSS</span></a>
     <a href="/" aria-current="page">Play</a>
+    <a href="/hindi">Hindi S20</a>
+    <a href="/marathi">Marathi S6</a>
     <a href="/how-to-play">How to Play</a>
     <a href="/housemates">Housemates</a>
     <a href="/rooms">House Rooms</a>
     <a href="/strategy">Strategy</a>
     <a href="/faq">FAQ</a>
-    <a href="/updates">Updates</a>
     <a href="/about">About</a>
     <a href="/contact">Contact</a>
   </nav>
 
-  <header>
+  <header class="portal-hero">
     <canvas id="logoEye" width="220" height="120"></canvas>
     <h1>BIGG <span>TOSS</span></h1>
-    <p class="season">SEASON <b>20</b></p>
-    <p class="sub">Two lives. One teapot throne. Unlimited <b>thappad</b>.</p>
+    <p class="season">CHOOSE YOUR <b>HOUSE</b></p>
+    <p class="sub">Pick your edition to enter the live game room — <b>Hindi Season 20</b> or <b>Marathi Season 6</b>.</p>
     <p class="credit">Created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>@techieinbangalore</a></p>
-    <p id="live" class="live" hidden></p>
   </header>
-  <div id="cards" role="listbox" aria-label="Choose your housemate">
-    <div id="cardsLoading" class="cards-loading"><div class="spin"></div><p>Opening the house…</p></div>
-    <noscript><p class="fine">Enable JavaScript to pick a housemate and play Bigg Toss live in your browser.</p></noscript>
-  </div>
-  <footer class="join">
-    <div id="picked"><b>Pick your housemate</b><span>Everyone else is played by the house until a friend joins.</span></div>
-    <button id="enter" disabled>ENTER THE HOUSE</button>
-    <button id="back">BACK</button>
-  </footer>
-  <p class="fine">Unofficial fan-made parody. Not affiliated with, endorsed by or connected to the show, its makers, broadcasters or anyone depicted. Cartoon slapstick only.
-    <button type="button" id="private" class="link-btn">Start a private house</button></p>
+
+  <main class="edition-grid" aria-label="Choose Bigg Toss edition">
+    <a id="chooseHindi" class="edition-card edition-hindi" href="/hindi">
+      <div class="edition-top">
+        <span class="edition-tag">Hindi · Season 20</span>
+        <span id="liveHindi" class="edition-live">Open &amp; ready to play</span>
+      </div>
+      <div class="edition-main">
+        <canvas id="previewHindi" class="edition-preview" width="160" height="160" aria-hidden="true"></canvas>
+        <div class="edition-copy">
+          <h2>BIGG TOSS <span>HINDI</span></h2>
+          <p>Step inside the Wonderland Season 20 house hosted by <strong>Salman Khan</strong>. Claim the chocolate Teapot Throne and slap for TRP.</p>
+        </div>
+      </div>
+      <ul class="edition-highlights">
+        <li>18 Season 20 Housemates</li>
+        <li>Teapot Throne (+TRP)</li>
+        <li>Room 2X Jeevandaan Pods</li>
+        <li>BB Food Truck &amp; Shark Pool</li>
+      </ul>
+      <span class="edition-cta">PLAY HINDI SEASON 20 &rarr;</span>
+    </a>
+
+    <a id="chooseMarathi" class="edition-card edition-marathi" href="/marathi">
+      <div class="edition-top">
+        <span class="edition-tag">New · Marathi Season 6</span>
+        <span id="liveMarathi" class="edition-live">Open &amp; ready to play</span>
+      </div>
+      <div class="edition-main">
+        <canvas id="previewMarathi" class="edition-preview" width="160" height="160" aria-hidden="true"></canvas>
+        <div class="edition-copy">
+          <h2>BIGG TOSS <span>MARATHI</span></h2>
+          <p>Enter the 800 Khidkya, 900 Daara house hosted by <strong>Riteish Deshmukh</strong>. Survive <em>Bhau Cha Dhakka</em> and rule Swarg &amp; Narak!</p>
+        </div>
+      </div>
+      <ul class="edition-highlights">
+        <li>18 Marathi S6 Housemates</li>
+        <li>Rajgad Power Throne (+TRP)</li>
+        <li>Swarg &amp; Narak Bedroom</li>
+        <li>Misal Stall &amp; Power Pods</li>
+      </ul>
+      <span class="edition-cta">PLAY MARATHI SEASON 6 &rarr;</span>
+    </a>
+  </main>
+
+  <p class="fine">Unofficial fan-made parody. Not affiliated with, endorsed by or connected to the show, its makers, broadcasters or anyone depicted. Cartoon slapstick only.</p>
 
   <section id="about" aria-label="About Bigg Toss, House Guide and FAQ">
     <div class="about-grid">
       <article class="about-card">
-        <h2>About Bigg Toss</h2>
-        <p><strong>Bigg Toss</strong> is a free, instant-play multiplayer browser parody of the <strong>Bigg Boss Season 20</strong> Wonderland house. Pick any of 18 illustrated housemates, step directly into a live shared house, climb sofas and tables, dodge swings in mid-air, and compete against real friends or lively house bots for top spot on the <strong>TRP Chart</strong>.</p>
-        <p>Every contestant starts with two Jeevandaan lives and five health points per life. Cartoon <em>thappad</em> comedy, dramatic Bigg Boss loudspeaker announcements, and an unslappable roaming host keep every room bustling from the moment you walk through the main gate. No downloads, no accounts, and smooth play across desktop keyboards and mobile touchscreens.</p>
-        <p><b>Quick Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> or mouse click to slap, <code>E</code> to sit or enter pods, <code>C</code> to switch housemate, <code>M</code> to toggle sound, and on-screen joystick + action buttons on phones. Read the complete <a href="/how-to-play">How to Play guide</a> for full scoring rules.</p>
+        <h2>Two Full Houses, Instant Browser Play</h2>
+        <p><strong>Bigg Toss</strong> gives you two complete multiplayer houses with separate live rooms and stats tracking: <strong>Bigg Toss Hindi (Season 20)</strong> and <strong>Bigg Toss Marathi (Season 6)</strong>. Pick any of 18 illustrated housemates in either edition, roam 8 interconnected rooms, climb furniture, dodge slaps in mid-air, and climb the live TRP Chart.</p>
+        <p><b>Quick Controls:</b> <code>WASD</code> / Arrows to move, <code>Space</code> to jump, <code>F</code> or mouse click to slap, <code>E</code> to sit or enter pods, <code>C</code> to switch housemate, <code>M</code> to toggle sound, plus mobile touch controls.</p>
       </article>
       <article class="about-card">
-        <h2>House Rooms &amp; Cast</h2>
-        <p><b>8 Interconnected Rooms:</b> Roam freely from the sunlit <strong>Garden Area</strong> (shark pool, snake tree, flower tap, and combo punching bag) into the <strong>Living Area</strong> (home of the chocolate Teapot Throne, hot-air balloon seat, sofas, and dining table), <strong>BB Food Truck Kitchen</strong>, 17-bed <strong>Bedroom</strong>, <strong>Bathroom</strong>, <strong>Confession Room</strong>, <strong>Room 20</strong> Wall of Fame, and <strong>Room 2X</strong> with Jeevandaan pressure pods. Explore every corner in the <a href="/rooms">House Rooms walkthrough</a>.</p>
-        <p><b>18 Playable Housemates:</b> Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu (Kushal Tanwar), Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, plus wildcards Manish Goel and Nakul Dhull (Mitthu Don) — with <strong>Salman Khan</strong> strolling the floor as the untouchable host. See every bio and signature dialogue in the <a href="/housemates">Housemates Directory</a>.</p>
-      </article>
-    </div>
-
-    <div class="about-grid">
-      <article class="about-card">
-        <h2>How TRP, Lives &amp; Private Houses Work</h2>
-        <p>Every landed cartoon slap awards instant TRP, evicting a rival's final life grants a big knockout bonus, sitting on the <strong>Teapot Throne</strong> streams passive TRP every second, and chaining hits on the Garden Punching Bag builds escalating combo payouts. Watch out for the Bedroom rooster — napping during the day costs TRP.</p>
-        <p>When you drop to one life, slip into <strong>Room 2X</strong> and sit inside a Jeevandaan pressure pod for six seconds to restore both lives before an eviction cuts your TRP in half. Click <strong>Start a private house</strong> above, enter, and tap <strong>Invite</strong> in the sidebar to share a custom 5-character room link with friends.</p>
-      </article>
-      <article class="about-card">
-        <h2>Tips for New Housemates</h2>
-        <p>Jump timing is your best defense: mid-air housemates dodge grounded slaps and can hop onto beds, sofas, and tables to reposition. Swap costumes mid-match with <code>C</code> without losing your spot, lives, or TRP score.</p>
-        <p>Read deeper tactics for throne defense, combo farming, and pod rotations in our <a href="/strategy">Strategy &amp; TRP Tips</a> guide, or check recent improvements in <a href="/updates">Updates &amp; Changelog</a>.</p>
+        <h2>Hindi S20 vs Marathi S6</h2>
+        <p><strong>Hindi Season 20:</strong> Features Salman Khan as the unslappable host, the Wonderland Garden with Shark Pool, the Teapot Throne, BB Food Truck, Room 20 Wall of Fame, and Room 2X Jeevandaan pods.</p>
+        <p><strong>Marathi Season 6:</strong> Features Riteish Deshmukh (<em>Bhau Cha Dhakka</em>) as the unslappable host, the <em>800 Khidkya, 900 Daara</em> gateway, Swarg &amp; Narak Bedroom, Rajgad Power Throne, Misal &amp; Chai Stall, and Power Chamber revival pods.</p>
       </article>
     </div>
 
     <div class="guide-section">
       <h2>Explore Bigg Toss Guides</h2>
       <div class="guide-grid">
+        <a class="guide-card" href="/hindi">
+          <b>Play Hindi S20</b>
+          <span>Jump straight into the Season 20 Wonderland house with Salman Khan and 18 housemates.</span>
+        </a>
+        <a class="guide-card" href="/marathi">
+          <b>Play Marathi S6</b>
+          <span>Enter the 800 Khidkya, 900 Daara house with Riteish Deshmukh and 18 Season 6 housemates.</span>
+        </a>
         <a class="guide-card" href="/how-to-play">
           <b>How to Play</b>
           <span>Full desktop &amp; mobile controls, TRP scoring tables, Jeevandaan rules, and private friend lobbies.</span>
         </a>
         <a class="guide-card" href="/housemates">
           <b>Housemates Cast</b>
-          <span>All 18 Season 20 contestants, wildcard profiles, signature taunts, and host Salman Khan.</span>
+          <span>Season 20 contestants, wildcard profiles, signature taunts, and host details.</span>
         </a>
         <a class="guide-card" href="/rooms">
           <b>House Rooms</b>
-          <span>Tour all 8 rooms — from the Garden shark pool and Teapot Throne to Room 2X pods.</span>
+          <span>Tour all 8 rooms — from the Garden and Thrones to the Revival Pods.</span>
         </a>
         <a class="guide-card" href="/strategy">
           <b>Strategy &amp; TRP</b>
           <span>Pro tips for holding the throne, dodging mid-air, chaining bag combos, and surviving evictions.</span>
-        </a>
-        <a class="guide-card" href="/faq">
-          <b>Full FAQ</b>
-          <span>Answers on gameplay, browser support, mobile touch play, private rooms, and parody disclaimers.</span>
-        </a>
-        <a class="guide-card" href="/updates">
-          <b>Updates</b>
-          <span>Latest Season 20 features, house improvements, balance tweaks, and changelog notes.</span>
         </a>
       </div>
     </div>
@@ -240,23 +268,23 @@
       <h2>Frequently Asked Questions</h2>
       <details open>
         <summary>What is Bigg Toss?</summary>
-        <p>Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, explore 8 interconnected rooms, claim the teapot throne, and slap rivals to earn TRP.</p>
+        <p>Bigg Toss is an unofficial, free-to-play multiplayer browser parody game featuring two full playable editions: Bigg Toss Hindi (Season 20 Wonderland house) and Bigg Toss Marathi (Season 6 800 Khidkya 900 Daara house).</p>
       </details>
       <details>
         <summary>Do I need to download or install anything to play Bigg Toss?</summary>
-        <p>No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.</p>
+        <p>No. Both Bigg Toss Hindi and Bigg Toss Marathi run directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.</p>
       </details>
       <details>
         <summary>How do I play Bigg Toss with friends?</summary>
-        <p>Click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends.</p>
+        <p>Pick Hindi or Marathi, click Start a private house below the housemate grid, enter the house, and click Invite in the sidebar to copy your private room link to share with friends.</p>
       </details>
       <details>
         <summary>How do you earn TRP and recover lives in Bigg Toss?</summary>
-        <p>You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod.</p>
+        <p>You earn TRP by slapping housemates, sitting on the Teapot or Power Throne, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X / Power Chamber and sit in a Jeevandaan pod.</p>
       </details>
       <details>
-        <summary>Can you slap Salman Khan in Bigg Toss?</summary>
-        <p>No. Salman Khan roams the house as the unslappable host and blocks every slap attempt with classic dialogues.</p>
+        <summary>Can you slap Salman Khan or Riteish Deshmukh in Bigg Toss?</summary>
+        <p>No. Salman Khan (Hindi Season 20) and Riteish Deshmukh (Marathi Season 6) roam their respective houses as unslappable hosts and block every slap attempt with classic dialogues.</p>
       </details>
     </div>
   </section>
@@ -264,6 +292,8 @@
   <footer class="site-footer">
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/">Play</a>
+      <a href="/hindi">Hindi S20</a>
+      <a href="/marathi">Marathi S6</a>
       <a href="/how-to-play">How to Play</a>
       <a href="/housemates">Housemates</a>
       <a href="/rooms">House Rooms</a>
@@ -281,46 +311,8 @@
     </div>
     <p class="footer-disclaimer">Unofficial fan-made parody. Not affiliated with, endorsed by, or connected to the show, its makers, broadcasters, or anyone depicted. Cartoon slapstick only.</p>
   </footer>
-</section>
-
-<div id="hud" hidden>
-  <div id="chip">
-    <canvas id="chipFace" width="112" height="112"></canvas>
-    <div>
-      <b id="chipName"></b>
-      <div class="vitals"><span id="lives"></span><span id="hp"></span></div>
-      <div class="trp"><i>TRP</i><span id="trp">0</span></div>
-    </div>
-  </div>
-  <div id="ticker"><canvas id="tickEye" width="88" height="56"></canvas><span></span></div>
-  <aside id="side">
-    <div id="board"></div>
-    <div id="actions">
-      <button id="bInvite" title="Copy invite link">Invite</button>
-      <button id="bShare" title="Share your score card">Share</button>
-      <button id="bSwitch" title="Switch housemate (C)">Switch</button>
-      <button id="bMute" title="Sound (M)">Sound on</button>
-    </div>
-    <canvas id="minimap" width="352" height="240"></canvas>
-    <a id="madeby" href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg><span>by&nbsp;</span>@techieinbangalore</a>
-  </aside>
-  <div id="roomtag"></div>
-  <div id="flash"></div>
-  <div id="prompt"></div>
-  <div id="quips"></div>
-  <div id="hint"><kbd>WASD</kbd> move <kbd>Space</kbd> jump <kbd>F</kbd> slap <kbd>E</kbd> sit <kbd>C</kbd> switch</div>
-  <div id="touch">
-    <div id="stick"><i></i></div>
-    <div id="pad">
-      <button id="tSay">BOL</button>
-      <button id="tSit">SIT</button>
-      <button id="tJump">JUMP</button>
-      <button id="tSlap">SLAP</button>
-    </div>
-  </div>
 </div>
 
-<div id="toast"></div>
-<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/portal.js"></script>
 </body>
 </html>
