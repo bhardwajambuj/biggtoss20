@@ -12,13 +12,18 @@ import asyncio
 import calendar
 import gzip
 import hashlib
+import io
 import json
 import os
 import re
+import tarfile
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from deploy import dev_release
 
 ROOT = Path(__file__).resolve().parents[1]
 DEPLOY = ROOT / "deploy"
@@ -413,6 +418,59 @@ class DeployScriptSafetyTests(unittest.TestCase):
         self.assertIn("systemctl restart bigtoss", code)
         self.assertIn("checkout --no-overwrite-ignore --detach", code)
         self.assertLess(code.index('systemctl start "bigtoss-prepare@'), code.index("\nsudo systemctl restart bigtoss\n"))
+
+    def test_dev_deploy_is_separate_and_refuses_a_non_dev_instance(self) -> None:
+        workflow = (ROOT / ".github/workflows/deploy-dev.yml").read_text(encoding="utf-8")
+        self.assertIn("branches: [dev]", workflow)
+        self.assertIn("if: github.ref == 'refs/heads/dev'", workflow)
+        self.assertIn("name: development", workflow)
+        self.assertIn("StrictHostKeyChecking=yes", workflow)
+        self.assertNotIn("secrets.SSH_PRIVATE_KEY", workflow)
+        self.assertNotIn("/usr/local/bin/bigtoss-deploy", workflow)
+        with mock.patch.object(dev_release, "command", return_value="bigtoss\n") as calls:
+            with self.assertRaisesRegex(ValueError, "display name"):
+                dev_release.deploy(io.BytesIO())
+            self.assertEqual(calls.call_count, 1)
+
+    def test_dev_payload_rejects_bad_hash_wrong_commit_and_links(self) -> None:
+        sha = "a" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "release.tar"
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                dev_release.receive(io.BytesIO(f"{sha} {'b' * 64}\n".encode() + b"bad"), archive)
+            with tarfile.open(root / "tree.tar", "w", format=tarfile.PAX_FORMAT,
+                              pax_headers={"comment": sha}) as tree:
+                link = tarfile.TarInfo("link")
+                link.type = tarfile.SYMTYPE
+                link.linkname = "/outside-release"
+                tree.addfile(link)
+            with self.assertRaisesRegex(ValueError, "commit does not match"):
+                dev_release.unpack(root / "tree.tar", root, "c" * 40)
+            with self.assertRaisesRegex(ValueError, "unsupported archive entry"):
+                dev_release.unpack(root / "tree.tar", root, sha)
+            self.assertFalse((root / "link").is_symlink())
+
+    def test_dev_failed_smoke_restores_the_config_and_preserves_history(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dropin = root / "99-dev-release.conf"
+            dropin.write_bytes(b"old config\n")
+            history = root / "hindi-history"
+            history.write_bytes(b"old observations\n")
+            before = _fingerprint(history)
+            previous = root / "previous"
+            (previous / "public").mkdir(parents=True)
+            (previous / "public/hindi.html").touch()
+            with mock.patch.object(dev_release, "DROPIN", dropin), \
+                    mock.patch.object(dev_release, "command") as commands, \
+                    mock.patch.object(dev_release, "require_http", side_effect=[RuntimeError("smoke failed"), None]):
+                with self.assertRaisesRegex(RuntimeError, "smoke failed"):
+                    dev_release.activate(root / "new", previous, "a" * 40)
+            self.assertEqual(dropin.read_bytes(), b"old config\n")
+            self.assertEqual(before, _fingerprint(history))
+            self.assertEqual([call.args[1] for call in commands.call_args_list],
+                             ["daemon-reload", "restart", "stop", "daemon-reload", "start"])
 
 
 class LoggingRetentionConfigTests(unittest.TestCase):

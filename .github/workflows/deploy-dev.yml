@@ -1,0 +1,72 @@
+name: Deploy dev
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tests -v
+
+  deploy:
+    if: github.ref == 'refs/heads/dev'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: development
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Send the verified commit to the dev VM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SHA: ${{ github.sha }}
+          DEV_SSH_HOST: ${{ vars.DEV_SSH_HOST }}
+          DEV_SSH_KEY: ${{ secrets.DEV_SSH_KEY }}
+          DEV_SSH_KNOWN_HOSTS: ${{ vars.DEV_SSH_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$DEPLOY_SHA" ]]
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          if [[ "$tip" != "$DEPLOY_SHA" ]]; then
+            echo "Skipping stale dev revision; a newer commit is on the branch."
+            exit 0
+          fi
+          : "${DEV_SSH_HOST:?set DEV_SSH_HOST in the development environment}"
+          : "${DEV_SSH_KEY:?set DEV_SSH_KEY in the development environment}"
+          : "${DEV_SSH_KNOWN_HOSTS:?set DEV_SSH_KNOWN_HOSTS in the development environment}"
+          [[ "$DEV_SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          umask 077
+          scratch="$(mktemp -d "$RUNNER_TEMP/bigtoss-dev.XXXXXXXX")"
+          trap 'rm -rf -- "$scratch"' EXIT
+          printf '%s\n' "$DEV_SSH_KEY" > "$scratch/identity"
+          printf '%s\n' "$DEV_SSH_KNOWN_HOSTS" > "$scratch/known_hosts"
+          unset DEV_SSH_KEY GH_TOKEN
+          git archive --format=tar "$DEPLOY_SHA" > "$scratch/release.tar"
+          checksum="$(sha256sum "$scratch/release.tar")"
+          { printf '%s %s\n' "$DEPLOY_SHA" "${checksum%% *}"; cat "$scratch/release.tar"; } |
+            ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=10 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+              -o HostKeyAlias=bigtoss-dev -o GlobalKnownHostsFile=/dev/null \
+              -o "UserKnownHostsFile=$scratch/known_hosts" -i "$scratch/identity" "ubuntu@$DEV_SSH_HOST"
