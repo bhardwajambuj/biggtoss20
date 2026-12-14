@@ -409,8 +409,10 @@ class DeployScriptSafetyTests(unittest.TestCase):
             if re.search(r"\brm\b", line):
                 self.assertIn("__pycache__", line)
                 self.assertIn("$APP", line)
+        self.assertNotRegex(code, r"\breset\s+--hard\b")
         self.assertIn("systemctl restart bigtoss", code)
-        self.assertIn("git reset --hard origin/main", code)
+        self.assertIn("checkout --no-overwrite-ignore --detach", code)
+        self.assertLess(code.index('systemctl start "bigtoss-prepare@'), code.index("\nsudo systemctl restart bigtoss\n"))
 
 
 class LoggingRetentionConfigTests(unittest.TestCase):
@@ -529,7 +531,9 @@ class RepoSourceSafetyTests(unittest.TestCase):
 
     def test_playlog_opens_append_only(self) -> None:
         src = (ROOT / "playlog.py").read_text(encoding="utf-8")
-        self.assertRegex(src, r'open\(\s*p\s*,\s*"at"')
+        self.assertRegex(src, r"\bos\.O_WRONLY\s*\|\s*os\.O_APPEND\b")
+        self.assertRegex(src, r'os\.fdopen\([^,\n]+\([^,\n]+,\s*flags\),\s*"ab"')
+        self.assertNotRegex(src, r"\bos\.(?:O_TRUNC|truncate|ftruncate)\b")
         self.assertNotRegex(src, r'open\(\s*p\s*,\s*"w')
         self.assertNotRegex(src, r'open\(\s*p\s*,\s*"wt"')
         self.assertNotRegex(src, r"os\.remove\s*\(")

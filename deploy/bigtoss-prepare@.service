@@ -1,0 +1,30 @@
+[Unit]
+Description=Bigg Toss prepare release %i (no HTTP listener)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=30min
+User=bigtoss
+Group=bigtoss
+SupplementaryGroups=caddy
+WorkingDirectory=/opt/bigtoss-releases/%i
+StateDirectory=bigtoss
+StateDirectoryMode=0750
+Environment=PORT=8020
+Environment=HOST=127.0.0.1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=BIGTOSS_STATE_DIR=/var/lib/bigtoss
+Environment=SESSION_LOG=/var/lib/bigtoss/sessions.jsonl
+Environment=MARATHI_SESSION_LOG=/var/lib/bigtoss/marathi_sessions.jsonl
+Environment=STATS_DB=/var/lib/bigtoss/stats.db
+Environment=GAME_STATS_DB=/var/lib/bigtoss/stats-games-v2.db
+Environment=ACCESS_LOG=/var/log/caddy/access.log
+EnvironmentFile=-/etc/default/bigtoss-launch
+ExecStart=/usr/bin/python3 -m deploy.check_marathi_history
+ExecStart=/usr/bin/python3 /opt/bigtoss-releases/%i/server.py --prepare-release
+LimitNOFILE=16384
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ReadOnlyPaths=-/var/log/caddy /opt/bigtoss /opt/bigtoss-releases/%i

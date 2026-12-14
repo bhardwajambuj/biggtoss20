@@ -19,6 +19,8 @@ PUBLIC = ROOT / "public"
 
 PUBLIC_PAGES: list[tuple[str, str]] = [
     ("/", "index.html"),
+    ("/hindi", "hindi.html"),
+    ("/marathi", "marathi.html"),
     ("/how-to-play", "how-to-play.html"),
     ("/housemates", "housemates.html"),
     ("/rooms", "rooms.html"),
@@ -216,8 +218,8 @@ class SeoAeoAssetsTests(unittest.TestCase):
                 self.assertIn(f'href="{req_link}"', footer_html, f"{filename} footer missing {req_link}")
             self.assertIn("abvibelabs@gmail.com", footer_html, f"{filename} footer missing contact email")
 
-        self.assertEqual(len(titles), 11)
-        self.assertEqual(len(descriptions), 11)
+        self.assertEqual(len(titles), 13)
+        self.assertEqual(len(descriptions), 13)
 
     def test_privacy_html_has_adsense_and_data_disclosures(self) -> None:
         html = (PUBLIC / "privacy.html").read_text(encoding="utf-8")
@@ -241,8 +243,13 @@ class SeoAeoAssetsTests(unittest.TestCase):
         self.assertNotIn('id="curtain"', html)
         self.assertNotIn("#curtain", html)
         self.assertNotIn('href="#"', html)
-        self.assertIn('href="/style.css"', html)
-        self.assertIn('src="/js/main.js"', html)
+        game_stylesheet = r'<link rel="stylesheet" href="/style\.css\?v=[\w.-]+">'
+        self.assertRegex(html, game_stylesheet)
+        self.assertRegex(html, r'<script type="module" src="/js/portal\.js\?v=[\w.-]+">')
+        for game_page in ("hindi.html", "marathi.html"):
+            game_html = (PUBLIC / game_page).read_text(encoding="utf-8")
+            self.assertRegex(game_html, game_stylesheet, game_page)
+            self.assertRegex(game_html, r'<script type="module" src="/js/main\.js\?v=[\w.-]+">', game_page)
         self.assertIn('href="/icon-180.png"', html)
         self.assertIn('href="/icon-192.png"', html)
 
@@ -346,7 +353,7 @@ class ServerSeoHeadersTests(unittest.TestCase):
 
     def test_clean_extensionless_routes_return_200_etag_and_304(self) -> None:
         clean_routes = [route for route, _ in PUBLIC_PAGES if route != "/"]
-        self.assertEqual(len(clean_routes), 10)
+        self.assertEqual(len(clean_routes), 12)
         for route in clean_routes:
             w1 = _DummyWriter()
             self.server.serve_static(w1, "GET", route, {})

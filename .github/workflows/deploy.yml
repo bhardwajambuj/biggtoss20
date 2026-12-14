@@ -9,6 +9,9 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Stats data-safety tests
@@ -24,21 +27,27 @@ jobs:
 
   deploy:
     name: Deploy to Oracle
+    if: github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.2
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script_stop: true
+          envs: DEPLOY_SHA
+          command_timeout: 40m
           script: |
             set -euo pipefail
-            /usr/local/bin/bigtoss-deploy
-            # Keep the on-box deploy script in sync with the repo (never touch logs)
-            if [ -f /opt/bigtoss/deploy/bigtoss-deploy.sh ]; then
-              sudo install -m 755 /opt/bigtoss/deploy/bigtoss-deploy.sh /usr/local/bin/bigtoss-deploy
-            fi
+            [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]
+            sudo -u bigtoss git -C /opt/bigtoss fetch origin refs/heads/main:refs/remotes/origin/main
+            test "$(sudo -u bigtoss git -C /opt/bigtoss rev-parse refs/remotes/origin/main)" = "$DEPLOY_SHA"
+            entrypoint="$(mktemp)"
+            trap 'rm -f -- "$entrypoint"' EXIT
+            sudo -u bigtoss git -C /opt/bigtoss show "$DEPLOY_SHA:deploy/bigtoss-deploy.sh" > "$entrypoint"
+            bash "$entrypoint" "$DEPLOY_SHA"
