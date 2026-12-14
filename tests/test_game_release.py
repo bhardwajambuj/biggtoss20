@@ -88,6 +88,24 @@ class PrepareReleaseTests(unittest.TestCase):
         self.assertEqual(self.legacy.read_bytes(), old_bytes)
         self.assertFalse(self.index.exists())
 
+    def test_preflight_finds_indexed_archive_after_compression(self):
+        plain = self.access.with_name("access.log.1")
+        raw = observation(time.time() - 7200, "/").encode("utf-8")
+        plain.write_bytes(raw)
+        old = stats_store.StatsStore(str(self.access), db_path=str(self.legacy))
+        try:
+            old.refresh()
+        finally:
+            old.close()
+        compressed = plain.with_suffix(".1.gz")
+        with gzip.open(compressed, "wb") as fh:
+            fh.write(raw)
+        plain.unlink()
+        old_bytes = self.legacy.read_bytes()
+        run = self.prepare()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(self.legacy.read_bytes(), old_bytes)
+
     def test_preflight_halts_if_same_name_contains_different_history(self):
         self.access.write_text(observation(time.time() - 10, "/", "192.0.2.2"))
         preserved = self.legacy.read_bytes()

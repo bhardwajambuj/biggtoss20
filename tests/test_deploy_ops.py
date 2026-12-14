@@ -204,15 +204,20 @@ class DeploySequenceTests(unittest.TestCase):
                         if [ "$FAIL_MARKER" != 0 ]; then return 1; fi
                         if [ -n "$MARKER_STATE" ]; then
                             BIGTOSS_STATE_DIR="$MARKER_STATE" "$PYTHON" "$FIXTURE_SERVER" --mark-hindi-root
+                            return "$?"
                         fi
-                        return ;;
-                    /usr/bin/python3) [ "$FAIL" != websocket ]; return ;;
+                        return 0 ;;
+                    /usr/bin/python3)
+                        if [ "$FAIL" = websocket ]; then return 1; fi
+                        return 0 ;;
                 esac
                 shift 5  # -u bigtoss git -C /opt/bigtoss
                 case "$*" in
                     'rev-parse refs/remotes/origin/main') printf '%s\n' "$TARGET" ;;
                     'rev-parse HEAD') printf '%s\n' "$CURRENT" ;;
-                    'cat-file -e '*) [ "$LEGACY_ROOT" = 0 ]; return ;;
+                    'cat-file -e '*)
+                        if [ "$LEGACY_ROOT" != 0 ]; then return 1; fi
+                        return 0 ;;
                 esac
                 return 0
             fi
@@ -343,12 +348,13 @@ class WebSocketSmokeTests(unittest.IsolatedAsyncioTestCase):
         listener = await asyncio.start_server(server.handle, "127.0.0.1", 0)
         async with listener:
             port = listener.sockets[0].getsockname()[1]
+            loop = asyncio.get_running_loop()
             with mock.patch.object(server, "_game_ready", return_value=True):
-                await asyncio.to_thread(smoke_websockets, "127.0.0.1", port)
+                await loop.run_in_executor(None, smoke_websockets, "127.0.0.1", port)
                 with mock.patch.object(server, "_game_headers",
                                        return_value="X-Bigtoss-Game-Id: hindi\r\n"):
                     with self.assertRaisesRegex(ValueError, "marathi-ws.*got HTTP 101 and game 'hindi'"):
-                        await asyncio.to_thread(smoke_websockets, "127.0.0.1", port)
+                        await loop.run_in_executor(None, smoke_websockets, "127.0.0.1", port)
 
 
 class BackupScriptExecutionTests(unittest.TestCase):
@@ -549,8 +555,8 @@ class BackupScriptExecutionTests(unittest.TestCase):
             release_state.record_serving(self.state_dir, "hindi", started_at=1765100300)
             return copy(source, destination, checked_stat)
 
-        with (mock.patch.object(backup_logs, "_copy", side_effect=append_then_copy),
-              mock.patch.object(backup_logs.fcntl, "flock", wraps=backup_logs.fcntl.flock) as locks):
+        flock = mock.patch.object(backup_logs.fcntl, "flock", wraps=backup_logs.fcntl.flock)
+        with mock.patch.object(backup_logs, "_copy", side_effect=append_then_copy), flock as locks:
             snap = backup_logs.take(self.backup_dest, [("metadata", [str(serving)])])
         self.assertEqual([call.args[1] for call in locks.call_args_list],
                          [backup_logs.fcntl.LOCK_SH, backup_logs.fcntl.LOCK_EX])

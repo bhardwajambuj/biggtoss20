@@ -93,21 +93,26 @@ def require_play_sources(root, paths, *, games=("hindi", "marathi"), compare_con
             break
 
 
+def _access_source_name(path):
+    source = Path(path)
+    return source.stem if source.suffix == ".gz" else source.name
+
+
 def require_replay_sources(legacy_dbs, access_files):
     """Block known incomplete replays; never open the legacy index for writing."""
-    names = {Path(p).name.removesuffix(".gz") for p in access_files}
+    names = {_access_source_name(p) for p in access_files}
     for db in legacy_dbs:
         if not db.is_file():
             continue
         with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
-            missing = {
-                Path(path).name.removesuffix(".gz")
+            indexed_names = {
+                _access_source_name(path)
                 for (path,) in conn.execute(
                     "SELECT path FROM sources WHERE EXISTS "
                     "(SELECT 1 FROM events WHERE events.source_id = sources.id)"
                 )
-                if Path(path).name.removesuffix(".gz") not in names
             }
+        missing = indexed_names - names
         if missing:
             raise ValueError(f"{db.name} contains observations from missing raw files: {', '.join(sorted(missing))}")
 

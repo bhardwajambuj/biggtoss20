@@ -337,7 +337,7 @@ class PlayReplayTests(unittest.TestCase):
     def test_unterminated_complete_record_is_recovered_without_appending(self):
         events = _row("boot", 10, "marathi", v=2) + _row(
             "join", 11, "marathi", sid="marathi-1", u=ALICE, house="ABCDE", char="Tanvi"
-        ) + _row("leave", 21, "marathi", sid="marathi-1", dur=10).removesuffix(b"\n")
+        ) + _row("leave", 21, "marathi", sid="marathi-1", dur=10)[:-1]
         self.marathi.write_bytes(events)
         manifest = backup_logs.take(str(self.root / "managed"), [("play-marathi", [str(self.marathi)])])
         mr = self._open("marathi", self.marathi, prepared_backup=manifest)
