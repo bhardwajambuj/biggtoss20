@@ -18,12 +18,16 @@ import random
 import re
 import signal
 import struct
+import sys
 import threading
 import time
-from urllib.parse import unquote
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import parse_qs, unquote
 
 import backup_logs
 import playlog
+import release_state
 import stats_store
 import world
 import world_marathi
@@ -45,6 +49,7 @@ BAG_RANGE = 78        # how close you must be to punch the garden punching bag
 BAG_COMBO_GAP = 1.5   # seconds between punches before a combo resets
 MAX_CLIENTS = 3000
 MAX_HOUSES = 400
+MAX_TOTAL_HOUSES = max(1, int(os.environ.get("BIGTOSS_MAX_TOTAL_HOUSES", "100")))
 CODE_RE = re.compile(r"^[A-Z0-9]{3,8}$")
 ROOM_WEIGHTS = [("garden", 30), ("living", 26), ("kitchen", 12), ("bed", 12),
                 ("bath", 8), ("conf", 3), ("r20", 4), ("r2x", 5)]
@@ -67,12 +72,17 @@ _DEFAULT_ACCESS_LOG = os.environ.get("ACCESS_LOG", "/var/log/caddy/access.log")
 ACCESS_LOG = _DEFAULT_ACCESS_LOG
 STATS_DB = os.environ.get("STATS_DB", "")
 MARATHI_STATS_DB = os.environ.get("MARATHI_STATS_DB", "")
-_STATS_SKIP = {"/stats", "/marathi-stats", "/api/stats", "/api/marathi/stats", "/api/editions", "/healthz", "/favicon.ico"}
+GAME_STATS_DB = os.environ.get("GAME_STATS_DB", "")
+STATE_DIR = os.environ.get("BIGTOSS_STATE_DIR", "")
+_launch_times = {}
+_portal_periods = None
+_index_ready = not STATE_DIR
 _stats_cache = {}  # Hindi window -> (expires_at, payload)
 _marathi_stats_cache = {}  # Marathi window -> (expires_at, payload)
 _stats_store_lock = threading.Lock()
-_stats_stores = {}       # edition_id -> StatsStore
-_stats_store_keys = {}   # edition_id -> key
+_stats_store = None
+_stats_store_key = None
+_stats_inflight = {}
 
 HOUSES = {}          # Hindi houses (kept as module-level dict for compatibility)
 MARATHI_HOUSES = {}  # Marathi houses (isolated room codes & game state)
@@ -83,8 +93,11 @@ class Edition:
     """Configuration & isolated runtime state for one Bigg Toss game edition."""
 
     def __init__(self, eid, label, world_mod, cast_file, houses, plog,
-                 page_uris, ws_prefix, db_filename, cache_dict):
+                 page_path, socket_path, cache_dict):
+        if plog.game_id != eid:
+            raise ValueError(f"{eid} play log belongs to {plog.game_id}")
         self.id = eid
+        self.name = plog.game_name
         self.label = label
         self.world = world_mod
         self.world_json = json.dumps(world_mod.as_json(), separators=(",", ":")).encode()
@@ -99,9 +112,8 @@ class Edition:
         self.host_blocks = len(self.host_char["block"])
         self.houses = houses
         self.playlog = plog
-        self.page_uris = tuple(page_uris)
-        self.ws_prefix = ws_prefix
-        self.db_filename = db_filename
+        self.page_path = page_path
+        self.socket_path = socket_path
         self.stats_cache = cache_dict
 
 
@@ -112,9 +124,8 @@ HINDI_EDITION = Edition(
     cast_file="cast.json",
     houses=HOUSES,
     plog=playlog,
-    page_uris=("/", "", "/hindi", "/hindi/"),
-    ws_prefix="/ws",
-    db_filename="stats.db",
+    page_path="/hindi",
+    socket_path="/ws",
     cache_dict=_stats_cache,
 )
 
@@ -125,13 +136,18 @@ MARATHI_EDITION = Edition(
     cast_file="marathi_cast.json",
     houses=MARATHI_HOUSES,
     plog=playlog.marathi_playlog,
-    page_uris=("/marathi", "/marathi/"),
-    ws_prefix="/marathi-ws",
-    db_filename="marathi_stats.db",
+    page_path="/marathi",
+    socket_path="/marathi-ws",
     cache_dict=_marathi_stats_cache,
 )
 
 EDITIONS = {"hindi": HINDI_EDITION, "marathi": MARATHI_EDITION}
+EDITION_PAGES = {ed.page_path: ed for ed in EDITIONS.values()}
+EDITION_SOCKETS = {ed.socket_path: ed for ed in EDITIONS.values()}
+GAME_REGISTRY = {
+    ed.id: {"id": ed.id, "name": ed.name, "page_paths": (ed.page_path,), "socket_path": ed.socket_path}
+    for ed in EDITIONS.values()
+}
 
 # Module-level Hindi constants preserved for existing callers and tests.
 CAST = HINDI_EDITION.cast
@@ -168,57 +184,76 @@ def _open_access_log(path):
     return open(path, "rt", encoding="utf-8", errors="replace")
 
 
-def _resolve_stats_db_path(access_log, edition=HINDI_EDITION):
-    env_db = STATS_DB if edition.id == "hindi" else MARATHI_STATS_DB
-    if access_log != _DEFAULT_ACCESS_LOG and not env_db:
+def _resolve_stats_db_path(access_log):
+    if GAME_STATS_DB:
+        db = os.path.abspath(GAME_STATS_DB)
+        paths = (STATS_DB, MARATHI_STATS_DB, playlog.path, playlog.marathi_playlog.path)
+        if any(p and os.path.realpath(db) == os.path.realpath(p) for p in paths):
+            raise ValueError("the game index must not overwrite play history or a legacy index")
+        if os.path.islink(db) or (os.path.isfile(db) and os.stat(db).st_nlink != 1):
+            raise ValueError("the game index must not alias an existing file")
+        return db
+    if access_log != _DEFAULT_ACCESS_LOG:
         return ":memory:"
-    if env_db:
-        return env_db
-    if edition.playlog.path:
-        return os.path.join(os.path.dirname(os.path.abspath(edition.playlog.path)), edition.db_filename)
+    if playlog.path:
+        return os.path.join(os.path.dirname(os.path.abspath(playlog.path)), "stats-games-v2.db")
     return ":memory:"
 
 
-def _get_stats_store(edition=HINDI_EDITION):
-    access_log = ACCESS_LOG
-    db_path = _resolve_stats_db_path(access_log, edition)
-    key = (os.path.abspath(access_log) if access_log else "", db_path)
+def _new_stats_store(db_path=None, launch_times=None, portal_periods=None):
+    return stats_store.GameStatsStore(
+        ACCESS_LOG, db_path=db_path or _resolve_stats_db_path(ACCESS_LOG),
+        games=GAME_REGISTRY, launch_times=_launch_times if launch_times is None else launch_times,
+        portal_periods=_portal_periods if portal_periods is None else portal_periods,
+    )
+
+
+def _get_stats_store():
+    global _stats_store, _stats_store_key
+    db_path = _resolve_stats_db_path(ACCESS_LOG)
+    key = (os.path.abspath(ACCESS_LOG) if ACCESS_LOG else "", db_path,
+           tuple(sorted(_launch_times.items())), _portal_periods)
     with _stats_store_lock:
-        cur = _stats_stores.get(edition.id)
-        if cur is not None and _stats_store_keys.get(edition.id) == key:
-            return cur
-        old = cur
-        store = stats_store.StatsStore(
-            access_log, db_path=db_path,
-            page_uris=edition.page_uris, ws_prefix=edition.ws_prefix,
-        )
-        _stats_stores[edition.id] = store
-        _stats_store_keys[edition.id] = key
+        if _stats_store is not None and _stats_store_key == key:
+            return _stats_store
+        old = _stats_store
+        store = _stats_store = _new_stats_store(db_path=db_path)
+        _stats_store_key = key
     if old is not None:
         old.close()
     return store
 
 
-def _close_stats_store(edition_id=None):
+def _close_stats_store():
+    global _stats_store, _stats_store_key
     with _stats_store_lock:
-        if edition_id is None:
-            olds = list(_stats_stores.values())
-            _stats_stores.clear()
-            _stats_store_keys.clear()
-        else:
-            old = _stats_stores.pop(edition_id, None)
-            _stats_store_keys.pop(edition_id, None)
-            olds = [old] if old is not None else []
-    for old in olds:
+        old, _stats_store = _stats_store, None
+        _stats_store_key = None
+    if old is not None:
         old.close()
 
 
 def _warm_stats_store():
-    for ed in EDITIONS.values():
-        try:
-            _get_stats_store(ed).refresh()
-        except Exception as ex:
-            print("stats store warmup error (%s): %r" % (ed.id, ex), flush=True)
+    global _index_ready
+    try:
+        store = _get_stats_store()
+        for attempt in range(3):
+            result = store.refresh()
+            _index_ready = bool(result["ready"]) if STATE_DIR else True
+            if _index_ready or attempt == 2:
+                break
+            time.sleep(0.25)
+    except Exception as ex:
+        _index_ready = False
+        print("stats store warmup error: %r" % (ex,), flush=True)
+
+
+def _game_ready(ed):
+    return not STATE_DIR or ed.playlog.storage != "off"
+
+
+def _room_capacity(edition):
+    return len(edition.houses) < MAX_HOUSES and sum(len(ed.houses) for ed in EDITIONS.values()) < MAX_TOTAL_HOUSES
 
 
 def live_snapshot(edition=HINDI_EDITION):
@@ -260,17 +295,41 @@ def editions_snapshot():
     for eid, ed in EDITIONS.items():
         ed_clients = [c for c in CLIENTS if c.edition is ed]
         out[eid] = {
+            "id": eid,
+            "name": ed.name,
+            "label": ed.label,
+            "launched_at": _launch_times.get(eid),
+            "ready": _game_ready(ed),
             "online": sum(1 for c in ed_clients if c.ent),
             "houses": len(ed.houses),
         }
     return out
 
 
-def _collect_stats_blocking(window, play_summary, now_ts, edition=HINDI_EDITION):
-    store = _get_stats_store(edition)
-    payload = store.collect(window, play_stats=play_summary, now_ts=now_ts)
+def _play_inputs(edition):
+    """Snapshot active rows on the game loop; completed rows never mutate."""
+    log = edition.playlog
+    rows = tuple(r if r["dur"] is not None else {**r, "segs": tuple(r["segs"])} for r in log.SESSIONS)
+    return SimpleNamespace(SESSIONS=rows, storage=log.storage, problem=log.problem, backup=log.backup,
+                           game_id=edition.id, game_name=edition.name)
+
+
+def _collect_stats_blocking(window, inputs, now_ts, edition=HINDI_EDITION):
+    global _index_ready
+    since = stats_store.parse_window(window, now_ts=now_ts)
+    launch = _launch_times.get(edition.id)
+    if launch is not None:
+        since = launch if since is None else max(since, launch)
+    play_summary = playlog._compute_stats(inputs, since=since, now_ts=now_ts)
+    store = _get_stats_store()
+    payload = store.collect(window, play_stats=play_summary, now_ts=now_ts, game_id=edition.id)
+    if STATE_DIR:
+        _index_ready = bool(payload["health"]["ready"])
     payload["play"] = play_summary
     payload["edition"] = edition.id
+    payload["game_id"] = edition.id
+    payload["game_name"] = edition.name
+    payload["launched_at"] = launch
     return payload
 
 
@@ -286,9 +345,7 @@ def collect_stats(window="all", edition=HINDI_EDITION):
         payload["live"] = live_snapshot(edition)
         return payload
 
-    since = stats_store.parse_window(window, now_ts=now_ts)
-    play_summary = edition.playlog.stats(since)
-    payload = _collect_stats_blocking(window, play_summary, now_ts, edition=edition)
+    payload = _collect_stats_blocking(window, _play_inputs(edition), now_ts, edition=edition)
     edition.stats_cache[cache_key] = (_wall() + 8, payload)
     out = dict(payload)
     out["live"] = live_snapshot(edition)
@@ -307,13 +364,20 @@ async def _collect_stats_async(window="all", edition=HINDI_EDITION):
         payload["live"] = live_snapshot(edition)
         return payload
 
-    since = stats_store.parse_window(window, now_ts=now_ts)
-    play_summary = edition.playlog.stats(since)
     loop = asyncio.get_running_loop()
-    payload = await loop.run_in_executor(
-        None, _collect_stats_blocking, window, play_summary, now_ts, edition
-    )
-    edition.stats_cache[cache_key] = (_wall() + 8, payload)
+    key = (loop, edition.id, cache_key)
+    task = _stats_inflight.get(key)
+    if task is None:
+        task = loop.run_in_executor(None, _collect_stats_blocking, window, _play_inputs(edition), now_ts, edition)
+        _stats_inflight[key] = task
+
+        def finish(future):
+            _stats_inflight.pop(key, None)
+            if not future.cancelled() and future.exception() is None:
+                edition.stats_cache[cache_key] = (_wall() + 8, future.result())
+
+        task.add_done_callback(finish)
+    payload = await asyncio.shield(task)
     out = dict(payload)
     out["live"] = live_snapshot(edition)
     return out
@@ -985,6 +1049,9 @@ class Client:
         if self.ent:
             return
         ed = self.edition
+        if not _game_ready(ed):
+            self.send_obj({"t": "full"})
+            return
         cid = m.get("c")
         if cid not in ed.cast_ids:
             return
@@ -995,7 +1062,7 @@ class Client:
         if isinstance(code, str) and CODE_RE.match(code):
             h = ed.houses.get(code)
             if h is None:
-                if len(ed.houses) >= MAX_HOUSES:
+                if not _room_capacity(ed):
                     self.send_obj({"t": "full"})
                     return
                 h = ed.houses[code] = House(code, public=False, edition=ed)
@@ -1005,7 +1072,7 @@ class Client:
         else:
             h = best_public(idx, edition=ed)
             if h is None:
-                if len(ed.houses) >= MAX_HOUSES:
+                if not _room_capacity(ed):
                     self.send_obj({"t": "full"})
                     return
                 code = new_code(ed.houses)
@@ -1104,12 +1171,12 @@ async def read_frame(reader):
 
 async def ws_session(reader, writer, headers, edition=HINDI_EDITION):
     key = headers.get("sec-websocket-key")
-    if not key or len(CLIENTS) >= MAX_CLIENTS:
+    if not key or len(CLIENTS) >= MAX_CLIENTS or not _game_ready(edition):
         writer.write(b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
         return
     accept = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
     writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-                  "Sec-WebSocket-Accept: %s\r\n\r\n" % accept).encode())
+                  "Sec-WebSocket-Accept: %s\r\n%s\r\n" % (accept, _game_headers(edition))).encode())
     c = Client(reader, writer, edition=edition)
     CLIENTS.add(c)
     try:
@@ -1191,17 +1258,24 @@ def _resolve_clean_html(root_real, slug):
 
 
 def _parse_stats_window_param(query):
-    window = "all"
-    for part in (query or "").split("&"):
-        if part.startswith("window="):
-            window = unquote(part.split("=", 1)[1])[:8] or "all"
-            break
-    return window
+    window = parse_qs(query or "").get("window", ["all"])[0]
+    return window if window in {"24h", "7d", "30d", "all"} else "all"
 
 
-def _respond_api_stats(writer, payload, head=False):
+def _stats_edition(path, query):
+    if path == "/api/marathi/stats":
+        return MARATHI_EDITION
+    return EDITIONS.get(parse_qs(query or "").get("game", ["hindi"])[0])
+
+
+def _game_headers(edition):
+    game_id, name = (edition.id, edition.name) if edition is not None else ("portal", "Bigg Toss")
+    return f"X-Bigtoss-Game-Id: {game_id}\r\nX-Bigtoss-Game-Name: {name}\r\n"
+
+
+def _respond_api_stats(writer, payload, head=False, status="200 OK"):
     body = json.dumps(payload, separators=(",", ":")).encode()
-    return _respond(writer, "200 OK", body, MIME[".json"],
+    return _respond(writer, status, body, MIME[".json"],
                     "X-Robots-Tag: noindex, nofollow\r\n", head,
                     cache_control="no-store")
 
@@ -1212,12 +1286,18 @@ def serve_static(writer, method, path, headers):
         return _respond(writer, "405 Method Not Allowed")
     if path == "/healthz":
         return _respond(writer, "200 OK", b"ok", extra="X-Robots-Tag: noindex, nofollow\r\n", head=head)
-    if path == "/api/stats":
-        window = _parse_stats_window_param(headers.get("x-bt-query"))
-        return _respond_api_stats(writer, collect_stats(window, HINDI_EDITION), head=head)
-    if path == "/api/marathi/stats":
-        window = _parse_stats_window_param(headers.get("x-bt-query"))
-        return _respond_api_stats(writer, collect_stats(window, MARATHI_EDITION), head=head)
+    if path == "/readyz":
+        games = {ed.id: _game_ready(ed) for ed in EDITIONS.values()}
+        ready = all(games.values()) and _index_ready
+        return _respond_api_stats(writer, {"ready": ready, "games": games, "traffic_index": _index_ready},
+                                  head=head, status="200 OK" if ready else "503 Service Unavailable")
+    if path in ("/api/stats", "/api/marathi/stats"):
+        query = headers.get("x-bt-query")
+        window = _parse_stats_window_param(query)
+        edition = _stats_edition(path, query)
+        if edition is None:
+            return _respond_api_stats(writer, {"error": "unknown game"}, head=head, status="404 Not Found")
+        return _respond_api_stats(writer, collect_stats(window, edition), head=head)
     if path == "/api/editions":
         return _respond_api_stats(writer, editions_snapshot(), head=head)
 
@@ -1234,6 +1314,10 @@ def serve_static(writer, method, path, headers):
 
     if decoded == "/index.html":
         return _redirect(writer, "/", headers, head=head)
+    if decoded == "/":
+        invite = parse_qs(headers.get("x-bt-query") or "").get("h", [""])[0]
+        if invite.isascii() and CODE_RE.fullmatch(invite.upper()):
+            return _redirect(writer, "/hindi", headers, head=head)
     if decoded in ("/404", "/404/", "/404.html"):
         return _respond_404(writer, head=head)
 
@@ -1259,6 +1343,9 @@ def serve_static(writer, method, path, headers):
     gz_ok = "gzip" in headers.get("accept-encoding", "")
     ca_pub = None
     cache_control = "no-cache"
+    edition = EDITION_PAGES.get(decoded)
+    if edition is not None and not _game_ready(edition):
+        return _respond(writer, "503 Service Unavailable", b"This game is not ready yet.", head=head)
 
     if decoded == "/data/world.json":
         body, ctype, key = WORLD_JSON, MIME[".json"], ("world", len(WORLD_JSON))
@@ -1313,6 +1400,8 @@ def serve_static(writer, method, path, headers):
     else:
         etag = '"%x-%x"' % (ver, len(body))
     extra = "ETag: %s\r\n" % etag
+    if edition is not None or decoded == "/":
+        extra += _game_headers(edition)
     if noindex:
         extra += "X-Robots-Tag: noindex, nofollow\r\n"
     if headers.get("if-none-match", "").strip() == etag:
@@ -1342,15 +1431,16 @@ async def handle(reader, writer):
         raw_no_frag = target.split("#", 1)[0]
         path, _, query = raw_no_frag.partition("?")
         headers["x-bt-query"] = query
-        if path == "/ws" and headers.get("upgrade", "").lower() == "websocket":
-            await ws_session(reader, writer, headers, edition=HINDI_EDITION)
-        elif path == "/marathi-ws" and headers.get("upgrade", "").lower() == "websocket":
-            await ws_session(reader, writer, headers, edition=MARATHI_EDITION)
+        if path in EDITION_SOCKETS and headers.get("upgrade", "").lower() == "websocket":
+            await ws_session(reader, writer, headers, edition=EDITION_SOCKETS[path])
         elif path in ("/api/stats", "/api/marathi/stats") and method in ("GET", "HEAD"):
-            window = _parse_stats_window_param(headers.get("x-bt-query"))
-            ed = MARATHI_EDITION if path == "/api/marathi/stats" else HINDI_EDITION
-            payload = await _collect_stats_async(window, edition=ed)
-            _respond_api_stats(writer, payload, head=(method == "HEAD"))
+            window = _parse_stats_window_param(query)
+            ed = _stats_edition(path, query)
+            if ed is None:
+                _respond_api_stats(writer, {"error": "unknown game"}, head=(method == "HEAD"), status="404 Not Found")
+            else:
+                payload = await _collect_stats_async(window, edition=ed)
+                _respond_api_stats(writer, payload, head=(method == "HEAD"))
             await writer.drain()
         else:
             serve_static(writer, method, path, headers)
@@ -1366,8 +1456,9 @@ async def handle(reader, writer):
 
 async def game_loop():
     last = now()
+    deadline = last + TICK
     while True:
-        await asyncio.sleep(TICK)
+        await asyncio.sleep(max(0, deadline - now()))
         t = now()
         dt = min(0.25, t - last)
         last = t
@@ -1377,6 +1468,10 @@ async def game_loop():
                     h.tick(t, dt)
                 except Exception as ex:  # one bad house must not stop the others
                     print("tick error in %s house %s: %r" % (ed.id, h.code, ex), flush=True)
+        completed = now()
+        deadline += TICK
+        if deadline < completed:
+            deadline += (math.floor((completed - deadline) / TICK) + 1) * TICK
 
 
 async def playlog_heartbeat():
@@ -1386,18 +1481,98 @@ async def playlog_heartbeat():
             ed.playlog.tick()
 
 
-async def main():
+def prepare_release():
+    """Run separately while the previous game server still accepts traffic."""
+    root, paths, legacy = release_state.managed_paths(STATE_DIR)
+    if not ACCESS_LOG or not Path(ACCESS_LOG).is_file() or Path(ACCESS_LOG).is_symlink():
+        raise ValueError("the managed release requires the regular Caddy access log")
+    live_repo = Path(os.environ.get("BIGTOSS_LIVE_REPO", "/opt/bigtoss"))
+    release_state.require_no_stray_play_history(paths, live_repo)
+    release_state.require_play_sources(root, paths)
     for ed in EDITIONS.values():
-        ed.playlog.open_log(ACCESS_LOG)     # backs the logs up first if the play-history format changed
+        playlog.validate_log_source(paths[ed.id])
+        playlog.validate_live_play_log(paths[ed.id], ed.id)
+    release_state.validate_launch(root, paths, previous_serves_portal=(live_repo / "public/hindi.html").is_file())
+    access = None
+    for attempt in range(3):
+        access = _access_log_paths()
+        try:
+            release_state.require_replay_sources(legacy, access)
+            release_state.verify_observations(root, release_state.legacy_indexes(root, live_repo), access)
+            if access != _access_log_paths():
+                raise ValueError("the access log rotated during reconciliation; retrying discovery")
+            break
+        except (ValueError, FileNotFoundError, EOFError):
+            if attempt == 2:
+                raise
+            time.sleep(0.25)
+    store = _new_stats_store(db_path=str(paths["index"]), launch_times=release_state.launch_times(root),
+                             portal_periods=release_state.portal_periods(root))
+    try:
+        for attempt in range(3):
+            progress = store.refresh()
+            if progress["ready"]:
+                break
+            if attempt < 2:
+                time.sleep(0.25)
+        if not progress["ready"]:
+            raise ValueError(f"traffic replay incomplete: {progress}")
+        release_state.require_replay_sources(legacy, _access_log_paths())
+    finally:
+        store.close()
+
+    def qualify(manifest):
+        release_state.qualify_snapshot(root, manifest, paths, playlog.validate_snapshot_play_log)
+
+    snapshot = release_state.find_snapshot(root, paths, ACCESS_LOG, playlog.SCHEMA_VERSION, qualify)
+    if snapshot is None:
+        groups = [("play-" + game, backup_logs.log_files(str(paths[game]))) for game in EDITIONS]
+        snapshot = backup_logs.take(
+            root / "backups", groups + [("access", _access_log_paths())],
+            label=f"release-schema-v{playlog.SCHEMA_VERSION}", schema=playlog.SCHEMA_VERSION,
+            key=release_state.backup_key(paths, ACCESS_LOG),
+        )
+        qualify(snapshot)
+    release_state.certify_snapshot(root, paths, ACCESS_LOG, playlog.SCHEMA_VERSION, snapshot)
+    print(f"release prepared; verified {snapshot['name']}; {progress['log_files']} traffic log files", flush=True)
+
+
+async def main():
+    global _launch_times, _portal_periods
+    snapshot = None
+    root = None
+    if STATE_DIR:
+        root, paths, _ = release_state.managed_paths(STATE_DIR)
+        snapshot = release_state.prepared_snapshot(root, paths, ACCESS_LOG, playlog.SCHEMA_VERSION)
+        if snapshot is None or not paths["index"].is_file():
+            raise ValueError("run the managed release preflight before starting this version")
+        release_state.validate_launch(root, paths)
+    for ed in EDITIONS.values():
+        try:
+            if root is not None:
+                release_state.require_play_sources(root, paths, games=(ed.id,), compare_content=False)
+            ed.playlog.open_log(ACCESS_LOG, prepared_backup=snapshot, strict=bool(STATE_DIR))
+        except (OSError, ValueError) as exc:
+            ed.playlog.problem = str(exc)
         if ed.playlog.storage == "off":
             print("[%s] Play history is OFF: %s" % (ed.id, ed.playlog.problem), flush=True)
         else:
             print("[%s] Play history: %s (%d sessions so far, data format v%d, logs backed up in %s)"
                   % (ed.id, ed.playlog.path, len(ed.playlog.SESSIONS), playlog.SCHEMA_VERSION, ed.playlog.backup["name"]), flush=True)
-    server = await asyncio.start_server(handle, HOST, PORT)
+    server = await asyncio.start_server(handle, HOST, PORT, start_serving=False)
+    try:
+        if root is not None:
+            _launch_times = release_state.register_launches(root)
+            release_state.record_serving(root, "portal")
+            _portal_periods = release_state.portal_periods(root)
+        await server.start_serving()
+    except BaseException:
+        server.close()
+        await server.wait_closed()
+        raise
     print("Bigg Toss portal is open: http://localhost:%d (Hindi: /hindi · Marathi: /marathi)" % PORT, flush=True)
     loop = asyncio.get_running_loop()
-    loop.run_in_executor(None, _warm_stats_store)
+    warmup = loop.run_in_executor(None, _warm_stats_store)
     asyncio.ensure_future(game_loop())
     asyncio.ensure_future(playlog_heartbeat())
     # Stop cleanly on a restart or deploy so everyone still playing gets their
@@ -1414,6 +1589,8 @@ async def main():
         c.kill()
     for ed in EDITIONS.values():
         ed.playlog.close_all()
+    if not warmup.done():
+        await warmup
     _close_stats_store()
     server.close()
     try:
@@ -1424,9 +1601,26 @@ async def main():
 
 if __name__ == "__main__":
     try:
-        asyncio.run(main())
+        if sys.argv[1:] == ["--prepare-release"]:
+            if not STATE_DIR:
+                raise ValueError("BIGTOSS_STATE_DIR is required for a managed preflight")
+            prepare_release()
+        elif sys.argv[1:] == ["--mark-hindi-root"] and STATE_DIR:
+            release_state.record_serving(Path(STATE_DIR).resolve(), "hindi")
+        elif sys.argv[1:] == ["--register-observed-launch"] and STATE_DIR:
+            if not all(os.environ.get(key) for key in ("BIGTOSS_MARATHI_LAUNCHED_AT", "BIGTOSS_PORTAL_LAUNCHED_AT")):
+                raise ValueError("specify both observed Unix launch timestamps explicitly")
+            root, paths, _ = release_state.managed_paths(STATE_DIR)
+            release_state.validate_launch(root, paths)
+            print(release_state.register_launches(root), flush=True)
+        elif not sys.argv[1:]:
+            asyncio.run(main())
+        else:
+            raise ValueError("usage: server.py [--prepare-release | --mark-hindi-root | --register-observed-launch]")
     except KeyboardInterrupt:
         pass
+    except (ValueError, KeyError, OSError, backup_logs.BackupError) as exc:
+        sys.exit(f"bigtoss: {exc}")
     finally:
         for ed in EDITIONS.values():
             ed.playlog.close_all()

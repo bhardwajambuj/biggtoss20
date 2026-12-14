@@ -5,9 +5,11 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/bigtoss}"
-SESSION_LOG="${SESSION_LOG:-/var/lib/bigtoss/sessions.jsonl}"
+STATE_DIR="${BIGTOSS_STATE_DIR:-/var/lib/bigtoss}"
+SESSION_LOG="${SESSION_LOG:-$STATE_DIR/sessions.jsonl}"
+MARATHI_SESSION_LOG="${MARATHI_SESSION_LOG:-$STATE_DIR/marathi_sessions.jsonl}"
 ACCESS_LOG="${ACCESS_LOG:-/var/log/caddy/access.log}"
-BACKUP_DEST="${BACKUP_DEST:-/var/lib/bigtoss/backups}"
+BACKUP_DEST="${BACKUP_DEST:-$STATE_DIR/backups}"
 BACKUP_LABEL="${BACKUP_LABEL:-daily}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 REMOTE_BACKUP_TARGET="${REMOTE_BACKUP_TARGET:-}"
@@ -23,14 +25,14 @@ echo "== taking verified snapshot (label=${BACKUP_LABEL}) =="
 "$PYTHON_BIN" "$BACKUP_SCRIPT" \
   --label "$BACKUP_LABEL" \
   --session-log "$SESSION_LOG" \
+  --marathi-session-log "$MARATHI_SESSION_LOG" \
   --access-log "$ACCESS_LOG" \
+  --state-dir "$STATE_DIR" \
   --dest "$BACKUP_DEST"
 
 echo "== verifying all snapshots in ${BACKUP_DEST} =="
 "$PYTHON_BIN" "$BACKUP_SCRIPT" \
   --list \
-  --session-log "$SESSION_LOG" \
-  --access-log "$ACCESS_LOG" \
   --dest "$BACKUP_DEST"
 
 if [ -n "$REMOTE_BACKUP_TARGET" ]; then

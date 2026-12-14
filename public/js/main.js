@@ -1,8 +1,9 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
-import { drawAvatar, drawBust, star, OUT } from './avatar.js';
-import { House, drawEye } from './house.js';
-import { sfx, initAudio, setMuted } from './audio.js';
+// Keep this version in sync across the HTML entrypoints and module imports.
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-2';
+import { House, drawEye } from './house.js?v=editions-2';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-2';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -23,8 +24,8 @@ const EDITIONS = {
   hindi: {
     id: 'hindi',
     wsPath: '/ws',
-    worldUrl: 'data/world.json',
-    castUrl: 'data/cast.json',
+    worldUrl: '/data/world.json',
+    castUrl: '/data/cast.json',
     slapWords: ['THAPPAD!', 'CHATAK!', 'SATAAK!', 'DHISHOOM!', 'TADAAK!', 'OYE HOYE!'],
     blockWords: ['BLOCKED!', 'NO ENTRY!', 'BHAI!', 'NICE TRY!'],
     seatPrompt: { sit: 'Sit', bed: 'Sleep (Bigg Boss is watching)', throne: 'Take the Teapot Throne (+TRP)', pod: 'Enter the Jeevandaan pod', conf: 'Confess to Bigg Boss', basket: 'Hop in the balloon' },
@@ -66,8 +67,8 @@ const EDITIONS = {
   marathi: {
     id: 'marathi',
     wsPath: '/marathi-ws',
-    worldUrl: 'data/marathi_world.json',
-    castUrl: 'data/marathi_cast.json',
+    worldUrl: '/data/marathi_world.json',
+    castUrl: '/data/marathi_cast.json',
     slapWords: ['DHAKKA!', 'THAPPAD!', 'LAI BHARI!', 'CHATAK!', 'NAAD KHULA!', 'SATAAK!'],
     blockWords: ['BHAU!', 'NO ENTRY!', 'LAI BHARI!', 'NICE TRY!'],
     seatPrompt: { sit: 'Sit', bed: 'Sleep (Kombda is watching)', throne: 'Claim the Power Throne (+TRP)', pod: 'Enter the Power Key pod', conf: 'Enter BB Darbar (Confess)', basket: 'Hop in the Jhula swing' },

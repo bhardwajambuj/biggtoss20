@@ -15,9 +15,13 @@ Environment=PORT=8020
 Environment=HOST=127.0.0.1
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=BIGTOSS_STATE_DIR=/var/lib/bigtoss
 Environment=SESSION_LOG=/var/lib/bigtoss/sessions.jsonl
+Environment=MARATHI_SESSION_LOG=/var/lib/bigtoss/marathi_sessions.jsonl
 Environment=STATS_DB=/var/lib/bigtoss/stats.db
+Environment=GAME_STATS_DB=/var/lib/bigtoss/stats-games-v2.db
 Environment=ACCESS_LOG=/var/log/caddy/access.log
+EnvironmentFile=-/etc/default/bigtoss-launch
 ExecStart=/usr/bin/python3 /opt/bigtoss/server.py
 Restart=always
 RestartSec=2

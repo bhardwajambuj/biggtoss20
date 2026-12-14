@@ -193,6 +193,8 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self._old_log = server.ACCESS_LOG
         self._old_stats_db = server.STATS_DB
         self._old_mr_stats_db = server.MARATHI_STATS_DB
+        self._old_game_db = server.GAME_STATS_DB
+        self._old_launches = server._launch_times
         self._old_cache = dict(server._stats_cache)
         self._old_mr_cache = dict(server._marathi_stats_cache)
         self._old_hi_sessions = list(playlog.SESSIONS)
@@ -220,6 +222,8 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.server.ACCESS_LOG = self._old_log
         self.server.STATS_DB = self._old_stats_db
         self.server.MARATHI_STATS_DB = self._old_mr_stats_db
+        self.server.GAME_STATS_DB = self._old_game_db
+        self.server._launch_times = self._old_launches
         self.server._stats_cache.clear()
         self.server._stats_cache.update(self._old_cache)
         self.server._marathi_stats_cache.clear()
@@ -256,23 +260,26 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.assertIn('"char":"Tanvi"', content)
         self.assertIn('"e":"leave"', content)
 
-    def test_separate_sqlite_dbs_for_hindi_and_marathi_stats(self) -> None:
+    def test_shared_sqlite_keeps_edition_reports_and_legacy_index_isolated(self) -> None:
         access = self.tmp / "access.log"
         now_ts = time.time()
         lines = [
             {"ts": now_ts - 40, "status": 200, "request": {"client_ip": "10.0.0.1", "uri": "/"}},
             {"ts": now_ts - 35, "status": 101, "request": {"client_ip": "10.0.0.1", "uri": "/ws"}},
             {"ts": now_ts - 30, "status": 200, "request": {"client_ip": "10.0.0.2", "uri": "/marathi"}},
+            {"ts": now_ts - 28, "status": 200, "request": {"client_ip": "10.0.0.4", "uri": "/"}},
             {"ts": now_ts - 25, "status": 200, "request": {"client_ip": "10.0.0.3", "uri": "/marathi"}},
             {"ts": now_ts - 20, "status": 101, "request": {"client_ip": "10.0.0.2", "uri": "/marathi-ws"}},
         ]
         access.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
 
         hi_db = self.tmp / "stats.db"
-        mr_db = self.tmp / "marathi_stats.db"
+        shared = self.tmp / "stats-games-v2.db"
+        hi_db.write_bytes(b"fixture legacy data")
         self.server.ACCESS_LOG = str(access)
         self.server.STATS_DB = str(hi_db)
-        self.server.MARATHI_STATS_DB = str(mr_db)
+        self.server.GAME_STATS_DB = str(shared)
+        self.server._launch_times = {"marathi": now_ts - 32, "portal": now_ts - 32}
 
         w_hi = _DummyWriter()
         self.server.serve_static(w_hi, "GET", "/api/stats", {})
@@ -286,8 +293,8 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.assertEqual(st_mr, "HTTP/1.1 200 OK")
         mr_payload = json.loads(body_mr.decode("utf-8"))
 
-        self.assertTrue(hi_db.is_file())
-        self.assertTrue(mr_db.is_file())
+        self.assertEqual(hi_db.read_bytes(), b"fixture legacy data")
+        self.assertTrue(shared.is_file())
         self.assertEqual(hi_payload["edition"], "hindi")
         self.assertEqual(hi_payload["pages"], 1)
         self.assertEqual(hi_payload["game_sessions"], 1)
@@ -297,17 +304,42 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.assertEqual(mr_payload["distinct_visitors"], 2)
         self.assertEqual(mr_payload["game_sessions"], 1)
         self.assertEqual(mr_payload["distinct_players"], 1)
+        self.assertEqual(mr_payload["game_id"], "marathi")
+        self.assertEqual(mr_payload["game_name"], "Bigg Toss Marathi")
+        self.assertEqual(mr_payload["launched_at"], now_ts - 32)
+        self.assertEqual(mr_payload["play"]["visits"], 0)
 
-        # Verify each SQLite DB maintains its own independent salt/metadata
-        c1 = sqlite3.connect(str(hi_db))
-        c2 = sqlite3.connect(str(mr_db))
-        try:
-            salt1 = c1.execute("SELECT v FROM meta WHERE k='ip_salt'").fetchone()[0]
-            salt2 = c2.execute("SELECT v FROM meta WHERE k='ip_salt'").fetchone()[0]
-            self.assertNotEqual(salt1, salt2)
-        finally:
-            c1.close()
-            c2.close()
+        selected = _DummyWriter()
+        self.server.serve_static(selected, "GET", "/api/stats", {"x-bt-query": "game=marathi&window=all"})
+        self.assertEqual(json.loads(selected.parse()[2])["pages"], mr_payload["pages"])
+        self.assertNotIn("10.0.0.4", selected.parse()[2].decode())
+
+    def test_legacy_invite_and_game_response_headers(self) -> None:
+        legacy = _DummyWriter()
+        self.server.serve_static(legacy, "GET", "/", {"x-bt-query": "h=ABC5&utm_source=invite"})
+        status, headers, _ = legacy.parse()
+        self.assertEqual(status, "HTTP/1.1 301 Moved Permanently")
+        self.assertEqual(headers["location"], "/hindi?h=ABC5&utm_source=invite")
+        for route, game_id in (("/", "portal"), ("/hindi", "hindi"), ("/marathi", "marathi")):
+            page = _DummyWriter()
+            self.server.serve_static(page, "GET", route, {})
+            self.assertEqual(page.parse()[1]["x-bigtoss-game-id"], game_id)
+        bad = _DummyWriter()
+        self.server.serve_static(bad, "GET", "/api/stats", {"x-bt-query": "game=unknown"})
+        self.assertEqual(bad.parse()[0], "HTTP/1.1 404 Not Found")
+
+    def test_hindi_and_marathi_share_room_admission_budget(self) -> None:
+        hi = self.server.Client(None, _DummyWsWriter(), edition=self.server.HINDI_EDITION)
+        mr = self.server.Client(None, _DummyWsWriter(), edition=self.server.MARATHI_EDITION)
+        with mock.patch.object(self.server, "MAX_TOTAL_HOUSES", 1):
+            hi.join({"t": "join", "c": self.server.HINDI_EDITION.cast_ids[0], "house": "HIA01"})
+            mr.join({"t": "join", "c": self.server.MARATHI_EDITION.cast_ids[0], "house": "MRA01"})
+            self.assertIsNotNone(hi.ent)
+            self.assertIsNone(mr.ent)
+            hi.leave()
+            mr.join({"t": "join", "c": self.server.MARATHI_EDITION.cast_ids[0], "house": "MRA01"})
+            self.assertIsNotNone(mr.ent)
+            mr.leave()
 
 
 if __name__ == "__main__":

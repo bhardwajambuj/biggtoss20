@@ -243,11 +243,13 @@ class SeoAeoAssetsTests(unittest.TestCase):
         self.assertNotIn('id="curtain"', html)
         self.assertNotIn("#curtain", html)
         self.assertNotIn('href="#"', html)
-        self.assertIn('href="/style.css"', html)
-        self.assertIn('src="/js/portal.js"', html)
+        game_stylesheet = r'<link rel="stylesheet" href="/style\.css\?v=[\w.-]+">'
+        self.assertRegex(html, game_stylesheet)
+        self.assertRegex(html, r'<script type="module" src="/js/portal\.js\?v=[\w.-]+">')
         for game_page in ("hindi.html", "marathi.html"):
             game_html = (PUBLIC / game_page).read_text(encoding="utf-8")
-            self.assertIn('src="/js/main.js"', game_html, game_page)
+            self.assertRegex(game_html, game_stylesheet, game_page)
+            self.assertRegex(game_html, r'<script type="module" src="/js/main\.js\?v=[\w.-]+">', game_page)
         self.assertIn('href="/icon-180.png"', html)
         self.assertIn('href="/icon-192.png"', html)
 

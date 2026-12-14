@@ -31,10 +31,11 @@ h1 { margin: 0; font: 400 clamp(40px, 8vw, 64px)/.95 var(--sign); letter-spacing
 h1 span { color: var(--pink); }
 .sub { margin: 6px 0 0; color: var(--muted); font-weight: 600; max-width: 36rem; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tools button, .back {
+.tools button, .tools select, .back {
   appearance: none; border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 14px;
   font-weight: 800; cursor: pointer; background: var(--panel); color: var(--cream);
 }
+.tools select { appearance: auto; color-scheme: dark; }
 .tools button.on { background: var(--gold); color: var(--ink); }
 .back { text-decoration: none; display: inline-block; background: var(--pink); color: #fff; }
 .note { margin: 0 0 18px; font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -59,10 +60,11 @@ h1 span { color: var(--pink); }
 .kpi.live b { color: var(--good); }
 .kpi b.txt { font-size: 28px; overflow-wrap: anywhere; }
 .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.grid > .full { grid-column: 1 / -1; }
 @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
 .panel {
   background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 16px 16px 12px;
-  min-height: 280px;
+  min-height: 280px; min-width: 0;
 }
 .panel h2 { margin: 0 0 4px; font: 400 28px/1 var(--sign); letter-spacing: 1px; }
 .panel p.hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -103,86 +105,109 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
   <header>
     <div>
       <h1 id="statsTitle">BIGG <span>TOSS</span> STATS</h1>
-      <p class="sub">Live players, historical traffic from the server access log (distinct users are unique IP addresses) and play history from each edition's own DB.</p>
+      <p class="sub">Traffic comes from server access logs and counts requests and IP addresses. Play history counts visits to a house and tracks players by anonymous browser ID.</p>
     </div>
     <div class="tools">
-      <button type="button" data-ed="hindi" class="on">Hindi S20</button>
-      <button type="button" data-ed="marathi">Marathi S6</button>
-      <button type="button" data-w="24h">24h</button>
-      <button type="button" data-w="7d">7d</button>
-      <button type="button" data-w="30d">30d</button>
-      <button type="button" data-w="all" class="on">All</button>
+      <label for="gameSelect">Game</label>
+      <select id="gameSelect" disabled></select>
+      <div role="group" aria-label="Stats window">
+        <button type="button" data-w="24h" aria-pressed="false">24h</button>
+        <button type="button" data-w="7d" aria-pressed="false">7d</button>
+        <button type="button" data-w="30d" aria-pressed="false">30d</button>
+        <button type="button" data-w="all" aria-pressed="true" class="on">All history</button>
+      </div>
       <a class="back" href="/">Back to hub</a>
     </div>
   </header>
-  <p class="note" id="note">Loading…</p>
+  <p class="note" id="status" role="status">Loading games…</p>
+  <div id="results" hidden>
+  <p class="note" id="note"></p>
   <div id="healthWarn" class="warn-box" role="alert" hidden></div>
+  <h2 class="sec">Traffic and live activity</h2>
   <div class="kpis" id="kpis"></div>
   <section class="panel" style="margin-bottom: 14px">
-    <h2>Hourly active users</h2>
-    <p class="hint">Unique IPs that opened the site or joined a game, one bar per UTC hour in this window. Quiet hours are zero. The newest hour is on the right, and it is still filling in.</p>
-    <canvas id="activeHourChart" class="tall" width="1000" height="280"></canvas>
+    <h2>IPs loading the game page or connecting</h2>
+    <p class="hint" id="activeHourHint"></p>
+    <canvas id="activeHourChart" class="tall" width="1000" height="280" role="img"></canvas>
   </section>
   <div class="grid">
-    <section class="panel">
-      <h2>All traffic by hour</h2>
-      <p class="hint">Unique IPs per UTC hour, including images and other files. Same hours as the chart above.</p>
-      <canvas id="hourChart" width="720" height="220"></canvas>
+    <section class="panel" id="otherTrafficPanel" hidden>
+      <h2>IPs across all recorded requests</h2>
+      <p class="hint" id="hourHint"></p>
+      <canvas id="hourChart" width="720" height="220" role="img"></canvas>
     </section>
-    <section class="panel">
+    <section class="panel" id="livePanel">
       <h2>Live now</h2>
       <p class="hint" id="liveHint">Players currently in a house</p>
       <div class="houses" id="houses"></div>
     </section>
-    <section class="panel" style="grid-column: 1 / -1">
-      <h2>Unique IPs by day</h2>
-      <p class="hint">Every address that requested anything that UTC day, including files and scans. Homepage visitors are the Distinct visitors number above. Today’s bar only covers the hours so far.</p>
-      <canvas id="dayChart" width="1000" height="220"></canvas>
+    <section class="panel full" id="dayTrafficPanel">
+      <h2>Traffic overview</h2>
+      <p class="hint" id="dayHint"></p>
+      <canvas id="dayChart" width="1000" height="220" role="img"></canvas>
     </section>
   </div>
-  <h2 class="sec">Play time and returning players</h2>
+  <h2 class="sec">Play visits and players</h2>
   <p class="note" id="playNote"></p>
+  <div id="playDetails" hidden>
   <div class="kpis" id="playKpis"></div>
   <div class="grid">
     <section class="panel auto">
       <h2>Play history by day</h2>
-      <p class="hint">One row per UTC day, newest first</p>
+      <p class="hint" id="dailyHint">UTC days with visits or play time, newest first</p>
       <div class="scroll"><table id="dailyTable"></table></div>
     </section>
     <section class="panel auto">
-      <h2>Most played characters</h2>
-      <p class="hint">Played = visits in which the housemate was picked, mid-game switches included</p>
+      <h2 id="charTitle">Most played characters</h2>
+      <p class="hint" id="charHint">Mid-game character switches included</p>
       <div class="scroll"><table id="charTable"></table></div>
     </section>
     <section class="panel auto">
       <h2>Recent visits</h2>
-      <p class="hint">Who joined which house and how long they played, newest first</p>
+      <p class="hint">Visits that started in this window, newest first</p>
       <div class="scroll"><table id="visitTable"></table></div>
     </section>
     <section class="panel auto">
       <h2>Houses</h2>
-      <p class="hint">Each house that was opened, and how many played in it together</p>
+      <p class="hint">Recently active houses and how many played together</p>
       <div class="scroll"><table id="houseTable"></table></div>
     </section>
   </div>
+  </div>
   <footer id="foot"></footer>
+  </div>
 </div>
 <script>
 const $ = (s) => document.querySelector(s);
-let windowKey = "all";
-let editionKey = (location.pathname.includes("marathi") || new URLSearchParams(location.search).get("edition") === "marathi") ? "marathi" : "hindi";
-let timer = null;
+const windowButtons = Array.from(document.querySelectorAll(".tools button[data-w]"));
+const knownWindows = new Set(windowButtons.map((b) => b.dataset.w));
+const legacyNames = new Map([["hindi", "Hindi Season 20"], ["marathi", "Marathi Season 6"]]);
+let games = null;
+let selection = null;
+let request = null;
+let catalogLoading = false;
+let visibleData = null;
 
-function fmt(ts) {
-  if (!ts) return "—";
-  return new Date(ts * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+function timestamp(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string" || !value) return null;
+  const parsed = Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value) ? value.replace(" ", "T") + ":00Z" : value);
+  return Number.isFinite(parsed) ? parsed / 1000 : null;
 }
 
-function dur(s) {
-  s = Math.round(s || 0);
-  if (s < 60) return s + "s";
-  if (s < 3600) return Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s";
-  return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
+function fmt(value) {
+  const ts = timestamp(value);
+  return ts === null ? "—" : new Date(ts * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+}
+function dur(s, fraction = false) {
+  if (!Number.isFinite(s)) return "—";
+  const scale = fraction ? 10 : 1;
+  const units = Math.round(s * scale);
+  const minutes = Math.floor(units / (60 * scale));
+  const seconds = (units % (60 * scale)) / scale;
+  if (minutes === 0) return `${seconds}s`;
+  if (minutes < 60) return `${minutes}m ${seconds < 10 ? "0" : ""}${seconds}s`;
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shortTime = (ts) => fmt(ts).slice(5, 16);
@@ -194,40 +219,62 @@ function table(el, head, rows, empty) {
 }
 
 function renderPlay(p) {
-  if (!p) { $("#playNote").textContent = "Play history is not available on this server version."; return; }
+  $("#playDetails").hidden = !p || (!p.tracking && !p.since);
+  if (!p) { $("#playNote").textContent = "Play history is not available."; return; }
+  const hasTimedCounts = p.visits_with_play != null;
+  const visitNote = `Coming back within ${p.visit_gap_min} minutes counts as the same visit. Tracked players are unique browser IDs whose visits started in this window. Repeat players started a repeat visit; first-visit-only players started their first recorded visit and no repeat visits in this window. Visits without a browser ID still count as visits.`;
+  const windowNote = hasTimedCounts
+    ? " Play times include time inside the window from visits that started earlier. Average and median include only visits with positive play time."
+    : "";
   $("#playNote").innerHTML = !p.tracking
-    ? `<span class="err">Play history is not being saved: ${esc(p.problem || "the server has no writable place for its play log")}.</span>`
+    ? `<span class="err">Play history is not being saved: ${esc(p.problem || "the play log is unavailable")}.</span>${p.since ? " " + esc(visitNote + windowNote) : ""}`
     : p.since
-      ? `Tracked since ${fmt(p.since)}; earlier play was not recorded. A visit is one sitting: coming back within ${p.visit_gap_min} minutes counts as the same visit. A returning player came back after a longer break. Players are counted by an anonymous id kept in their browser.`
-      : "Play history is switched on. Nobody has entered a house since tracking began.";
+      ? esc(`First recorded play: ${fmt(p.since)}. ${visitNote}${windowNote}`)
+      : "Play tracking is on, but no visits have been recorded.";
+  const chars = p.characters || [];
+  const usePicks = chars.some((c) => c.picks != null);
+  const topChar = usePicks && !chars.some((c) => c.picks > 0) ? null : p.top_char;
+  // Old play payloads included IDs in both cohorts when both visits fell in
+  // this window. Each such ID belongs only to the repeat cohort.
+  const firstOnly = p.new_players + p.returning_players > p.players
+    ? p.players - p.returning_players : p.new_players;
+  const average = (seconds, count) => count === 0 ? "—" : dur(seconds, true);
   $("#playKpis").innerHTML = [
-    ["", `<b class="txt">${p.top_char ? esc(p.top_char) : "—"}</b>`, "Most played character"],
-    ["", dur(p.avg_play), "Avg play time"],
-    ["", dur(p.median_play), "Median play time"],
-    ["", p.visits, "Visits"],
-    ["", p.players, "Players"],
-    ["", `${p.returning_players} <small style="font-size:.5em">(${p.returning_pct}%)</small>`, "Returning players"],
-    ["", p.new_players, "New players"],
+    ["", `<b class="txt">${topChar ? esc(topChar) : "—"}</b>`, usePicks ? "Most picked character" : "Most played character"],
+    ["", average(p.avg_play, p.visits_with_play ?? p.visits), "Avg play time"],
+    ["", average(p.median_play, p.visits_with_play ?? p.visits), "Median play time"],
+    ["", p.visits, "Play visits"],
+    ["", p.players, "Tracked players"],
+    ["", `${p.returning_players} <small style="font-size:.5em">(${p.returning_pct}%)</small>`, "Repeat players"],
+    ["", firstOnly, "First-visit-only players"],
     ["", `${p.shared_houses} <small style="font-size:.5em">of ${p.houses}</small>`, "Houses with 2+ players"],
     ["", p.max_together, "Most in one house"],
     ["", dur(p.total_play), "Total play time"],
   ].map(([cls, n, label]) => `<div class="kpi ${cls}">${String(n).startsWith("<b") ? n : `<b>${n}</b>`}<span>${label}</span></div>`).join("");
 
-  const chars = p.characters || [];
-  const most = Math.max(1, ...chars.map((c) => c.visits));
+  const plays = (c) => usePicks ? (c.picks ?? 0) : c.visits;
+  const most = Math.max(1, ...chars.map(plays));
+  $("#charTitle").textContent = usePicks ? "Characters by picks" : "Most played characters";
+  $("#charHint").textContent = usePicks
+    ? "Recorded selections, including mid-game switches. Carry-in play time can count without a new pick."
+    : "Played counts visits in which the housemate was picked, including mid-game switches.";
   table($("#charTable"),
-    [["#", 1], ["Character"], ["Played", 1], ["Players", 1], ["Play time", 1]],
+    [["#", 1], ["Character"], [usePicks ? "Picks" : "Played", 1], ["Players", 1], ["Play time", 1]],
     chars.map((c, i) => [
       i + 1,
-      `${esc(c.char)}<div class="bar"><i style="width:${Math.round((100 * c.visits) / most)}%"></i></div>`,
-      c.visits, c.players, dur(c.play),
+      `${esc(c.char)}<div class="bar"><i style="width:${Math.round((100 * plays(c)) / most)}%"></i></div>`,
+      plays(c), c.players, dur(c.play),
     ]),
     "Nobody has played in this window yet.");
   if (chars.length) $("#charTable tbody tr").classList.add("top");
 
+  $("#dailyHint").textContent = "UTC days with visits or play time, newest first."
+    + (hasTimedCounts ? " Visit starts and tracked players are counted on the day the visit starts. Visits with time can count on more than one day." : "");
   table($("#dailyTable"),
-    [["Day (UTC)"], ["Players", 1], ["Returning", 1], ["Visits", 1], ["Avg play", 1], ["Total play", 1]],
-    (p.daily || []).map((d) => [d.t, d.players, d.returning, d.visits, dur(d.avg_play), dur(d.total_play)]),
+    [["Day (UTC)"], ["Tracked players", 1], ["Repeat players", 1], ["Visit starts", 1],
+      ...(hasTimedCounts ? [["Visits with time", 1]] : []), ["Avg play", 1], ["Total play", 1]],
+    (p.daily || []).map((d) => [d.t, d.players, d.returning, d.visits,
+      ...(hasTimedCounts ? [d.visits_with_play] : []), average(d.avg_play, d.visits_with_play ?? d.visits), dur(d.total_play)]),
     "No play recorded in this window yet.");
   table($("#visitTable"),
     [["Joined (UTC)"], ["House"], ["Played as"], ["Play time", 1], ["Player"]],
@@ -236,11 +283,11 @@ function renderPlay(p) {
       esc(v.house) + (v.pub ? "" : " · private") + (v.houses > 1 ? ` +${v.houses - 1}` : ""),
       esc(v.char),
       dur(v.play) + (v.active ? ` <span class="tag now">playing</span>` : ""),
-      (v.who ? `<span class="tag ${v.n > 1 ? "back" : ""}">${v.n > 1 ? "returning · visit " + v.n : "new"}</span> ${esc(v.who)}` : `<span class="tag">untracked</span>`),
+      (v.who ? `<span class="tag ${v.n > 1 ? "back" : ""}">${v.n > 1 ? "repeat · visit " + v.n : "first visit"}</span> ${esc(v.who)}` : `<span class="tag">untracked</span>`),
     ]),
     "No visits in this window yet.");
   table($("#houseTable"),
-    [["Opened (UTC)"], ["House"], ["Players", 1], ["Together", 1], ["Open for", 1]],
+    [["Opened (UTC)"], ["House"], ["Players", 1], ["Peak together", 1], [hasTimedCounts ? "Open in window" : "Open for", 1]],
     (p.house_list || []).map((h) => [
       shortTime(h.t),
       esc(h.code) + (h.pub ? "" : " · private") + (h.active ? ` <span class="tag now">live</span>` : ""),
@@ -253,9 +300,47 @@ function valOf(d) {
   return d.users != null ? d.users : (d.distinct || 0);
 }
 
-function drawBars(canvas, series, color, opts) {
-  opts = opts || {};
-  const showValues = !!opts.showValues;
+function chartSeries(rows, step, coverage) {
+  const { start, end, gaps } = coverage;
+  if (start === null || end === null || start > end) return [];
+  const gapStarts = [...gaps].map(timestamp).filter((value) => value !== null);
+  return rows.flatMap((row) => {
+    const ts = timestamp(row.bucket_start ?? row.t);
+    if (ts === null || ts + step <= start || ts > end) return [];
+    const from = Math.max(start, timestamp(row.from) ?? ts);
+    const to = Math.min(end, timestamp(row.to) ?? ts + step);
+    if (from > to) return [];
+    const gapSeconds = gapStarts.reduce((total, day) =>
+      total + Math.max(0, Math.min(to, day + 86400) - Math.max(from, day)), 0);
+    const value = valOf(row);
+    const missing = gapSeconds > 0 && gapSeconds >= to - from && value === 0;
+    const label = from > ts ? fmt(from).slice(0, row.t.length) : row.t;
+    return [{
+      label, value: missing ? null : value,
+      partial: !!row.partial || from > ts || to < ts + step || gapSeconds > 0,
+    }];
+  });
+}
+
+function fitBars(series, maxBars) {
+  const groupSize = Math.ceil(series.length / maxBars);
+  if (groupSize <= 1) return { bars: series, groupSize: 1 };
+  // Distinct counts from separate buckets cannot be added: the same IP
+  // may appear in several. Keep the highest count in each display group.
+  const bars = [];
+  for (let i = 0; i < series.length; i += groupSize) {
+    const group = series.slice(i, i + groupSize);
+    const values = group.filter((row) => row.value !== null).map((row) => row.value);
+    bars.push({
+      label: group[0].label, last: group[group.length - 1].label,
+      value: values.length ? Math.max(...values) : null,
+      partial: group.some((row) => row.partial || row.value === null),
+    });
+  }
+  return { bars, groupSize };
+}
+
+function drawBars(canvas, series, color, { showValues = false } = {}) {
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const cssW = canvas.clientWidth || canvas.width;
@@ -265,36 +350,43 @@ function drawBars(canvas, series, color, opts) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   const pad = { l: 40, r: 12, t: showValues ? 28 : 16, b: 40 };
-  const w = cssW - pad.l - pad.r;
+  const w = Math.max(1, cssW - pad.l - pad.r);
   const h = cssH - pad.t - pad.b;
+  const baseline = pad.t + h;
+  const { bars, groupSize } = fitBars(series, Math.max(1, Math.floor(w / 3)));
+  const summary = {
+    groupSize,
+    hasPartial: bars.some((bar) => bar.value !== null && bar.partial),
+    hasMissing: bars.some((bar) => bar.value === null),
+  };
   ctx.strokeStyle = "rgba(255,247,230,.12)";
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const y = pad.t + (h * i) / 4;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
   }
-  if (!series.length) {
+  if (!bars.length) {
     ctx.fillStyle = "rgba(255,247,230,.45)";
     ctx.font = "700 14px 'Baloo 2', system-ui";
-    ctx.fillText("No data in this window yet", pad.l, pad.t + h / 2);
-    return;
+    ctx.fillText("No recorded coverage in this window", pad.l, pad.t + h / 2, w);
+    return summary;
   }
-  const max = Math.max(1, ...series.map(valOf));
-  let gap = series.length > 48 ? 1 : series.length > 24 ? 2 : 4;
-  let barW = (w - gap * Math.max(0, series.length - 1)) / series.length;
-  // Always fit the whole series. A minimum bar width used to push the
-  // newest hours past the right edge, so they never got drawn.
-  if (!(barW > 0.4)) {
-    gap = 0;
-    barW = w / series.length;
-  }
-  series.forEach((d, i) => {
-    const v = valOf(d);
-    const bh = (v / max) * h;
+  const max = bars.reduce((largest, { value }) => Math.max(largest, value), 1);
+  const gap = Math.min(bars.length > 24 ? 1 : 4, w / bars.length / 4);
+  const barW = (w - gap * (bars.length - 1)) / bars.length;
+  bars.forEach(({ value: v, partial }, i) => {
     const x = pad.l + i * (barW + gap);
-    const y = pad.t + h - bh;
+    if (v === null) {
+      ctx.fillStyle = "rgba(255,247,230,.12)";
+      ctx.fillRect(x, pad.t, barW, h);
+      return;
+    }
+    const bh = v > 0 ? Math.max(2, (v / max) * h) : 1;
+    const y = baseline - bh;
+    ctx.globalAlpha = partial ? 0.5 : 1;
     ctx.fillStyle = v > 0 ? color : "rgba(255,247,230,.08)";
-    ctx.fillRect(x, y, barW, Math.max(bh, v > 0 ? 2 : 1));
+    ctx.fillRect(x, y, barW, bh);
+    ctx.globalAlpha = 1;
     if (showValues && v > 0 && barW >= 10) {
       ctx.fillStyle = "#ffe14a";
       ctx.font = "800 11px 'Baloo 2', system-ui";
@@ -306,17 +398,27 @@ function drawBars(canvas, series, color, opts) {
   ctx.fillStyle = "rgba(255,247,230,.55)";
   ctx.font = "700 11px 'Baloo 2', system-ui";
   ctx.fillText(String(max), 4, pad.t + 10);
-  ctx.fillText("0", 4, pad.t + h);
-  // X labels: first, middle, last. Keep the date once a chart spans more than a day.
-  const label = (t) => (series.length > 18 ? t.slice(5, 16) : t);
-  const first = label(series[0].t);
-  const mid = label(series[Math.floor(series.length / 2)].t);
-  const last = label(series[series.length - 1].t);
-  ctx.fillText(first, pad.l, cssH - 12);
-  const mw = ctx.measureText(mid).width;
-  ctx.fillText(mid, pad.l + w / 2 - mw / 2, cssH - 12);
-  const tw = ctx.measureText(last).width;
-  ctx.fillText(last, pad.l + w - tw, cssH - 12);
+  ctx.fillText("0", 4, baseline);
+  const last = bars.length - 1;
+  const indices = [...new Set([0, Math.floor(last / 2), last])];
+  const keepYear = series[0].label.slice(0, 4) !== series[series.length - 1].label.slice(0, 4);
+  const labels = indices.map((i) => {
+    const raw = i === last && last !== 0 ? (bars[i].last || bars[i].label) : bars[i].label;
+    const text = keepYear ? raw : raw.slice(5);
+    const width = ctx.measureText(text).width;
+    const x = Math.min(pad.l + Math.max(0, w - width), Math.max(pad.l, pad.l + (barW + gap) * i + (barW - width) / 2));
+    return { text, x, width };
+  });
+  let right = -Infinity;
+  const lastLabel = labels[labels.length - 1];
+  const used = new Set();
+  labels.forEach(({ text, x, width }, i) => {
+    if (used.has(text) || x < right + 8 || (i > 0 && i < labels.length - 1 && x + width + 8 > lastLabel.x)) return;
+    ctx.fillText(text, x, cssH - 12, w);
+    used.add(text);
+    right = x + width;
+  });
+  return summary;
 }
 
 function renderHealth(health) {
@@ -352,27 +454,77 @@ function renderHealth(health) {
   box.hidden = false;
 }
 
+function trafficCoverage(data) {
+  const launch = timestamp(data.launched_at) ?? timestamp(games.get(selection.game).launched_at);
+  const chartBounds = data.series?.hourly_active;
+  const first = data.log_files === 0 && !data.events ? null : timestamp(chartBounds ? chartBounds.from : data.from);
+  const start = first === null ? null : Math.max(first, launch ?? first);
+  const end = timestamp(chartBounds ? chartBounds.to : data.generated_at);
+  const gaps = new Set(data.health?.gap_days || []);
+  return { launch, start, end, gaps };
+}
+
+function bucketSeconds(data, key, fallback) {
+  return data.series?.[key]?.bucket_seconds
+    || (key === "by_day" ? data.day_bucket_seconds : data.hour_bucket_seconds)
+    || fallback;
+}
+
+function renderCharts(data, coverage) {
+  const scoped = !!data.series;
+  const chart = (id, hint, key, defaultStep, color, description, opts) => {
+    const canvas = $(id);
+    const seconds = bucketSeconds(data, key, defaultStep);
+    const unit = seconds === 3600 ? "UTC hour"
+      : seconds === 86400 ? "UTC day"
+      : seconds % 86400 === 0 ? `${seconds / 86400}-day UTC interval`
+      : `${seconds / 3600}-hour UTC interval`;
+    const series = chartSeries(data[key] || [], seconds, coverage);
+    const { groupSize, hasPartial, hasMissing } = drawBars(canvas, series, color, opts);
+    $(hint).textContent = `Unique IPs per ${unit}${description}.`
+      + (groupSize > 1 ? ` Each bar shows the highest count across up to ${groupSize} intervals to fit the chart.` : "")
+      + (hasPartial ? " Faded bars cover only part of an interval or overlap a suspected log gap." : "")
+      + (hasMissing ? " Shaded bands indicate suspected log gaps, not measured zero traffic." : "");
+    canvas.setAttribute("aria-label", $(hint).textContent);
+  };
+  chart("#activeHourChart", "#activeHourHint", "hourly_active", 3600, "#39ff9a", " for game page loads or WebSocket connections", { showValues: true });
+  if (!$("#otherTrafficPanel").hidden) {
+    chart("#hourChart", "#hourHint", "by_hour", 3600, "#f5c542", " including files and other requests");
+  }
+  if (!$("#dayTrafficPanel").hidden) {
+    chart("#dayChart", "#dayHint", "by_day", 86400, "#ff3d6e", scoped
+      ? " for game page loads or WebSocket connections" : " including files and other requests");
+  }
+}
+
 function render(data) {
   const live = data.live || {};
-  $("#note").textContent = data.logging_since_note || "";
+  const coverage = trafficCoverage(data);
+  const { launch, start, end } = coverage;
+  const covered = start !== null && end !== null && start <= end;
+  $("#note").textContent = [
+    launch !== null ? `Game launch: ${fmt(launch)}.` : "",
+    covered ? `Traffic chart range: ${fmt(start)} to ${fmt(end)}.` : "No recorded traffic coverage in this window.",
+    data.logging_since_note,
+  ].filter(Boolean).join(" ");
   renderHealth(data.health);
+  const houses = live.active_houses || [];
   $("#kpis").innerHTML = [
     ["live", live.online || 0, "Live players"],
-    ["", data.distinct_visitors || 0, "Distinct visitors"],
-    ["", data.pages || 0, "Page loads"],
-    ["", data.distinct_players || 0, "Distinct players"],
-    ["", data.game_sessions || 0, "Game sessions"],
-    ["", live.active_houses ? live.active_houses.length : 0, "Busy houses"],
+    ["", covered ? data.distinct_visitors ?? "—" : "—", "Unique IPs loading the game page"],
+    ["", covered ? data.pages ?? "—" : "—", "Game page loads"],
+    ["", covered ? data.distinct_players ?? "—" : "—", "Unique IPs connecting"],
+    ["", covered ? data.game_sessions ?? "—" : "—", "WebSocket connections"],
+    ["", houses.length, "Busy houses"],
   ].map(([cls, n, label]) =>
     `<div class="kpi ${cls}"><b>${n}</b><span>${label}</span></div>`
   ).join("");
 
   $("#liveHint").textContent = live.online
-    ? `${live.online} player${live.online === 1 ? "" : "s"} across ${live.active_houses.length} house${live.active_houses.length === 1 ? "" : "s"} · updated ${fmt(live.as_of)}`
+    ? `${live.online} player${live.online === 1 ? "" : "s"} across ${houses.length} house${houses.length === 1 ? "" : "s"} · updated ${fmt(live.as_of)}`
     : `Nobody in a house right now · checked ${fmt(live.as_of)}`;
 
   const box = $("#houses");
-  const houses = live.active_houses || [];
   if (!houses.length) {
     box.innerHTML = `<div class="empty">No live sessions. Open the house and slap someone — they will show up here.</div>`;
   } else {
@@ -383,61 +535,151 @@ function render(data) {
       </div>`).join("");
   }
 
-  drawBars($("#activeHourChart"), data.hourly_active || [], "#39ff9a", { showValues: true });
-  drawBars($("#hourChart"), data.by_hour || [], "#f5c542");
-  drawBars($("#dayChart"), data.by_day || [], "#ff3d6e");
   renderPlay(data.play);
-  const bk = data.play && data.play.backup;
   const logFilesText = typeof data.log_files === "number"
     ? ` · ${data.log_files} log file${data.log_files === 1 ? "" : "s"}`
     : "";
-  const dbMode = data.health && data.health.db_mode;
-  const engine = data.stats_engine;
-  const engineLabel = engine && dbMode && engine !== dbMode
-    ? `${engine} (${dbMode})`
-    : (dbMode || engine);
-  const engineText = engineLabel
-    ? ` · ${engineLabel === "sqlite" || engineLabel === "memory" ? engineLabel + " index" : engineLabel}`
+  const matchingEvents = data.from != null && data.to != null
+    ? ` · recorded traffic from ${fmt(data.from)} to ${fmt(data.to)}`
     : "";
-  $("#foot").textContent = `Window ${data.window} · events ${data.events}${logFilesText}${engineText} · log ${fmt(data.from)} → ${fmt(data.to)} · refreshed ${fmt(data.generated_at)}`
-    + (data.play && data.play.schema ? ` · play data format v${data.play.schema}` + (bk ? `, logs backed up before it went live: ${bk.name} (${bk.files} file${bk.files === 1 ? "" : "s"})` : "") : "");
+  $("#foot").textContent = `Window: ${selection.window} · ${data.events ?? 0} traffic events${logFilesText}${matchingEvents} · refreshed ${fmt(data.generated_at)}`;
+  // The scoped charts all cover page loads and WebSocket requests, so keep
+  // only different resolutions. Long windows can use the same wide buckets.
+  $("#otherTrafficPanel").hidden = !!data.series;
+  $("#dayTrafficPanel").hidden = !!data.series
+    && bucketSeconds(data, "hourly_active", 3600) === bucketSeconds(data, "by_day", 86400);
+  $("#livePanel").classList.toggle("full", !!data.series);
+  $("#results").hidden = false;
+  renderCharts(data, coverage);
+}
+
+function gameLabel(id) {
+  const game = games.get(id);
+  return game.label || game.name || legacyNames.get(id) || id;
+}
+
+function select(next, updateUrl = false) {
+  if (!games || (selection && selection.game === next.game && selection.window === next.window)) return;
+  // Hide all sections before changing the heading. The in-flight request
+  // (including JSON decoding) can finish after any number of selection changes.
+  $("#results").hidden = true;
+  visibleData = null;
+  request = null;
+  selection = next;
+  $("#statsTitle").textContent = `${gameLabel(next.game)} Stats`;
+  $("#gameSelect").value = next.game;
+  for (const button of windowButtons) {
+    const on = button.dataset.w === next.window;
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-pressed", String(on));
+  }
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.pathname = "/stats";
+    url.searchParams.delete("edition");
+    url.searchParams.set("game", next.game);
+    url.searchParams.set("window", next.window);
+    history.pushState(null, "", url);
+  }
+  $("#status").classList.remove("err");
+  $("#status").textContent = "Loading stats…";
+  load();
+}
+
+function readUrl() {
+  const q = new URLSearchParams(location.search);
+  const requestedGame = q.get("game") || q.get("edition") || (/^\/marathi-stats\/?$/.test(location.pathname) ? "marathi" : "hindi");
+  const window = q.get("window");
+  const fallback = games.has("hindi") ? "hindi" : games.keys().next().value;
+  return { game: games.has(requestedGame) ? requestedGame : fallback, window: knownWindows.has(window) ? window : "all" };
+}
+
+async function fetchStats(current) {
+  const { game, window } = current;
+  const suffix = `window=${encodeURIComponent(window)}`;
+  let response = await fetch(`/api/stats?game=${encodeURIComponent(game)}&${suffix}`, { cache: "no-store" });
+  let data = response.ok ? await response.json() : null;
+  let identifiedGame = data?.game_id ?? data?.edition;
+  // Older deployments ignore game= on /api/stats or reject it.
+  if (game === "marathi" && (response.ok ? identifiedGame !== game : [400, 404].includes(response.status))) {
+    if (request !== current) return null;
+    response = await fetch(`/api/marathi/stats?${suffix}`, { cache: "no-store" });
+    data = response.ok ? await response.json() : null;
+    identifiedGame = data?.game_id ?? data?.edition ?? game;
+  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!data || (identifiedGame ?? "hindi") !== game || data.window !== window) {
+    throw new Error("The server returned stats for a different game or window.");
+  }
+  return data;
 }
 
 async function load() {
-  const api = editionKey === "marathi" ? "/api/marathi/stats" : "/api/stats";
-  $("#statsTitle").innerHTML = editionKey === "marathi" ? "BIGG TOSS <span>MARATHI</span> STATS" : "BIGG <span>TOSS</span> STATS";
-  document.querySelectorAll(".tools button[data-ed]").forEach((b) => b.classList.toggle("on", b.dataset.ed === editionKey));
+  if (!selection || request) return;
+  const current = request = { ...selection };
   try {
-    const r = await fetch(`${api}?window=${encodeURIComponent(windowKey)}`, { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    render(await r.json());
+    const data = await fetchStats(current);
+    if (request !== current) return;
+    render(data);
+    visibleData = data;
+    $("#status").textContent = "";
+    $("#status").classList.remove("err");
   } catch (e) {
-    $("#note").innerHTML = `<span class="err">Could not load stats: ${esc(e.message)}</span>`;
+    if (request !== current) return;
+    $("#results").hidden = !visibleData;
+    $("#status").classList.add("err");
+    $("#status").textContent = visibleData
+      ? `Could not refresh stats: ${e.message} Showing the last results for this selection.`
+      : `Could not load stats: ${e.message}`;
+  } finally {
+    if (request === current) request = null;
   }
 }
 
-document.querySelectorAll(".tools button[data-ed]").forEach((b) => {
-  b.addEventListener("click", () => {
-    editionKey = b.dataset.ed;
-    load();
-  });
-});
+async function loadGames() {
+  if (catalogLoading) return;
+  catalogLoading = true;
+  try {
+    const response = await fetch("/api/editions", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const entries = Object.entries(await response.json()).filter(([, game]) => game && typeof game === "object");
+    if (!entries.length) throw new Error("No games are available.");
+    games = new Map(entries);
+    const picker = $("#gameSelect");
+    for (const [id] of entries) {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = gameLabel(id);
+      picker.append(option);
+    }
+    picker.disabled = false;
+    select(readUrl());
+  } catch (e) {
+    $("#status").classList.add("err");
+    $("#status").textContent = `Could not load games: ${e.message}`;
+  } finally {
+    catalogLoading = false;
+  }
+}
 
-document.querySelectorAll(".tools button[data-w]").forEach((b) => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".tools button[data-w]").forEach((x) => x.classList.remove("on"));
-    b.classList.add("on");
-    windowKey = b.dataset.w;
-    load();
-  });
+$("#gameSelect").addEventListener("change", (event) => {
+  if (selection && games.has(event.target.value)) select({ ...selection, game: event.target.value }, true);
 });
+for (const button of windowButtons) {
+  button.addEventListener("click", () => {
+    if (selection) select({ ...selection, window: button.dataset.w }, true);
+  });
+}
+addEventListener("popstate", () => { if (games) select(readUrl()); });
 
-load();
-timer = setInterval(load, 12000);
+loadGames();
+setInterval(() => games ? load() : loadGames(), 12000);
 let resizeTimer = null;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(load, 250);
+  resizeTimer = setTimeout(() => {
+    if (visibleData) renderCharts(visibleData, trafficCoverage(visibleData));
+  }, 250);
 });
 </script>
 </body>

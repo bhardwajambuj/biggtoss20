@@ -11,7 +11,9 @@ SupplementaryGroups=caddy
 StateDirectory=bigtoss
 StateDirectoryMode=0750
 Environment=APP_DIR=/opt/bigtoss
+Environment=BIGTOSS_STATE_DIR=/var/lib/bigtoss
 Environment=SESSION_LOG=/var/lib/bigtoss/sessions.jsonl
+Environment=MARATHI_SESSION_LOG=/var/lib/bigtoss/marathi_sessions.jsonl
 Environment=ACCESS_LOG=/var/log/caddy/access.log
 Environment=BACKUP_DEST=/var/lib/bigtoss/backups
 EnvironmentFile=-/etc/default/bigtoss-backup

@@ -5,12 +5,9 @@ truncated or rotated by this code, so the history survives restarts and
 deploys. Players are identified by an anonymous random id that their browser
 keeps; no IP addresses or names are stored.
 
-File format, one JSON object per line (the exact fields are in SCHEMA below):
-    {"e":"boot","ts":...,"v":format version}            server started
-    {"e":"join","ts":...,"sid":...,"u":...,"house":...,"pub":0|1,"char":...,"n":players in the house}
-    {"e":"char","ts":...,"sid":...,"char":...}          switched character without leaving
-    {"e":"leave","ts":...,"sid":...,"dur":seconds,"trp":...,"slaps":...,"n":players left}
-    {"e":"tick","ts":...}                               heartbeat while anyone is playing
+File format: one JSON object per line (see SCHEMA below). In v2 every event
+carries its game id and name. The old writers used identical v1 event
+schemas; only a bound edition source can attribute their untagged records.
 
 If the server dies without writing a leave (crash, kill -9), the session is
 closed at the last timestamp seen before the next boot; the heartbeat keeps
@@ -22,10 +19,18 @@ server starts it copies the existing log files into a dated backup folder
 that backup cannot be made, nothing is written at all.
 """
 
+import fcntl
+import fnmatch
+import glob
+import heapq
 import json
+import math
 import os
 import re
+import stat
+import sys
 import time
+import uuid
 
 import backup_logs
 
@@ -33,20 +38,28 @@ import backup_logs
 # _write() refuses anything else, and tests/test_schema_backup.py pins this
 # table to SCHEMA_VERSION, so the format cannot change without a new version
 # number, and a new version number always triggers a backup first.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+GAME_NAMES = {"hindi": "Bigg Toss Hindi", "marathi": "Bigg Toss Marathi"}
+_LOG_BINDINGS = {
+    "hindi": ("SESSION_LOG", "sessions.jsonl"),
+    "marathi": ("MARATHI_SESSION_LOG", "marathi_sessions.jsonl"),
+}
+_GAME_FIELDS = ("game_id", "game_name")
 SCHEMA = {
-    "boot": ("e", "ts", "v"),
-    "join": ("e", "ts", "sid", "u", "house", "pub", "char", "n"),
-    "char": ("e", "ts", "sid", "char"),
-    "leave": ("e", "ts", "sid", "dur", "trp", "slaps", "n"),
-    "tick": ("e", "ts"),
+    "boot": ("e", "ts", "v") + _GAME_FIELDS,
+    "join": ("e", "ts", "sid", "u", "house", "pub", "char", "n") + _GAME_FIELDS,
+    "char": ("e", "ts", "sid", "char") + _GAME_FIELDS,
+    "leave": ("e", "ts", "sid", "dur", "trp", "slaps", "n") + _GAME_FIELDS,
+    "tick": ("e", "ts") + _GAME_FIELDS,
 }
 
 VISIT_GAP = 30 * 60      # back within this many seconds = the same visit (covers reconnects and deploys)
 PID_RE = re.compile(r"^[a-z0-9]{12,32}$")
 
+env_var, default_filename = "SESSION_LOG", "sessions.jsonl"
+game_id, game_name = "hindi", GAME_NAMES["hindi"]
 _fh = None
-_boot = "%x" % int(time.time() * 1000)
+_boot = uuid.uuid4().hex
 _seq = 0
 SESSIONS = []            # every session ever, in join order
 ACTIVE = {}              # sid -> session still in progress
@@ -72,51 +85,369 @@ def _candidates():
     yield from _candidates_for("SESSION_LOG", "sessions.jsonl")
 
 
-def _load_into(p, sessions):
-    """Rebuild sessions list from an existing log."""
-    opened, last_ts = {}, 0.0
+def _pid(value):
+    return value if isinstance(value, str) and PID_RE.fullmatch(value) else ""
 
-    def cut():      # sessions that never got a leave: close them at the last sign of life
+
+def _timestamp(value):
+    try:
+        ts = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return ts if -62135596800 <= ts < 253402300800 else None  # UTC years 1–9999
+
+
+def _signature(st):
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+
+
+def _check_file(st):
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise OSError("the play log must be a regular, non-aliased file")
+    return st
+
+
+def _check_configured_alias(p, game):
+    other_game = "marathi" if game == "hindi" else "hindi"
+    other_env, other_name = _LOG_BINDINGS[other_game]
+    if os.path.basename(p).casefold() == other_name:
+        raise OSError("the play log path is reserved for the other edition")
+    if other := os.environ.get(other_env):
+        if os.path.realpath(p) == os.path.realpath(other):
+            raise OSError("both editions are configured to use the same play log")
+        try:
+            if os.path.samefile(p, other):
+                raise OSError("both editions are configured to use the same play log")
+        except FileNotFoundError:
+            pass
+
+
+class UnreconciledPlayHistory(OSError):
+    """A play source has archives that cannot safely be replayed as one stream."""
+
+
+class AccessLogAlias(OSError):
+    """A proposed play writer points at protected traffic history."""
+
+
+def _family_name(name, base):
+    if name.startswith(base):
+        return True
+    stem, ext = os.path.splitext(base)
+    return bool(ext) and fnmatch.fnmatchcase(name, glob.escape(stem) + "-*" + glob.escape(ext) + "*")
+
+
+def _family_entries(base):
+    parent, name = os.path.split(os.fspath(base))
+    try:
+        entries = os.scandir(parent or ".")
+    except FileNotFoundError:
+        return
+    with entries:
+        for entry in entries:
+            if _family_name(entry.name, name):
+                yield entry
+
+
+def _check_access_log_alias(p, access_log=None, append_stat=None):
+    configured = (access_log, os.environ.get("ACCESS_LOG", "/var/log/caddy/access.log"))
+    protected = {normalize(base) for base in configured if base for normalize in (os.path.abspath, os.path.realpath)}
+    if not protected:
+        return
+    resolved = os.path.realpath(p)
+    if append_stat is None:
+        try:
+            append_stat = os.stat(p)
+        except FileNotFoundError:
+            pass
+    target_parent, target_name = os.path.split(resolved)
+    for path in sorted(protected):
+        # Inspect both the configured and resolved log families. Do not use
+        # backup_logs.log_files(): protection must include symlink entries and
+        # even a not-yet-created log/archive name, not just backup inputs.
+        parent, name = os.path.split(path)
+        if (os.path.realpath(parent).casefold() == target_parent.casefold()
+                and _family_name(target_name.casefold(), name.casefold())):
+            raise AccessLogAlias("the play log path is reserved for the access log or its archives")
+        for entry in _family_entries(path):
+            aliased = os.path.realpath(entry.path) == resolved
+            if not aliased and append_stat is not None:
+                try:
+                    aliased = os.path.samestat(append_stat, entry.stat())
+                except FileNotFoundError:
+                    continue  # Caddy can rotate between the scan and stat.
+            if aliased:
+                raise AccessLogAlias("the play log aliases protected access history: %s" % entry.path)
+
+
+def _check_rotated_play_source(p):
+    name = os.path.basename(p)
+    for entry in _family_entries(p):
+        if entry.name == name:
+            continue
+        info = entry.stat(follow_symlinks=False)
+        if not stat.S_ISREG(info.st_mode) or info.st_size:
+            raise UnreconciledPlayHistory(
+                "unreconciled rotated play history at %s; no events will be appended" % entry.path
+            )
+
+
+def validate_log_source(p, access_log=None):
+    """Reject aliases and rotated play sources whose overlap/order is unknown.
+
+    Call in managed preflight/startup before registering a launch. Unlike
+    Caddy archives, play logs have no rotation protocol: an arbitrary sibling
+    could be a copy or have a join in one file and its leave in another.
+    """
+    _check_access_log_alias(p, access_log)
+    _check_rotated_play_source(p)
+
+
+def _log_fd(p, flags, *, lock=True):
+    # O_NOFOLLOW rejects leaf symlinks. Link count rejects hardlink aliases;
+    # inode-level locking also catches same-path and symlinked-parent aliases.
+    fd = os.open(p, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o666)
+    try:
+        _check_file(os.fstat(fd))
+        if lock:
+            writer = bool(flags & os.O_APPEND)
+            try:
+                fcntl.flock(fd, (fcntl.LOCK_EX if writer else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            except BlockingIOError as e:
+                raise OSError("the play log is already open for writing") from e
+            _check_file(os.fstat(fd))
+    except (OSError, ValueError):
+        os.close(fd)
+        raise
+    return fd
+
+
+def _pinned_lines(fh, remaining):
+    """Unbuffered reads confined to an observed file size (no read-ahead)."""
+    pending = bytearray()
+    while remaining:
+        block = fh.read(min(remaining, 64 * 1024))
+        if not block:
+            raise OSError("the live play log shortened during validation")
+        remaining -= len(block)
+        parts = block.split(b"\n")
+        pending.extend(parts[0])
+        if len(pending) > 1024 * 1024:
+            raise ValueError("the live play log contains an oversized event")
+        if len(parts) > 1:
+            yield bytes(pending) + b"\n"
+            for line in parts[1:-1]:
+                yield line + b"\n"
+            pending = bytearray(parts[-1])
+    if pending:
+        yield bytes(pending)
+
+
+def _live_lines(fh, p, signature):
+    # Parse a bounded prefix. If new bytes arrive, check their next observed
+    # prefix too, but do not follow the file indefinitely on a busy server.
+    offset = 0
+    for _ in range(3):
+        size = signature[2]
+        yield from _pinned_lines(fh, size - offset)
+        current = _signature(_check_file(os.stat(p, follow_symlinks=False)))
+        if current[:2] != signature[:2]:
+            raise OSError("the live play log was replaced during validation")
+        if current[2] < size or (size and os.pread(fh.fileno(), 1, size - 1) != b"\n"):
+            raise OSError("the validated play log prefix changed during validation")
+        if current == signature:
+            return
+        if current[2] == size:
+            raise OSError("the live play log changed without appending")
+        offset, signature = size, current
+    raise OSError("the live play log kept growing during validation; retry preflight")
+
+
+def _replay(p, bound_game, legacy_bound=False, require_complete=False, *, live=False):
+    """Return recovered sessions and the source's append eligibility."""
+    sessions, opened, last_ts, legacy_rows = [], {}, None, set()
+    partial, foreign_game, unbound_legacy = False, False, False
+    # Very early Hindi logs could predate the versioned boot record. The
+    # actual v1 Marathi writer always emitted {"e":"boot","v":1} first.
+    legacy_epoch = legacy_bound and bound_game == "hindi"
+
+    def finish(r, end):
+        r["dur"] = max(0.0, end - r["ts"])
+
+    def cut():      # close crashed sessions at the last valid sign of life in this boot
         for r in opened.values():
-            r["dur"] = max(0.0, last_ts - r["ts"])
+            finish(r, last_ts)
         opened.clear()
 
+    def reject(line_no, reason):
+        if require_complete:
+            raise ValueError("cannot replay %s line %d: %s" % (p, line_no, reason))
+
     try:
-        fh = open(p, "rt", encoding="utf-8", errors="replace")
-    except OSError:
-        return
-    with fh:
-        for line in fh:
+        fd = _log_fd(p, os.O_RDONLY, lock=not live)
+    except FileNotFoundError:
+        if require_complete and not live:
+            raise
+        return sessions, False, None, None
+    with os.fdopen(fd, "rb", buffering=0 if live else -1) as fh:
+        signature = _signature(os.fstat(fh.fileno()))
+        lines = _live_lines(fh, p, signature) if live else fh
+        for line_no, line in enumerate(lines, 1):
+            if not line.endswith(b"\n"):
+                reject(line_no, "incomplete final line")
+                partial = True
+                # A short write may have lost only the delimiter. Recover a
+                # complete final observation for reports but never append to
+                # an unterminated source, even if its JSON decodes.
             try:
-                ev = json.loads(line)
-                ts = float(ev["ts"])
-                kind = ev["e"]
-            except (ValueError, KeyError, TypeError):
+                ev = json.loads(line.decode("utf-8"))
+            except (ValueError, RecursionError):
+                reject(line_no, "invalid JSON event")
                 continue
+            if not isinstance(ev, dict):
+                reject(line_no, "expected a JSON object")
+                continue
+            kind, ts = ev.get("e"), _timestamp(ev.get("ts"))
+            if not isinstance(kind, str) or kind not in SCHEMA or ts is None:
+                reject(line_no, "unknown event or invalid timestamp")
+                continue
+            legacy = not any(k in ev for k in _GAME_FIELDS)
+            if legacy:
+                if not legacy_bound:
+                    reject(line_no, "legacy event lacks a trusted edition binding")
+                    unbound_legacy = True
+                    continue
+                if kind == "boot":
+                    version = ev.get("v", 1 if bound_game == "hindi" else None)
+                    if type(version) is not int or version != 1:
+                        reject(line_no, "unbound or unsupported legacy boot")
+                        continue
+                elif not legacy_epoch:
+                    reject(line_no, "unbound legacy event outside a v1 boot")
+                    continue
+            else:
+                event_game = ev.get("game_id")
+                # The ID is the stable edition identity. A prior display
+                # name remains valid historical metadata and is never edited.
+                if not isinstance(event_game, str) or event_game not in GAME_NAMES:
+                    reject(line_no, "missing or mismatched game identity")
+                    continue
+                if event_game != bound_game:
+                    reject(line_no, "event belongs to another edition")
+                    foreign_game = True
+                    continue
+                if not isinstance(ev.get("game_name"), str):
+                    reject(line_no, "missing or mismatched game identity")
+                    continue
+            if require_complete:
+                expected = set(SCHEMA[kind])
+                if legacy:
+                    expected.difference_update(_GAME_FIELDS)
+                    if kind == "boot" and bound_game == "hindi" and "v" not in ev:
+                        expected.remove("v")
+                if set(ev) != expected:
+                    reject(line_no, "event fields do not match its schema")
+                if kind == "boot" and not legacy:
+                    version = ev.get("v")
+                    if type(version) is not int or not 2 <= version <= SCHEMA_VERSION:
+                        reject(line_no, "unsupported tagged boot version")
             if kind == "boot":
                 cut()
-            elif kind == "join":
-                r = {"sid": str(ev.get("sid")), "ts": ts, "u": str(ev.get("u") or ""), "house": str(ev.get("house") or "?"),
-                     "pub": 1 if ev.get("pub") else 0, "char": str(ev.get("char") or "?"), "dur": None}
-                r["segs"] = [(ts, r["char"])]
-                opened[r["sid"]] = r
-                sessions.append(r)
+                last_ts = ts
+                legacy_epoch = legacy
+                continue
+            sid = ev.get("sid")
+            if kind in ("join", "char", "leave") and (not isinstance(sid, str) or not sid):
+                reject(line_no, "missing session ID")
+                continue
+            key = legacy, sid
+            char = ev.get("char")
+            if kind in ("join", "char") and (not isinstance(char, str) or not char):
+                reject(line_no, "invalid character")
+                continue
+            if kind == "join":
+                house = ev.get("house")
+                if not isinstance(house, str) or not house or key in opened:
+                    reject(line_no, "invalid house or duplicate open session")
+                    continue
+                r = {"sid": sid, "ts": ts, "u": _pid(ev.get("u")), "house": house,
+                     "pub": 1 if ev.get("pub") else 0, "char": char, "dur": None, "segs": [(ts, char)]}
+                opened[key] = r
+                if not require_complete:
+                    sessions.append(r)
+                    if legacy:
+                        legacy_rows.add(id(r))
             elif kind == "char":
-                r = opened.get(str(ev.get("sid")))
-                if r and ev.get("char"):
-                    r["char"] = str(ev["char"])
-                    r["segs"].append((ts, r["char"]))
+                r = opened.get(key)
+                if not r or ts < r["segs"][-1][0]:
+                    reject(line_no, "character switch has no matching session or predates it")
+                    continue
+                if r["char"] != char:
+                    r["char"] = char
+                    r["segs"].append((ts, char))
             elif kind == "leave":
-                r = opened.pop(str(ev.get("sid")), None)
-                if r:
-                    d = ev.get("dur")
-                    r["dur"] = max(0.0, float(d) if isinstance(d, (int, float)) else ts - r["ts"])
-            last_ts = max(last_ts, ts)
+                r = opened.pop(key, None)
+                if not r:
+                    reject(line_no, "leave has no matching session")
+                    continue
+                # v1 reported its independently rounded duration; keep that
+                # value. v2 times use the same event clock end to end.
+                d = ev.get("dur")
+                if legacy and isinstance(d, (int, float)) and _timestamp(d) is not None:
+                    r["dur"] = max(0.0, d)
+                else:
+                    finish(r, ts)
+            last_ts = ts if last_ts is None else max(last_ts, ts)
+        if not live and signature != _signature(_check_file(os.fstat(fh.fileno()))):
+            raise OSError("the play log changed during recovery")
     cut()
+    problem = None
+    if foreign_game:
+        # A foreign edition's valid tags invalidate this file's provenance for
+        # untagged records; only explicitly attributable sessions are safe.
+        sessions = [r for r in sessions if id(r) not in legacy_rows]
+        problem = "the play log contains events belonging to another edition"
+    elif unbound_legacy:
+        problem = "the play log contains legacy events without a trusted edition binding"
+    return sessions, partial, signature, problem
+
+
+def validate_snapshot_play_log(path, game_id):
+    """Prove that a checksum-verified, inactive base copy is fully replayable.
+
+    The caller binds the copy to an explicitly verified manifest group/source,
+    not its basename. Never pass the active writer's path. An empty copy is
+    valid; a missing copy or a malformed, partial, foreign, or unbound record
+    raises OSError or ValueError. An unmatched join can represent an in-flight
+    session or a crash and is recoverable at the last recorded timestamp.
+    """
+    if not isinstance(game_id, str) or game_id not in GAME_NAMES:
+        raise ValueError("unknown game for play snapshot: %r" % (game_id,))
+    _replay(path, game_id, legacy_bound=True, require_complete=True)
+
+
+def validate_live_play_log(path, game_id):
+    """Validate the current managed base using read-only, lock-free replay.
+
+    The configured source is the verified edition binding for v1. A missing
+    source is allowed on first launch. A present file must stay regular and
+    non-aliased, and its validated prefix must end at a complete record.
+    """
+    if not isinstance(game_id, str) or game_id not in GAME_NAMES:
+        raise ValueError("unknown game for live play log: %r" % (game_id,))
+    _check_configured_alias(path, game_id)
+    validate_log_source(path)
+    _replay(path, game_id, legacy_bound=True, require_complete=True, live=True)
+
+
+def _load_into(p, sessions, bound_game="hindi"):
+    recovered, _, _, _ = _replay(p, bound_game, legacy_bound=os.path.basename(p) == _LOG_BINDINGS[bound_game][1])
+    sessions.extend(recovered)
 
 
 def _load(p):
-    _load_into(p, SESSIONS)
+    recovered, _, _, _ = _replay(p, "hindi", legacy_bound=True)
+    SESSIONS.extend(recovered)
 
 
 def _format_event(kind, fields):
@@ -126,122 +457,197 @@ def _format_event(kind, fields):
     ev = {"e": kind}
     for k in names:
         ev[k] = fields[k]
-    return json.dumps(ev, separators=(",", ":")) + "\n"
+    return json.dumps(ev, separators=(",", ":"), allow_nan=False) + "\n"
 
 
-def _write_fh(fh, kind, **fields):
-    line = _format_event(kind, fields)
+def _close(fh):
+    if fh is not None:
+        try:
+            fh.close()
+        except OSError:
+            pass
+
+
+def _write_state(state, kind, **fields):
+    if any(field in fields for field in _GAME_FIELDS):
+        raise ValueError("the play log supplies its own game identity")
+    line = _format_event(kind, {**fields, "game_id": state.game_id, "game_name": state.game_name})
+    fh = state._fh
     if fh is None:
         return
     try:
-        fh.write(line)
-        fh.flush()
-    except OSError:
-        pass
+        data = line.encode("utf-8")
+        if fh.write(data) != len(data):
+            raise OSError("short write")
+    except OSError as e:
+        # The file is unbuffered. Never retry a possibly partial record or try
+        # to repair the source; leave recovery of complete prior lines intact.
+        state._fh, state.storage = None, "off"
+        state.problem = "cannot append to the play log (%s): %s" % (kind, e)
+        _close(fh)
 
 
 def _write(kind, **fields):
-    _write_fh(_fh, kind, **fields)
+    _write_state(sys.modules[__name__], kind, **fields)
 
 
-def _open_candidates(candidates, sessions, access_log=None, env_var="SESSION_LOG"):
-    problem_msg = "no writable place for the play log (set %s)" % env_var
+def _open_state(state, access_log, prepared_backup, strict):
+    if state._fh is not None:
+        return
+    if strict:
+        p = os.environ.get(state.env_var)
+        if not p:
+            state.problem = "no configured play log (set %s)" % state.env_var
+            return
+        candidates = [("custom", p)]
+    else:
+        candidates = _candidates_for(state.env_var, state.default_filename)
+    state.problem = "no writable place for the play log (set %s)" % state.env_var
     for kind, p in candidates:
         try:
-            os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
-            fh = open(p, "at", encoding="utf-8")      # append only: existing history is kept
-        except OSError:
-            continue
-        full = os.path.abspath(p)
+            _check_configured_alias(p, state.game_id)
+            validate_log_source(p, access_log)
+            legacy_env, legacy_name = _LOG_BINDINGS[state.game_id]
+            legacy_bound = state.env_var == legacy_env or os.path.basename(p) == legacy_name
+            sessions, partial, signature, replay_problem = _replay(p, state.game_id, legacy_bound)
+        except OSError as e:
+            state.problem = "cannot read the play log: %s" % e
+            if strict and isinstance(e, (AccessLogAlias, UnreconciledPlayHistory)):
+                raise
+            return
+        if signature is not None:
+            # Keep showing recovered history even if appending is blocked.
+            state.SESSIONS[:] = sessions
+            state.ACTIVE.clear()
+            state.path = p
+        bk = prepared_backup
+        if strict and not (isinstance(bk, dict) and isinstance(bk.get("name"), str) and bk["name"]):
+            state.problem = "no verified backup was supplied for the configured play log"
+            return
+        if partial:
+            state.problem = "the play log has an incomplete final line; no events will be appended"
+            return
+        if replay_problem:
+            state.problem = replay_problem + "; no events will be appended"
+            return
         try:
-            groups = [("play", backup_logs.log_files(full))]
-            if access_log:
-                groups.append(("access", backup_logs.log_files(access_log)))
-            bk, _ = backup_logs.ensure_for_schema(
-                os.path.join(os.path.dirname(full), "backups"), SCHEMA_VERSION,
-                groups, key=full)
-        except backup_logs.BackupError as e:
-            fh.close()
-            return None, "off", None, None, (
-                "the log files could not be backed up before using data format v%d: %s" % (SCHEMA_VERSION, e)
-            )
-        _load_into(p, sessions)
-        return fh, kind, p, bk, None
-    return None, "off", None, None, problem_msg
+            os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+            flags = os.O_WRONLY | os.O_APPEND
+            if signature is None:
+                flags |= os.O_CREAT | os.O_EXCL
+            fh = os.fdopen(_log_fd(p, flags), "ab", buffering=0)
+        except OSError as e:
+            state.problem = "cannot open the play log for appending: %s" % e
+            if strict or signature is not None:
+                return
+            continue
+        if not strict:
+            full = os.path.abspath(p)
+            root = os.path.join(os.path.dirname(full), "backups")
+            try:
+                groups = [("play", backup_logs.log_files(full))]
+                if access_log:
+                    groups.append(("access", backup_logs.log_files(access_log)))
+                bk, fresh = backup_logs.ensure_for_schema(root, SCHEMA_VERSION, groups, key=full)
+                if not fresh:
+                    problems = backup_logs.verify(os.path.join(root, bk["name"]))
+                    if problems:
+                        raise backup_logs.BackupError("; ".join(problems))
+            except (backup_logs.BackupError, OSError, ValueError, TypeError, KeyError) as e:
+                _close(fh)
+                state.problem = "the log files could not be backed up before using data format v%d: %s" % (
+                    SCHEMA_VERSION, e)
+                return
+        try:
+            _check_configured_alias(p, state.game_id)
+            st = os.fstat(fh.fileno())
+            _check_access_log_alias(p, access_log, append_stat=st)
+            _check_rotated_play_source(p)
+            opened = _signature(_check_file(st))
+            if signature is not None and opened != signature:
+                raise OSError("the play log changed before opening it for appending")
+            if opened != _signature(os.stat(p, follow_symlinks=False)):
+                raise OSError("the configured play log changed before appending")
+            if signature is None and opened[2]:
+                raise OSError("the new play log is not empty")
+        except OSError as e:
+            _close(fh)
+            state.problem = "cannot open the play log for appending: %s" % e
+            if strict and isinstance(e, (AccessLogAlias, UnreconciledPlayHistory)):
+                raise
+            return
+        if signature is None:
+            state.SESSIONS.clear()
+            state.ACTIVE.clear()
+        state._fh, state.storage, state.path, state.backup, state.problem = fh, kind, p, bk, None
+        state._write("boot", ts=time.time(), v=SCHEMA_VERSION)
+        return
 
 
-def open_log(access_log=None):
-    """Pick a writable location, load what is already there and start appending.
+def open_log(access_log=None, prepared_backup=None, strict=False):
+    """Recover and open the Hindi play log at startup.
 
-    Before the first line is written under a new SCHEMA_VERSION, the existing
-    play history (and the visitor log `access_log`, with its rotated files) is
-    copied to a dated backup folder next to the play log.
+    Managed (strict) startup uses only SESSION_LOG and requires a manifest
+    from the caller-verified snapshot; unmanaged startup takes its own
+    verifiable schema backup before appending. Unreconciled rotated history
+    aborts managed startup so that launch cannot hide part of the history.
     """
-    global _fh, storage, path, backup, problem
-    if _fh is not None:
-        return
-    fh, kind, p, bk, prob = _open_candidates(_candidates(), SESSIONS, access_log=access_log, env_var="SESSION_LOG")
-    if fh is None:
-        problem = prob
-        return
-    _fh, storage, path, backup, problem = fh, kind, p, bk, None
-    _write("boot", ts=round(time.time(), 2), v=SCHEMA_VERSION)
+    _open_state(sys.modules[__name__], access_log, prepared_backup, strict)
 
 
-def _start_session(sessions, active, write_fn, seq_id, pid, house, public, char, players):
-    if not (isinstance(pid, str) and PID_RE.match(pid)):
-        pid = ""
-    r = {"sid": seq_id, "ts": time.time(), "u": pid, "house": house,
+def _start_session(state, pid, house, public, char, players):
+    state._seq += 1
+    sid = "%s-%s-%d" % (state.game_id, state._boot, state._seq)
+    r = {"sid": sid, "ts": time.time(), "u": _pid(pid), "house": house,
          "pub": 1 if public else 0, "char": char, "dur": None}
     r["segs"] = [(r["ts"], char)]      # (since when, character): grows when the player switches
-    sessions.append(r)
-    active[r["sid"]] = r
-    write_fn("join", ts=round(r["ts"], 2), sid=r["sid"], u=pid, house=house, pub=r["pub"], char=char, n=players)
+    state.SESSIONS.append(r)
+    state.ACTIVE[sid] = r
+    state._write("join", ts=r["ts"], sid=sid, u=r["u"], house=house, pub=r["pub"], char=char, n=players)
     return r
 
 
 def start(pid, house, public, char, players):
     """A player entered a house. Returns the session to hand back to end()."""
-    global _seq
-    _seq += 1
-    return _start_session(SESSIONS, ACTIVE, _write, "%s-%d" % (_boot, _seq), pid, house, public, char, players)
+    return _start_session(sys.modules[__name__], pid, house, public, char, players)
 
 
-def _switch_session(write_fn, r, char):
-    if not r or r["dur"] is not None or r["char"] == char:
+def _switch_session(state, r, char):
+    if not r or state.ACTIVE.get(r["sid"]) is not r or r["char"] == char:
         return
-    t = time.time()
+    t = max(time.time(), r["segs"][-1][0])
     r["char"] = char
     r["segs"].append((t, char))
-    write_fn("char", ts=round(t, 2), sid=r["sid"], char=char)
+    state._write("char", ts=t, sid=r["sid"], char=char)
 
 
 def switch(r, char):
     """The player became another character without leaving the house."""
-    _switch_session(_write, r, char)
+    _switch_session(sys.modules[__name__], r, char)
 
 
-def _end_session(active, write_fn, r, trp=0, slaps=0, players=0, at=None):
-    if not r or r["dur"] is not None:
+def _end_session(state, r, trp=0, slaps=0, players=0, at=None):
+    if not r or state.ACTIVE.get(r["sid"]) is not r:
         return
     t = time.time()
     if at is not None:
-        t = min(t, max(at, r["ts"]))
-    r["dur"] = max(0.0, t - r["ts"])
-    active.pop(r["sid"], None)
-    write_fn("leave", ts=round(t, 2), sid=r["sid"], dur=round(r["dur"], 1), trp=trp, slaps=slaps, n=players)
+        t = min(t, at)
+    t = max(t, r["ts"])
+    r["dur"] = t - r["ts"]
+    state.ACTIVE.pop(r["sid"], None)
+    state._write("leave", ts=t, sid=r["sid"], dur=r["dur"], trp=trp, slaps=slaps, n=players)
 
 
 def end(r, trp=0, slaps=0, players=0, at=None):
     """The player left. `at` backdates the end to when they were last heard
     from, for connections that went quiet and then timed out."""
-    _end_session(ACTIVE, _write, r, trp=trp, slaps=slaps, players=players, at=at)
+    _end_session(sys.modules[__name__], r, trp=trp, slaps=slaps, players=players, at=at)
 
 
 def tick():
     """Heartbeat, so a crash loses at most the time since the last one."""
     if ACTIVE:
-        _write("tick", ts=round(time.time(), 2))
+        _write("tick", ts=time.time())
 
 
 def close_all():
@@ -264,132 +670,250 @@ def _mask(code, public):
     return code if public else code[:2] + "***"
 
 
-def _compute_stats(sessions, active_map, stg, prob, bk, since=None, recent=40):
-    now = time.time()
+_DAY = 86400
+
+
+def _session_rows(sessions, until):
+    rows = []
+    for r in sorted(sessions, key=lambda r: (r["ts"], r["sid"])):
+        start = r["ts"]
+        if start >= until:
+            break
+        end = r["ts"] + r["dur"] if r["dur"] is not None else math.inf
+        # A known browser has one identity in this game. Unknown joins are
+        # always separate, even when timestamps or legacy ids coincide.
+        person = (True, r["u"]) if r["u"] else (False, len(rows))
+        rows.append((r, person, min(end, until), end > until))
+    return rows
+
+
+def _visits(rows):
     visits, last = [], {}
-    houses, cur = [], {}
-    for r in sessions:
-        d = r["dur"] if r["dur"] is not None else max(0.0, now - r["ts"])
-        end_ts = r["ts"] + d
-        active = r["dur"] is None
-        v = last.get(r["u"]) if r["u"] else None
+    for r, person, end_ts, active in rows:
+        v = last.get(person) if r["u"] else None
         if v and r["ts"] - v["end"] <= VISIT_GAP:
-            v["play"] += d
             v["end"] = max(v["end"], end_ts)
             v["active"] = v["active"] or active
-            v["house"], v["pub"], v["char"] = r["house"], r["pub"], r["char"]
-            v["houses"].add(r["house"])
         else:
-            v = {"u": r["u"], "start": r["ts"], "end": end_ts, "play": d, "n": (v["n"] + 1) if v else 1,
-                 "active": active, "house": r["house"], "pub": r["pub"], "char": r["char"], "houses": {r["house"]},
-                 "chars": {}}
+            v = {"person": person, "u": r["u"], "start": r["ts"], "end": end_ts, "play": 0.0,
+                 "n": (v["n"] + 1) if v else 1, "active": active, "rows": []}
             visits.append(v)
             if r["u"]:
-                last[r["u"]] = v
-        segs = r["segs"]
-        for i, (t0, ch) in enumerate(segs):     # play time per character, switches included
-            t1 = segs[i + 1][0] if i + 1 < len(segs) else end_ts
-            v["chars"][ch] = v["chars"].get(ch, 0.0) + max(0.0, min(t1, end_ts) - t0)
-        # one "house" is a stretch during which a house code was never empty
-        h = cur.get(r["house"])
-        if h is None or r["ts"] > h["end"] + 5:
-            h = cur[r["house"]] = {"code": r["house"], "pub": r["pub"], "start": r["ts"], "end": end_ts,
-                                   "who": set(), "joins": 0, "play": 0.0, "ev": [], "active": False}
-            houses.append(h)
-        h["end"] = max(h["end"], end_ts)
-        h["who"].add(r["u"] or r["sid"])
-        h["joins"] += 1
-        h["play"] += d
-        h["active"] = h["active"] or active
-        h["ev"] += ((r["ts"], 1), (end_ts, -1))
+                last[person] = v
+        v["rows"].append((r, end_ts))
+    return visits
 
-    for h in houses:
-        n = peak = 0
-        for _, step in sorted(h["ev"], key=lambda e: (e[0], e[1])):     # leaves before joins at the same instant
-            n += step
-            peak = max(peak, n)
-        h["peak"] = peak
 
-    win = [v for v in visits if since is None or v["start"] >= since]
-    hwin = [h for h in houses if since is None or h["start"] >= since]
-    known = {v["u"] for v in win if v["u"]}
-    returning = {v["u"] for v in win if v["u"] and v["n"] >= 2}
-    fresh = {v["u"] for v in win if v["u"] and v["n"] == 1}
-    plays = [v["play"] for v in win]
+def _attributed_spans(spans):
+    """Partition a visit's play time: earliest session wins overlap (sid breaks ties)."""
+    pending = iter(sorted(spans))
+    waiting = next(pending, None)
+    if waiting is None:
+        return
+    heap, t = [], waiting[0]
+    while waiting or heap:
+        while waiting and waiting[0] <= t:
+            start, priority, end, char = waiting
+            heapq.heappush(heap, (priority, end, char))
+            waiting = next(pending, None)
+        while heap and heap[0][1] <= t:
+            heapq.heappop(heap)
+        if heap:
+            _, end, char = heap[0]
+            stop = min(end, waiting[0]) if waiting else end
+            yield t, stop, char
+            t = stop
+        elif waiting:
+            t = waiting[0]
 
-    days = {}
-    for v in win:
-        day = time.strftime("%Y-%m-%d", time.gmtime(v["start"]))
-        d = days.setdefault(day, {"t": day, "visits": 0, "play": 0.0, "who": set(), "back": set()})
+
+def _daily(when, days):
+    day = math.floor(when / _DAY)
+    return days.setdefault(day, {"visits": 0, "play": 0.0, "who": set(), "back": set(), "visits_with_play": 0})
+
+
+def _character(char, chars):
+    return chars.setdefault(char, {"char": char, "picks": 0, "visits": 0, "play": 0.0, "who": set()})
+
+
+def _visit_play(v, lower, until, days, chars):
+    start = v["start"]
+    if lower <= start:
+        d = _daily(start, days)
         d["visits"] += 1
-        d["play"] += v["play"]
         if v["u"]:
             d["who"].add(v["u"])
             if v["n"] >= 2:
                 d["back"].add(v["u"])
-    daily = [{"t": d["t"], "visits": d["visits"], "players": len(d["who"]), "returning": len(d["back"]),
-              "avg_play": round(d["play"] / d["visits"], 1), "total_play": round(d["play"])}
-             for d in sorted(days.values(), key=lambda d: d["t"], reverse=True)[:60]]
+    spans, touched, play_days = [], set(), set()
+    for priority, (r, end) in enumerate(v["rows"]):
+        segs = r["segs"]
+        for i, (t0, char) in enumerate(segs):
+            if t0 >= until:
+                break
+            # A recorded selection is a pick even when it did not win any
+            # dwell time (an immediate switch/leave or another tab playing).
+            if lower <= t0:
+                c = _character(char, chars)
+                c["picks"] += 1
+                touched.add(char)
+            a = max(lower, t0)
+            b = min(end, segs[i + 1][0]) if i + 1 < len(segs) else end
+            if a < b:
+                spans.append((a, priority, b, char))
+    for a, b, char in _attributed_spans(spans):
+        c = _character(char, chars)
+        c["play"] += b - a
+        v["play"] += b - a
+        touched.add(char)
+        while a < b:
+            day = math.floor(a / _DAY)
+            end = min(b, (day + 1) * _DAY)
+            _daily(a, days)["play"] += end - a
+            play_days.add(day)
+            a = end
+    for day in play_days:
+        days[day]["visits_with_play"] += 1
+    for char in touched:
+        chars[char]["visits"] += 1
+        chars[char]["who"].add(v["person"])
 
-    chars = {}
-    for v in win:
-        for ch, play in v["chars"].items():
-            c = chars.setdefault(ch, {"char": ch, "visits": 0, "play": 0.0, "who": set()})
-            c["visits"] += 1
-            c["play"] += play
-            c["who"].add(v["u"] or v["start"])
-    ranked = sorted(chars.values(), key=lambda c: (-c["visits"], -c["play"], c["char"]))
+
+def _houses(rows, lower):
+    houses, cur = [], {}
+    # At equal starts, attach instantaneous joins to a house that actually
+    # has occupants, if one exists at that instant.
+    ordered = sorted(rows, key=lambda row: (row[0]["ts"], row[2] <= row[0]["ts"]))
+    for r, person, end, active in ordered:
+        start = r["ts"]
+        h = cur.get(r["house"])
+        # Half-open occupancy: even at an equal timestamp the old house
+        # emptied before the next join, unless someone stayed inside.
+        if h is None or start >= h["end"]:
+            h = cur[r["house"]] = {"code": r["house"], "pub": r["pub"], "start": start, "end": end,
+                                   "who": set(), "joins": 0, "ev": [], "active": False}
+            houses.append(h)
+        h["end"] = max(h["end"], end)
+        a = max(start, lower)
+        if a < end:
+            h["ev"].extend(((a, 1, person), (end, -1, person)))
+        if start >= lower or a < end:
+            h["who"].add(person)
+            h["joins"] += int(start >= lower)
+            h["active"] = h["active"] or active
+    for h in houses:
+        if not h["who"]:
+            continue
+        # Integrate distinct occupants, not connections. Endings before
+        # starts at a tie cannot inflate the peak.
+        counts, peak, play = {}, 0, 0.0
+        t0 = max(lower, h["start"])
+        for t, step, person in sorted(h["ev"]):
+            play += len(counts) * (t - t0)
+            n = counts.get(person, 0) + step
+            if n:
+                counts[person] = n
+            else:
+                counts.pop(person)
+            peak = max(peak, len(counts))
+            t0 = t
+        h["peak"], h["play"] = peak, play
+        yield h
+
+
+def _recent_visit(v, until):
+    r = v["rows"][-1][0]
+    char = next(ch for t, ch in reversed(r["segs"]) if t < until)
+    return {"t": round(v["start"]), "house": _mask(r["house"], r["pub"]), "pub": r["pub"], "char": char,
+            "play": round(v["play"]), "n": v["n"], "active": v["active"], "who": v["u"][:4],
+            "houses": len({joined["house"] for joined, _ in v["rows"]})}
+
+
+def _compute_stats(state, since=None, recent=40, now_ts=None):
+    until = time.time() if now_ts is None else float(now_ts)
+    lower = -math.inf if since is None else float(since)
+    rows = _session_rows(state.SESSIONS, until)
+    visits = _visits(rows)
+    days, chars = {}, {}
+    for v in visits:
+        _visit_play(v, lower, until, days, chars)
+    win = [v for v in visits if v["start"] >= lower]
+    hwin = list(_houses(rows, lower))
+    known = {v["u"] for v in win if v["u"]}
+    returning = {v["u"] for v in win if v["u"] and v["n"] >= 2}
+    plays = [v["play"] for v in visits if v["play"] > 0]
+    total = sum(plays)
+    daily = [{"t": time.strftime("%Y-%m-%d", time.gmtime(day * _DAY)),
+              "visits": d["visits"], "visits_with_play": d["visits_with_play"], "players": len(d["who"]),
+              "new_players": len(d["who"] - d["back"]), "returning": len(d["back"]),
+              "avg_play": round(d["play"] / d["visits_with_play"], 1) if d["visits_with_play"] else 0,
+              "total_play": round(d["play"])}
+             for day, d in sorted(days.items(), reverse=True)]
+    ranked = sorted(chars.values(), key=lambda c: (-c["picks"], -c["play"], c["char"]))
+    bk = state.backup
+    recent = max(0, recent)
 
     return {
-        "tracking": stg != "off",
-        "storage": stg,
-        "problem": prob if stg == "off" else None,
+        "tracking": state.storage != "off",
+        "storage": state.storage,
+        "problem": state.problem,
+        "game_id": state.game_id,
+        "game_name": state.game_name,
         "schema": SCHEMA_VERSION,
         "backup": {"name": bk["name"], "at": round(bk.get("created") or 0),
                    "files": len(bk.get("files", [])), "bytes": bk.get("bytes", 0)} if bk else None,
-        "since": round(sessions[0]["ts"]) if sessions else None,
+        "since": round(rows[0][0]["ts"]) if rows else None,
+        "window_since": since,
+        "until": until,
         "visit_gap_min": VISIT_GAP // 60,
         "visits": len(win),
+        "visits_with_play": len(plays),
         "players": len(known),
         "untracked_visits": sum(1 for v in win if not v["u"]),
-        "new_players": len(fresh),
+        "new_players": len(known - returning),
         "returning_players": len(returning),
         "returning_pct": round(100 * len(returning) / len(known)) if known else 0,
-        "avg_play": round(sum(plays) / len(plays), 1) if plays else 0,
+        "avg_play": round(total / len(plays), 1) if plays else 0,
         "median_play": round(_median(plays), 1),
-        "total_play": round(sum(plays)),
-        "playing_now": len(active_map),
+        "total_play": round(total),
+        "playing_now": len({person for _, person, _, active in rows if active}),
         "houses": len(hwin),
+        "houses_started": sum(1 for h in hwin if h["start"] >= lower),
         "shared_houses": sum(1 for h in hwin if h["peak"] >= 2),
         "max_together": max((h["peak"] for h in hwin), default=0),
         "top_char": ranked[0]["char"] if ranked else None,
-        "characters": [{"char": c["char"], "visits": c["visits"], "players": len(c["who"]), "play": round(c["play"])}
+        "characters": [{"char": c["char"], "picks": c["picks"], "visits": c["visits"],
+                        "players": len(c["who"]), "play": round(c["play"])}
                        for c in ranked],
         "daily": daily,
-        "recent": [{"t": round(v["start"]), "house": _mask(v["house"], v["pub"]), "pub": v["pub"], "char": v["char"],
-                    "play": round(v["play"]), "n": v["n"], "active": v["active"], "who": v["u"][:4] if v["u"] else "",
-                    "houses": len(v["houses"])}
-                   for v in reversed(win[-recent:])],
+        "recent": [_recent_visit(v, until) for v in reversed(win[-recent:])] if recent else [],
         "house_list": [{"t": round(h["start"]), "code": _mask(h["code"], h["pub"]), "pub": h["pub"], "players": len(h["who"]),
                         "peak": h["peak"], "joins": h["joins"], "play": round(h["play"]),
-                        "open": round(h["end"] - h["start"]), "active": h["active"]}
-                       for h in reversed(hwin[-recent:])],
+                        "open": round(h["end"] - max(h["start"], lower)), "active": h["active"]}
+                       for h in reversed(hwin[-recent:])] if recent else [],
     }
 
 
-def stats(since=None, recent=40):
-    """Summary for the stats page. `since` is a unix time, or None for everything."""
-    return _compute_stats(SESSIONS, ACTIVE, storage, problem, backup, since=since, recent=recent)
+def stats(since=None, recent=40, now_ts=None):
+    """Hindi report for [since, now_ts), with all earlier history if since is None.
+
+    Visits/cohorts count visit starts; durations only use wall time inside
+    the window. A carry-in contributes to visits_with_play, not visits.
+    """
+    return _compute_stats(sys.modules[__name__], since, recent, now_ts)
 
 
 class PlayLog:
     """Isolated play-history tracker for an edition (e.g. Marathi)."""
 
-    def __init__(self, env_var, default_filename):
+    def __init__(self, env_var, default_filename, game_id=None):
         self.env_var = env_var
         self.default_filename = default_filename
+        if game_id is None:
+            game_id = "marathi" if env_var == "MARATHI_SESSION_LOG" or default_filename == "marathi_sessions.jsonl" else "hindi"
+        self.game_id, self.game_name = game_id, GAME_NAMES[game_id]
         self._fh = None
-        self._boot = "%x" % int(time.time() * 1000)
+        self._boot = uuid.uuid4().hex
         self._seq = 0
         self.SESSIONS = []
         self.ACTIVE = {}
@@ -399,46 +923,31 @@ class PlayLog:
         self.problem = None
 
     def _write(self, kind, **fields):
-        _write_fh(self._fh, kind, **fields)
+        _write_state(self, kind, **fields)
 
-    def open_log(self, access_log=None):
-        if self._fh is not None:
-            return
-        cands = _candidates_for(self.env_var, self.default_filename)
-        fh, kind, p, bk, prob = _open_candidates(cands, self.SESSIONS, access_log=access_log, env_var=self.env_var)
-        if fh is None:
-            self.problem = prob
-            return
-        self._fh, self.storage, self.path, self.backup, self.problem = fh, kind, p, bk, None
-        self._write("boot", ts=round(time.time(), 2), v=SCHEMA_VERSION)
+    def open_log(self, access_log=None, prepared_backup=None, strict=False):
+        """Recover and open this edition's play log (see module open_log)."""
+        _open_state(self, access_log, prepared_backup, strict)
 
     def start(self, pid, house, public, char, players):
-        self._seq += 1
-        return _start_session(
-            self.SESSIONS, self.ACTIVE, self._write,
-            "%s-%d" % (self._boot, self._seq), pid, house, public, char, players,
-        )
+        return _start_session(self, pid, house, public, char, players)
 
     def switch(self, r, char):
-        _switch_session(self._write, r, char)
+        _switch_session(self, r, char)
 
     def end(self, r, trp=0, slaps=0, players=0, at=None):
-        _end_session(self.ACTIVE, self._write, r, trp=trp, slaps=slaps, players=players, at=at)
+        _end_session(self, r, trp=trp, slaps=slaps, players=players, at=at)
 
     def tick(self):
         if self.ACTIVE:
-            self._write("tick", ts=round(time.time(), 2))
+            self._write("tick", ts=time.time())
 
     def close_all(self):
         for r in list(self.ACTIVE.values()):
             self.end(r)
 
     def reset_for_tests(self):
-        if self._fh is not None:
-            try:
-                self._fh.close()
-            except OSError:
-                pass
+        _close(self._fh)
         self._fh = None
         self.SESSIONS = []
         self.ACTIVE = {}
@@ -447,8 +956,8 @@ class PlayLog:
         self.backup = None
         self.problem = None
 
-    def stats(self, since=None, recent=40):
-        return _compute_stats(self.SESSIONS, self.ACTIVE, self.storage, self.problem, self.backup, since=since, recent=recent)
+    def stats(self, since=None, recent=40, now_ts=None):
+        return _compute_stats(self, since, recent, now_ts)
 
 
-marathi_playlog = PlayLog("MARATHI_SESSION_LOG", "marathi_sessions.jsonl")
+marathi_playlog = PlayLog("MARATHI_SESSION_LOG", "marathi_sessions.jsonl", game_id="marathi")

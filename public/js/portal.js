@@ -1,7 +1,7 @@
 // Portal script: draws the animated eye + host previews and shows live counts.
 
-import { drawAvatar } from './avatar.js';
-import { drawEye } from './house.js';
+import { drawAvatar } from './avatar.js?v=editions-2';
+import { drawEye } from './house.js?v=editions-2';
 
 const $ = (s) => document.querySelector(s);
 
@@ -11,8 +11,8 @@ async function initPortal() {
 
   try {
     const [hi, mr] = await Promise.all([
-      fetch('/data/cast.json').then((r) => r.json()),
-      fetch('/data/marathi_cast.json').then((r) => r.json()),
+      fetch('/data/cast.json', { cache: 'no-cache' }).then((r) => r.json()),
+      fetch('/data/marathi_cast.json', { cache: 'no-cache' }).then((r) => r.json()),
     ]);
     const renderPreview = (id, host) => {
       const cv = $(id);
@@ -37,7 +37,9 @@ async function initPortal() {
       const upd = (id, info) => {
         const el = $(id);
         if (!el || !info) return;
-        el.textContent = info.online > 0
+        el.textContent = info.ready === false
+          ? 'Not ready to play yet'
+          : info.online > 0
           ? `${info.online} playing · ${info.houses} room${info.houses === 1 ? '' : 's'}`
           : 'Open & ready to play';
       };

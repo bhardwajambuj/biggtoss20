@@ -1,10 +1,10 @@
 # Bigg Toss
 
-> Free multiplayer browser parody game of the Bigg Boss Season 20 house. Pick a housemate, explore the Wonderland house, sit on the teapot throne, and slap everyone for TRP — zero downloads, instant play.
+> Free multiplayer browser parody game featuring Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6). Pick a housemate, explore the house, and slap for TRP — zero downloads, instant play.
 
 Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and WebSocket arcade game created by [@techieinbangalore](https://www.instagram.com/techieinbangalore/). Up to 18 players can join a shared public house or create a private invite house (`?h=CODE`), with AI bots filling any open housemate slots.
 
-## Core Gameplay & Rules
+## Core Gameplay & Rules (Hindi Season 20)
 
 - **Two Lives & Health**: Each housemate enters with 2 lives and 5 HP per life. Slaps deal 1 HP of damage; knocking someone out sends them back into the house on their remaining life (or respawns them if eliminated).
 - **TRP Scoring**: Earn TRP by slapping other housemates, holding the chocolate **Teapot Throne** in the Living Area (passive +TRP every second), and hitting combo streaks on the **Garden Punching Bag**.
@@ -12,12 +12,12 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 - **Recovery (Room 2X)**: Sit inside the **Jeevandaan pods** in Room 2X to restore lost lives and health.
 - **Salman Khan (Host)**: The unslappable host roams the house dropping classic dialogues and blocking anyone who tries to slap him.
 
-## Playable Housemates (18 Characters + Host)
+## Playable Hindi Housemates (18 Characters + Host)
 
 - **Host (Unslappable NPC)**: Salman Khan
 - **Housemates**: Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu (Kushal Tanwar), Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel (Wildcard), Nakul Dhull / Mitthu Don (Wildcard).
 
-## House Map & Rooms
+## Hindi House Map & Rooms
 
 - **Garden Area**: Shark pool, flower tap, snake tree, ringmaster entrance statue, and the playable punching bag.
 - **Living Area**: Chocolate Teapot Throne (+TRP), balloon seat, sofas, and 12-seat dining table.
@@ -38,10 +38,10 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 - [Choose Bigg Toss Edition](https://biggtoss.com/): Portal to pick between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6).
 - [Play Bigg Toss Hindi (Season 20)](https://biggtoss.com/hindi): Live Season 20 multiplayer browser game lobby (public houses and private `?h=CODE` friend rooms).
 - [Play Bigg Toss Marathi (Season 6)](https://biggtoss.com/marathi): Live Season 6 (800 Khidkya, 900 Daara) multiplayer browser game lobby hosted by Riteish Deshmukh.
-- [How to Play](https://biggtoss.com/how-to-play): Full rules, desktop and mobile touch controls, TRP scoring breakdown, Jeevandaan lives, and private house setup.
+- [How to Play](https://biggtoss.com/how-to-play): Hindi Season 20 rules, desktop and mobile touch controls, TRP scoring breakdown, Jeevandaan lives, and private house setup.
 - [Housemates Directory](https://biggtoss.com/housemates): Complete Season 20 cast guide covering all 18 playable contestants (including 2 wildcards), signature quips, and host Salman Khan.
-- [House Rooms & Map Walkthrough](https://biggtoss.com/rooms): Room-by-room guide to all 8 interconnected Wonderland house zones, interactive seats, the shark pool, and Room 2X pods.
-- [Strategy & TRP Tips](https://biggtoss.com/strategy): Advanced tactics for defending the Teapot Throne, jump-dodging slaps, chaining punching bag combos, and timing Jeevandaan recoveries.
+- [House Rooms & Map Walkthrough](https://biggtoss.com/rooms): Hindi Season 20 guide to all 8 interconnected Wonderland house zones, interactive seats, the shark pool, and Room 2X pods.
+- [Strategy & TRP Tips](https://biggtoss.com/strategy): Hindi Season 20 tactics for defending the Teapot Throne, jump-dodging slaps, chaining punching bag combos, and timing Jeevandaan recoveries.
 - [Frequently Asked Questions](https://biggtoss.com/faq): Comprehensive answers on gameplay, browser support, mobile controls, private rooms, sound, and parody disclaimers.
 - [Updates & Changelog](https://biggtoss.com/updates): Release history, Season 20 additions, balance tweaks, and ongoing browser performance improvements.
 - [About Bigg Toss](https://biggtoss.com/about): Story behind the unofficial fan-made browser parody created by `@techieinbangalore` and how the HTML5/WebSocket game works.
@@ -59,7 +59,7 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 ## Frequently Asked Questions (FAQ)
 
 ### What is Bigg Toss?
-Bigg Toss is an unofficial, free-to-play multiplayer browser parody game inspired by the Bigg Boss Season 20 house. Players pick from 18 housemates, roam 8 interconnected rooms, compete for TRP, and slap rivals in real time.
+Bigg Toss is an unofficial, free-to-play multiplayer browser parody game. The hub offers Hindi Season 20, hosted by Salman Khan, and Marathi Season 6, hosted by Riteish Deshmukh. Each edition has its own house and public or private rooms.
 
 ### Do I need to download or install anything to play Bigg Toss?
 No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.
