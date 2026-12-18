@@ -98,13 +98,29 @@ def _access_source_name(path):
     return source.stem if source.suffix == ".gz" else source.name
 
 
+def _legacy_uri(db):
+    """Read-only URI for a legacy index, including one in a read-only folder.
+
+    SQLite cannot set up a WAL index's shared memory in a read-only folder. With
+    nothing pending in the WAL the main file is the whole index, so it is read
+    as immutable; pending WAL content cannot be read there and blocks the release.
+    """
+    path = db.resolve()
+    if os.access(path.parent, os.W_OK):
+        return path.as_uri() + "?mode=ro"
+    wal = path.with_name(path.name + "-wal")
+    if wal.exists() and wal.stat().st_size:
+        raise ValueError(f"{db} has uncheckpointed changes in a read-only folder; checkpoint it before the release")
+    return path.as_uri() + "?immutable=1"
+
+
 def require_replay_sources(legacy_dbs, access_files):
     """Block known incomplete replays; never open the legacy index for writing."""
     names = {_access_source_name(p) for p in access_files}
     for db in legacy_dbs:
         if not db.is_file():
             continue
-        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        with closing(sqlite3.connect(_legacy_uri(db), uri=True)) as conn:
             indexed_names = {
                 _access_source_name(path)
                 for (path,) in conn.execute(
@@ -154,7 +170,7 @@ def verify_observations(root, indexed_games, access_files):
                       "PRIMARY KEY(ts, ip, kind)) WITHOUT ROWID")
         audit.execute("CREATE TABLE ambiguous(ts REAL, ip BLOB, observations INTEGER, PRIMARY KEY(ts, ip)) WITHOUT ROWID")
         for game, db in existing:
-            audit.execute("ATTACH DATABASE ? AS legacy", (db.resolve().as_uri() + "?mode=ro",))
+            audit.execute("ATTACH DATABASE ? AS legacy", (_legacy_uri(db),))
             audit.execute("DELETE FROM wanted")
             audit.execute("DELETE FROM ambiguous")
             salt = bytes.fromhex(audit.execute("SELECT v FROM legacy.meta WHERE k='ip_salt'").fetchone()[0])
