@@ -171,11 +171,11 @@
   </section>
 
   <section id="analytics" class="content-card">
-    <h2>5. Aggregated Analytics (<code>stats.db</code>) &amp; Gameplay Telemetry (<code>sessions.jsonl</code>)</h2>
+    <h2>5. Aggregated Traffic Analytics &amp; Gameplay Telemetry</h2>
     <p>Bigg Toss operates its own lightweight, self-hosted analytics pipeline so we can understand game stability and popularity without relying on invasive behavioral trackers:</p>
     <ul>
-      <li><strong>Aggregated traffic database (<code>stats.db</code>):</strong> To calculate aggregate traffic counts and returning-visitor estimates from Caddy logs, client IP addresses are converted into <strong>keyed cryptographic hashes</strong>. Raw IP addresses are <strong>never</strong> published on <code>/stats</code> or returned by <code>/api/stats</code>.</li>
-      <li><strong>Anonymous gameplay session telemetry (<code>sessions.jsonl</code>):</strong> When you join a public or private Bigg Toss room, the game server appends anonymous gameplay event records containing timestamps, session duration, chosen housemate character, room code and public/private flag, player count in the room, TRP earned, slaps landed, and your anonymous browser player identifier (<code>bt-pid</code>, if local storage is enabled). Gameplay telemetry <strong>does not</strong> collect your name, email address, or IP address.</li>
+      <li><strong>Aggregated traffic counts:</strong> To count distinct IP addresses in Caddy access logs, client IP addresses are converted into <strong>keyed cryptographic hashes</strong>. These traffic counts do not measure repeat play. Raw IP addresses are <strong>never</strong> published on <code>/stats</code> or returned by <code>/api/stats</code>.</li>
+      <li><strong>Anonymous gameplay telemetry:</strong> When you join a public or private Bigg Toss room, the game server appends anonymous gameplay event records containing timestamps, session duration, chosen housemate character, room code and public/private flag, player count in the room, TRP earned, slaps landed, and your anonymous browser player identifier (<code>bt-pid</code>, if local storage is enabled). This identifier is used to distinguish first and repeat play visits. Gameplay telemetry <strong>does not</strong> collect your name, email address, or IP address.</li>
     </ul>
   </section>
 

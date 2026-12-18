@@ -21,6 +21,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -33,6 +34,7 @@ import playlog  # noqa: E402
 # playlog.SCHEMA_VERSION and add the new fingerprint here. Never edit an old entry.
 SCHEMA_FINGERPRINTS = {
     1: "fe6fb8aa222d39f1b6720f43e2c87f96820cd0a93d93330c11b5df27319eb5a1",
+    2: "01a67384d4097edf904b451d44f64f93c8a342f735feaf33c486e06541447692",
 }
 
 SEED = [
@@ -242,9 +244,68 @@ class SchemaChangeBackupTests(_Logs):
         self.assertIn("backed up", playlog.stats()["problem"])
         self.assert_sources_untouched()
 
+    def test_unmanaged_module_rejects_access_log_from_environment(self) -> None:
+        with mock.patch.dict(os.environ, {"SESSION_LOG": str(self.visits), "ACCESS_LOG": str(self.visits)}):
+            playlog.open_log()
+        self.assertFalse(playlog.stats()["tracking"])
+        self.assertIn("access log", playlog.stats()["problem"])
+        self.assert_sources_untouched()
+        self.assertFalse((self.visits.parent / "backups").exists())
+
+    def test_restart_refuses_damaged_existing_schema_snapshot(self) -> None:
+        playlog.open_log(str(self.visits))
+        self._reset()
+        written = self.play.read_bytes()
+        copy = self.backups / self._names()[0] / "play" / self.play.name
+        copy.chmod(0o600)
+        copy.write_bytes(b"damaged")
+        playlog.open_log(str(self.visits))
+        self.assertFalse(playlog.stats()["tracking"])
+        self.assertIn("checksum", playlog.stats()["problem"])
+        self.assertEqual(playlog.stats()["visits"], 1)
+        self.assertEqual(self.play.read_bytes(), written)
+        self.assertEqual(len(self._names()), 1)
+
+    def test_strict_connects_only_to_configured_log_with_prepared_backup(self) -> None:
+        with mock.patch.dict(os.environ):
+            del os.environ["SESSION_LOG"]
+            playlog.open_log(str(self.visits), strict=True)
+            self.assertIn("SESSION_LOG", playlog.stats()["problem"])
+        playlog.open_log(str(self.visits), strict=True)
+        self.assertFalse(playlog.stats()["tracking"])
+        self.assertIn("verified backup", playlog.stats()["problem"])
+        self.assert_sources_untouched()
+        self.assertEqual(self._names(), [])
+
+        manifest = backup_logs.take(str(self.dir / "managed"), self.groups(), schema=playlog.SCHEMA_VERSION)
+        self.assertEqual(backup_logs.verify(manifest["path"]), [])
+        playlog.open_log(str(self.visits), prepared_backup=manifest, strict=True)
+        self.assertTrue(playlog.stats()["tracking"])
+        self.assertEqual(playlog.stats()["backup"]["name"], manifest["name"])
+        self.assertEqual(self._names(), [], "the release manifest is used without taking a second, local backup")
+        written = self.play.read_bytes()
+        self.assertTrue(written.startswith(self.seed))
+        self.assertEqual(json.loads(written[len(self.seed):])["game_id"], "hindi")
+
+    def test_strict_does_not_fall_back_on_append_open_error(self) -> None:
+        manifest = backup_logs.take(str(self.dir / "managed"), self.groups(), schema=playlog.SCHEMA_VERSION)
+        orig_open = os.open
+
+        def append_denied(p, flags, *args):
+            if flags & os.O_APPEND:
+                raise PermissionError("test append refused")
+            return orig_open(p, flags, *args)
+
+        with mock.patch("playlog.os.open", side_effect=append_denied):
+            playlog.open_log(prepared_backup=manifest, strict=True)
+        self.assertFalse(playlog.stats()["tracking"])
+        self.assertIn("test append refused", playlog.stats()["problem"])
+        self.assert_sources_untouched()
+        self.assertEqual(self._names(), [])
+
     def test_server_hands_the_visitor_log_to_the_backup(self) -> None:
         src = (ROOT / "server.py").read_text(encoding="utf-8")
-        self.assertRegex(src, r"playlog\.open_log\(ACCESS_LOG\)")
+        self.assertRegex(src, r"\.playlog\.open_log\(\s*ACCESS_LOG\b")
 
 
 class SchemaPinTests(unittest.TestCase):
@@ -285,12 +346,17 @@ class SchemaPinTests(unittest.TestCase):
         for line in log.read_text(encoding="utf-8").splitlines():
             ev = json.loads(line)
             self.assertEqual(tuple(ev), playlog.SCHEMA[ev["e"]])
+            self.assertEqual((ev["game_id"], ev["game_name"]), ("hindi", "Bigg Toss Hindi"))
+            if "sid" in ev:
+                self.assertTrue(ev["sid"].startswith("hindi-"))
             seen.add(ev["e"])
         self.assertEqual(seen, set(playlog.SCHEMA), "every kind of event is covered by this test")
 
     def test_fields_outside_the_schema_are_refused(self) -> None:
         with self.assertRaises(ValueError):
             playlog._write("tick", ts=1.0, extra=1)
+        with self.assertRaises(ValueError):
+            playlog._write("tick", ts=1.0, game_id="marathi")
         with self.assertRaises(ValueError):
             playlog._write("join", ts=1.0)
 
