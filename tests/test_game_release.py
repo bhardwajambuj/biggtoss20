@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -135,6 +136,42 @@ class PrepareReleaseTests(unittest.TestCase):
         run = self.prepare()
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("marathi_stats.db contains observations from missing raw files", run.stderr)
+
+    def _read_only_home_index(self):
+        folder = Path(self.env["HOME"]) / ".bigtoss"
+        folder.mkdir()
+        legacy = folder / "stats.db"
+        old = stats_store.StatsStore(str(self.access), db_path=str(legacy))
+        old.refresh()
+        old.close()
+        self.addCleanup(folder.chmod, 0o755)
+        return folder, legacy
+
+    def test_preflight_reads_checkpointed_index_in_read_only_folder(self):
+        folder, legacy = self._read_only_home_index()
+        self.assertFalse(legacy.with_name("stats.db-wal").exists())
+        folder.chmod(0o555)
+        before = legacy.read_bytes()
+        run = self.prepare()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(legacy.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), ["stats.db"])
+
+    def test_preflight_blocks_pending_wal_it_cannot_read(self):
+        if os.geteuid() == 0:
+            self.skipTest("a read-only folder does not restrict root")
+        folder, legacy = self._read_only_home_index()
+        writer = sqlite3.connect(legacy)
+        self.addCleanup(writer.close)
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        writer.execute("CREATE TABLE pending(n)")
+        writer.execute("INSERT INTO pending VALUES (1)")
+        writer.commit()
+        folder.chmod(0o555)
+        run = self.prepare()
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("uncheckpointed changes", run.stderr)
+        self.assertFalse(self.index.exists())
 
     def test_partial_marathi_base_blocks_before_certification(self):
         raw = b'{"e":"boot","ts":1796120000,"v":1}'
