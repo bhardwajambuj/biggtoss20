@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="t d">
+  <title id="t">Bigg Toss keyboard and mouse controls with the desktop screen layout</title>
+  <desc id="d">Left: keys grouped by action. W A S D or arrow keys move, Space jumps, F, J, Enter or left-click slaps, E sits or stands, C switches housemate, M toggles sound, 1 to 4 say lines. Right: desktop screen with lives and TRP top left, Home, collapsed TRP chart and match buttons top right, key hint bottom left and line buttons bottom centre.</desc>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="0" y="0" width="760" height="420" fill="#150c22"/>
+
+    <g font-size="14" font-weight="800" fill="#fff7e6">
+      <text x="24" y="44">Move</text>
+      <text x="24" y="104">Jump</text>
+      <text x="24" y="152">Slap</text>
+      <text x="24" y="200">Sit / stand</text>
+      <text x="24" y="248">Switch</text>
+      <text x="24" y="296">Sound</text>
+      <text x="24" y="344">Lines</text>
+    </g>
+
+    <g stroke="#fff7e6" stroke-opacity=".35" stroke-width="1.5" fill="#2b1b3d">
+      <rect x="148" y="22" width="30" height="28" rx="6"/>
+      <rect x="114" y="54" width="30" height="28" rx="6"/><rect x="148" y="54" width="30" height="28" rx="6"/><rect x="182" y="54" width="30" height="28" rx="6"/>
+      <rect x="262" y="22" width="30" height="28" rx="6"/>
+      <rect x="228" y="54" width="30" height="28" rx="6"/><rect x="262" y="54" width="30" height="28" rx="6"/><rect x="296" y="54" width="30" height="28" rx="6"/>
+      <rect x="114" y="86" width="190" height="28" rx="6"/>
+      <rect x="114" y="134" width="30" height="28" rx="6"/><rect x="150" y="134" width="30" height="28" rx="6"/><rect x="186" y="134" width="56" height="28" rx="6"/>
+      <rect x="114" y="182" width="30" height="28" rx="6"/>
+      <rect x="114" y="230" width="30" height="28" rx="6"/>
+      <rect x="114" y="278" width="30" height="28" rx="6"/>
+      <rect x="114" y="326" width="30" height="28" rx="6"/><rect x="150" y="326" width="30" height="28" rx="6"/><rect x="186" y="326" width="30" height="28" rx="6"/><rect x="222" y="326" width="30" height="28" rx="6"/>
+    </g>
+    <path d="M262 134 h22 a11 11 0 0 1 11 11 v6 a11 11 0 0 1 -11 11 h-22 a11 11 0 0 1 -11 -11 v-6 a11 11 0 0 1 11 -11 z M273 134 v12" fill="#2b1b3d" stroke="#fff7e6" stroke-opacity=".6" stroke-width="1.5"/>
+    <path d="M262 134 h11 v12 h-22 v-1 a11 11 0 0 1 11 -11 z" fill="#ffe14a"/>
+
+    <g font-size="13" font-weight="800" fill="#fff" text-anchor="middle">
+      <text x="163" y="41">W</text>
+      <text x="129" y="73">A</text><text x="163" y="73">S</text><text x="197" y="73">D</text>
+      <text x="277" y="41">&#8593;</text>
+      <text x="243" y="73">&#8592;</text><text x="277" y="73">&#8595;</text><text x="311" y="73">&#8594;</text>
+      <text x="209" y="105">Space</text>
+      <text x="129" y="153">F</text><text x="165" y="153">J</text><text x="214" y="153">Enter</text>
+      <text x="129" y="201">E</text>
+      <text x="129" y="249">C</text>
+      <text x="129" y="297">M</text>
+      <text x="129" y="345">1</text><text x="165" y="345">2</text><text x="201" y="345">3</text><text x="237" y="345">4</text>
+    </g>
+    <g font-size="12" font-weight="600" fill="#fff7e6" fill-opacity=".8">
+      <text x="214" y="41">or</text>
+      <text x="318" y="105">air time: slaps miss</text>
+      <text x="304" y="153">left-click</text>
+      <text x="154" y="201">sofas, beds, throne, pods</text>
+      <text x="154" y="249">4 s between switches</text>
+      <text x="154" y="297">choice saved in this browser</text>
+      <text x="264" y="345">1&#8211;2 own lines &#183; 3&#8211;4 house lines</text>
+      <text x="24" y="386">One press = one swing. Holding a key does not repeat it.</text>
+      <text x="24" y="404">Slap, Jump or moving while seated makes you stand up.</text>
+    </g>
+
+    <rect x="424" y="22" width="316" height="300" rx="14" fill="#3a2a58" stroke="#fff7e6" stroke-opacity=".45" stroke-width="2"/>
+    <rect x="424" y="22" width="316" height="20" rx="10" fill="#2b1b3d"/>
+    <circle cx="438" cy="32" r="4" fill="#ff3d6e"/><circle cx="452" cy="32" r="4" fill="#f5c542"/><circle cx="466" cy="32" r="4" fill="#39e67a"/>
+
+    <rect x="436" y="52" width="122" height="42" rx="10" fill="#fff7e6"/>
+    <circle cx="456" cy="73" r="13" fill="#8a4fd0" stroke="#2b1b3d" stroke-width="2"/>
+    <text x="476" y="70" font-size="11" font-weight="800" fill="#ff3d5a">&#9829;&#9829;</text>
+    <text x="476" y="86" font-size="11" font-weight="800" fill="#2b1b3d">TRP 25</text>
+
+    <rect x="626" y="52" width="39" height="26" rx="7" fill="#fff7e6"/>
+    <path d="m638 64 7.5-6 7.5 6m-13-1.6V72h4v-5h3v5h4v-9.6" fill="none" stroke="#2b1b3d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="669" y="52" width="61" height="26" rx="7" fill="#1e1232" stroke="#fff7e6" stroke-opacity=".4" stroke-width="1.5"/>
+    <path d="m674 62 4 3-4 3z" fill="#ff3d6e"/>
+    <text x="682" y="69" font-size="10" font-weight="800" fill="#ff3d6e">TRP</text>
+    <g font-size="10" font-weight="800" fill="#2b1b3d" text-anchor="middle">
+      <rect x="626" y="84" width="50" height="20" rx="6" fill="#f5c542"/><text x="651" y="98">Invite</text>
+      <rect x="680" y="84" width="50" height="20" rx="6" fill="#fff7e6"/><text x="705" y="98">Share</text>
+      <rect x="626" y="108" width="50" height="20" rx="6" fill="#fff7e6"/><text x="651" y="122">Switch</text>
+      <rect x="680" y="108" width="50" height="20" rx="6" fill="#fff7e6"/><text x="705" y="122">Sound</text>
+    </g>
+
+    <rect x="514" y="246" width="96" height="20" rx="10" fill="#f5c542" stroke="#2b1b3d" stroke-width="2"/>
+    <text x="562" y="260" font-size="10.5" font-weight="800" fill="#2b1b3d" text-anchor="middle">E  Sit</text>
+    <g font-size="9.5" font-weight="800" fill="#2b1b3d" text-anchor="middle">
+      <rect x="532" y="280" width="54" height="20" rx="7" fill="#ffe14a"/><text x="559" y="294">1 line</text>
+      <rect x="590" y="280" width="54" height="20" rx="7" fill="#fff7e6"/><text x="617" y="294">2 line</text>
+      <rect x="648" y="280" width="54" height="20" rx="7" fill="#fff7e6"/><text x="675" y="294">3 taunt</text>
+    </g>
+    <text x="436" y="312" font-size="9.5" font-weight="700" fill="#fff7e6" fill-opacity=".85">WASD move &#183; Space jump &#183; F slap &#183; E sit &#183; C switch</text>
+
+    <g font-size="12.5" font-weight="700" fill="#fff7e6">
+      <text x="430" y="348">Top left: hearts (lives), HP bars, TRP</text>
+      <text x="430" y="366">Top right: Home, TRP chart and match buttons</text>
+      <text x="430" y="384">Centre: action prompt with its key</text>
+      <text x="430" y="402">Bottom: key hint and line buttons</text>
+    </g>
+  </g>
+</svg>

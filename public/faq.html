@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bigg Toss FAQ · Multiplayer, Controls, Mobile &amp; Rules</title>
-<meta name="description" content="Answers to 14 common Bigg Toss questions covering browser play, multiplayer invite links, TRP points, Jeevandaan revival, Salman Khan, mobile mode, and privacy.">
+<title>Bigg Toss Help &amp; Troubleshooting FAQ · Connection, Invites, Controls</title>
+<meta name="description" content="Fix common Bigg Toss problems in either edition: a house that will not load or keeps reconnecting, invites that land in the wrong house, missing touch buttons or sound, lost combos and pods.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://biggtoss.com/faq">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -15,24 +15,25 @@
 <meta property="og:url" content="https://biggtoss.com/faq">
 <meta property="og:site_name" content="Bigg Toss">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Bigg Toss FAQ · Multiplayer, Controls, Mobile &amp; Rules">
-<meta property="og:description" content="Answers to 14 common Bigg Toss questions covering browser play, multiplayer invite links, TRP points, Jeevandaan revival, Salman Khan, mobile mode, and privacy.">
+<meta property="og:title" content="Bigg Toss Help &amp; Troubleshooting FAQ · Connection, Invites, Controls">
+<meta property="og:description" content="Fix common Bigg Toss problems in either edition: a house that will not load or keeps reconnecting, invites that land in the wrong house, missing touch buttons or sound, lost combos and pods.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://biggtoss.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bigg Toss frequently asked questions and help guide">
+<meta property="og:image:alt" content="Bigg Toss help and troubleshooting">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://biggtoss.com/faq">
 <meta name="twitter:creator" content="@techieinbnglore">
-<meta name="twitter:title" content="Bigg Toss FAQ · Multiplayer, Controls, Mobile &amp; Rules">
-<meta name="twitter:description" content="Everything you need to know about playing Bigg Toss free in your browser with friends on desktop and mobile.">
+<meta name="twitter:title" content="Bigg Toss Help &amp; Troubleshooting FAQ · Connection, Invites, Controls">
+<meta name="twitter:description" content="Symptom, check, fix: connection, invite, controls, sound, combo and pod problems in Bigg Toss Hindi and Marathi.">
 <meta name="twitter:image" content="https://biggtoss.com/og-image.png">
-<meta name="twitter:image:alt" content="Bigg Toss frequently asked questions and help guide">
+<meta name="twitter:image:alt" content="Bigg Toss help and troubleshooting">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/pages.css?v=i1-2">
+<link rel="stylesheet" href="/guides/a4/guide.css?v=a4-1">
 <meta name="google-adsense-account" content="ca-pub-6778354004276731">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6778354004276731"
      crossorigin="anonymous"></script>
@@ -64,114 +65,130 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is Bigg Toss and is it free to play?",
+          "name": "The house never loads, or says \"Could not open the house\". What now?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bigg Toss is an unofficial, 100% free multiplayer browser parody game inspired by the Bigg Boss Season 20 house. There are no downloads, no paywalls, no accounts, and no sign-ups—just open biggtoss.com in any modern browser, pick one of 18 housemates, and jump straight into the 8-room Wonderland house."
+            "text": "Check: The game needs JavaScript and a connection that allows live WebSocket traffic. It loads the house first and then connects, and a strict VPN, a work network or a blocker can stop either step. Do: Reload the page. If it still fails, try another network such as mobile data, pause the VPN or blocker for biggtoss.com, or use another up-to-date browser. These guide pages still work while the game cannot connect. Still stuck: Send the edition, device, browser and exact message, but not your house code."
           }
         },
         {
           "@type": "Question",
-          "name": "Is Bigg Toss affiliated with the official Bigg Boss TV show?",
+          "name": "It says \"The house is full right now. Try again in a minute.\"",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Bigg Toss is an independent, fan-made parody created by @techieinbangalore purely for lighthearted reality-TV comedy and cartoon slapstick fun. It is not affiliated with, endorsed by, sponsored by, or officially connected to the television show, its producers, broadcasters, or any individuals depicted."
+            "text": "Check: The server has reached its limit of open houses, or that edition is not taking players at the moment. It is not caused by your device. Do: Wait a minute and press ENTER THE HOUSE again. If a friend is already playing, their invite link can still work because it joins a house that is already open. Still stuck: If it lasts more than a few minutes, report the edition and the time."
           }
         },
         {
           "@type": "Question",
-          "name": "Can I switch housemates after entering the house?",
+          "name": "\"Connection lost. Reconnecting…\" keeps appearing during a game.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Press C on your keyboard or click the Switch button in the right-hand sidebar to choose any unclaimed housemate mid-game. You keep your exact position, HP pips, lives, and TRP score while your previous character seamlessly returns to AI bot control. Switching has a 4-second cooldown and cannot be used during a knockout."
+            "text": "Check: The game retries on its own, waiting a little longer each time, up to 5 seconds between attempts. Weak Wi-Fi, a phone going to sleep or switching apps usually causes it. Do: Keep the tab open and in front. If it has not recovered after about half a minute, reload. The address still holds your house code, so a reload takes you back to that house while anyone is still in it. If someone took your housemate meanwhile, pick another."
           }
         },
         {
           "@type": "Question",
-          "name": "How do TRP points work in Bigg Toss?",
+          "name": "It says \"That housemate was just taken in this house. Pick another!\"",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You earn +10 TRP for every cartoon slap landed on a rival housemate, plus a +50 TRP bonus (+60 TRP total) whenever you knock out a rival on their second life. You can also earn +3 TRP every second by sitting on the Teapot Throne in the Living Area, or +1 TRP per strike on the Garden Punching Bag with a +6 TRP combo bonus on every 10th consecutive hit."
+            "text": "Check: Someone else chose the same housemate in the same house a moment before you. Cards with a LIVE badge are already being played. Do: Choose a card without a LIVE badge and press ENTER THE HOUSE again. Every playable housemate has the same speed, reach, HP and lives, so you lose nothing. Once inside, use C or the Switch button if your favourite becomes free."
           }
         },
         {
           "@type": "Question",
-          "name": "How do Lives, HP regeneration, and Jeevandaan pods work?",
+          "name": "My friend opened my link but ended up in a different house.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every housemate starts with 2 lives and 5 HP pips. Staying unhit for 6 seconds passively restores +1 HP every 4 seconds. Losing all 5 HP on your first life teleports you to Room 2X with 1 life left; sitting inside either Jeevandaan Pressure Pod for 6 uninterrupted seconds restores your second life. Losing your second life evicts you to the Garden Main Gate and halves your TRP."
+            "text": "Check: Compare both address bars. The edition (/hindi or /marathi) and the code after ?h= must both match. The same code in the other edition is a different house. Do: Inside your house, press Invite and send that exact link again, and ask your friend to open it rather than retype it. Old links that start biggtoss.com/?h= open the Hindi edition, so Marathi groups need a /marathi link. Still stuck: A code must be 3 to 8 letters or digits. Anything else, such as a full stop added by a chat app, is ignored and sends the player to a public house."
           }
         },
         {
           "@type": "Question",
-          "name": "Why did a rooster wake me up and take away 5 TRP?",
+          "name": "I pressed Invite but nothing was copied.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Following classic house rules—din mein sona mana hai—sleeping in any of the 17 Bedroom beds for more than 7 seconds triggers the Kukdoo-koo rooster alarm, boots you out of bed, and deducts 5 TRP. Stand up before the 7-second mark if you only want a quick screenshot or nap joke."
+            "text": "Check: Some browsers block copying to the clipboard. When that happens, the game opens a box that shows the link instead. Do: Copy the link from that box, or copy the whole address bar: once you are inside, it ends in ?h= and your house code."
           }
         },
         {
           "@type": "Question",
-          "name": "Can you play as or slap Salman Khan?",
+          "name": "We came back to our private house and it was empty with scores reset.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Salman Khan is the non-playable roaming host who strolls through the house delivering classic dialogues and never enters the Shark Pool. Every slap aimed at him is automatically blocked with comic recoil and one of his six signature host comebacks."
+            "text": "Check: A private house ends when the last person leaves. Houses and scores are not saved. Do: Open the same link to start a fresh house with the same code. To keep a session going, keep at least one person in the house."
           }
         },
         {
           "@type": "Question",
-          "name": "Does Mary Kom or any other housemate have special gameplay stats?",
+          "name": "My tablet or touchscreen laptop shows no touch buttons.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All 18 playable housemates share fair, balanced movement speed, slap reach, HP, and lives so everyone can pick their favorite personality without any unfair advantage. Mary Kom features custom boxing-glove punch animations, punch sound effects, and comic bursts (PUNCH! and KNOCKOUT!), while every contestant has two unique catchphrases on keys 1 and 2."
+            "text": "Check: Touch buttons appear on their own only when the browser reports touch as its main input. Many touchscreen laptops, and tablets in desktop mode, do not. Do: Open /hindi?mobile=1 or /marathi?mobile=1. For an invite link, add &mobile=1 after the code, for example /marathi?h=CODE&mobile=1. On the home page, ?mobile=1 only reaches the game through the two large house cards, and only when JavaScript runs: they then open /hindi?mobile=1 or /marathi?mobile=1, and nothing else from the address is passed on."
           }
         },
         {
           "@type": "Question",
-          "name": "How do I create a private house and invite friends?",
+          "name": "Keys do nothing, or holding the slap key only swings once.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "On the character selection screen, click Start a private house beneath the housemate cards to generate a unique 5-character room code (for example, ?h=K9T4M). Pick your housemate, enter the house, and click Invite in the sidebar to copy the direct link for WhatsApp, Discord, or group chats."
+            "text": "Check: Keys work only after you enter the house and while the game tab has focus. Holding a key never repeats a swing: one press is one swing, and about 0.4 s must pass before the next one counts. While seated, slap makes you stand up instead. If the housemate picker is open, keys control the picker. Do: Click the game once (on a computer, that click also swings), then try again. Close the picker with C or Esc. Press once for every swing."
           }
         },
         {
           "@type": "Question",
-          "name": "How many real players can play together in one house?",
+          "name": "There is no sound.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Up to 18 live human players can share a single public or private house at the same time—one player per Season 20 housemate. Any characters not currently claimed by humans are played automatically by smart bots that roam, sit on furniture, deliver quips, and chase back if slapped."
+            "text": "Check: Browsers start game audio only after your first tap or key press. The Sound button, or M, may be set to Sound off, and that choice is remembered in this browser. A phone in silent mode can also mute it. Do: Tap the game or press a key, then make sure the button reads Sound on. Raise the volume and turn off silent mode."
           }
         },
         {
           "@type": "Question",
-          "name": "Does Bigg Toss work on phones and tablets?",
+          "name": "How do I find my way around the house?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Bigg Toss works directly in mobile Chrome, Safari, Firefox, and Edge with zero app install required. Touch devices automatically display a translucent bottom-left virtual joystick and bottom-right SLAP, JUMP, SIT, and BOL buttons. On tablets or hybrid laptops, you can also force mobile touch controls manually by visiting biggtoss.com/?mobile=1."
+            "text": "Check: The game has no minimap. The room name appears in large letters as you walk into each room. Do: Learn the route before you play from the Hindi map or the Marathi map."
           }
         },
         {
           "@type": "Question",
-          "name": "Why is my game lagging, disconnecting, or missing sound?",
+          "name": "My punching-bag combo reset, or hit ten paid less than I expected.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Browsers require a tap or keypress before unlocking Web Audio—click the canvas or press M (or Sound on in the sidebar) to make sure sound is unmuted. If you see a Reconnecting toast, Bigg Toss automatically reconnects its WebSocket connection within a few seconds; switching off strict VPNs or refreshing the tab usually resolves stubborn network drops."
+            "text": "Check: The chain continues only while each bag hit comes within 1.5 seconds of the last; a longer gap restarts it at one. Hit ten pays 6 in total, not 1 + 6, so ten continuous hits make 15 TRP. A housemate in reach takes your swing instead of the bag. Do: Press once per swing at a steady pace, from a spot where no housemate is in reach. The combo timeline shows both cases."
           }
         },
         {
           "@type": "Question",
-          "name": "What data does Bigg Toss collect and store?",
+          "name": "I sat in a pod but my heart did not come back.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bigg Toss requires no login, email address, or personal profile. The game stores only two lightweight items in your browser's local storage: your sound mute preference (bt-mute) and an anonymous random browser token (bt-pid) used purely for aggregate returning-player counts. See our Privacy Policy for full details."
+            "text": "Check: Pods only refill a heart you have lost, and only after more than six seconds seated. Being slapped, pressing SLAP or JUMP, or moving stands you up, and the count restarts when you sit again. Do: Sit with E or SIT, let go of the controls and wait for the JEEVANDAAN! flash. The pods are in Room 2X in Hindi and in the Power Chamber in Marathi; the routes to the pods differ."
           }
         },
         {
           "@type": "Question",
-          "name": "How can I report a bug, suggest a feature, or contact the creator?",
+          "name": "My HP bars refilled but I still have only one heart.",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You can email abvibelabs@gmail.com directly, reach out via our Contact page, or message @techieinbangalore on Instagram or X. Feedback on new house props, character dialogues, mobile usability, and bug reports is always welcome."
+            "text": "Check: HP and hearts are separate. HP returns on its own: one bar six seconds after your last hit, then one every four seconds. A heart only returns in a pod. Do: Go to a pod and stay seated for more than six seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "I was evicted and half my TRP disappeared.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check: Reaching zero HP on your last heart is an eviction. Your TRP is halved, rounded down, and you restart at the main gate with both hearts. The housemate who slapped you earned +50. Do: After your first knockout, refill the heart in a pod before you go back into fights."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I report a bug or a fix that did not work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check: Note the edition (/hindi or /marathi), your device and browser, roughly when it happened, and the exact message or what you expected to happen. Do: Email abvibelabs@gmail.com or use the Contact page. Leave out invite links, house codes and personal details. The Privacy Policy explains what the site stores."
           }
         }
       ]
@@ -185,7 +202,8 @@
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary navigation">
     <a class="brand" href="/">BIGG <span>TOSS</span></a>
-    <a href="/">Play</a>
+    <a class="nav-play" href="/hindi">Play Hindi</a>
+    <a class="nav-play" href="/marathi">Play Marathi</a>
     <a href="/how-to-play">How to Play</a>
     <a href="/housemates">Housemates</a>
     <a href="/rooms">House Rooms</a>
@@ -203,92 +221,162 @@
   </nav>
 
   <section class="hero-box">
-    <h1>Bigg Toss Frequently Asked Questions</h1>
-    <p>Everything you need to know about playing <strong>Bigg Toss</strong> free in your browser—from TRP scoring, Jeevandaan revival pods, and Salman Khan's host rules to private friend rooms, mobile touch controls, and privacy.</p>
+    <h1>Bigg Toss Help &amp; Troubleshooting</h1>
+    <p>Find the message or problem you see, then work through <strong>Check</strong> (what usually causes it) and <strong>Do</strong> (how to fix it). Answers apply to both <a href="/hindi">Bigg Toss Hindi</a> and <a href="/marathi">Bigg Toss Marathi</a> unless they say otherwise. If a fix does not work, <a href="#faq-report">report the problem</a>.</p>
+    <p>For the rules themselves, use <a href="/how-to-play">How to Play</a>: <a href="/how-to-play#controls">controls</a>, <a href="/how-to-play#scoring">scoring</a> and <a href="/how-to-play#invites">invites</a>.</p>
+    <nav class="toc" aria-label="Problem areas">
+      <a href="#connection">Connection</a>
+      <a href="#invite-trouble">Invites</a>
+      <a href="#controls-trouble">Controls &amp; sound</a>
+      <a href="#score-trouble">Scoring &amp; revival</a>
+      <a href="#contact-help">Report a problem</a>
+    </nav>
   </section>
 
-  <section class="content-card">
-    <h2>Getting Started</h2>
-    <details open>
-      <summary>What is Bigg Toss and is it free to play?</summary>
-      <p><strong>Bigg Toss</strong> is an unofficial, 100% free multiplayer browser parody game inspired by the Bigg Boss Season 20 house. There are no downloads, no paywalls, no accounts, and no sign-ups—just open <a href="/">biggtoss.com</a> in any modern browser, pick one of <a href="/housemates">18 housemates</a>, and jump straight into the 8-room Wonderland house.</p>
+  <section class="content-card" id="connection">
+    <h2>Cannot Get In or Keep Dropping Out</h2>
+    <details id="faq-wont-load" open>
+      <summary>The house never loads, or says "Could not open the house". What now?</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> The game needs JavaScript and a connection that allows live WebSocket traffic. It loads the house first and then connects, and a strict VPN, a work network or a blocker can stop either step.</p>
+        <p><strong>Do:</strong> Reload the page. If it still fails, try another network such as mobile data, pause the VPN or blocker for biggtoss.com, or use another up-to-date browser. These guide pages still work while the game cannot connect.</p>
+        <p><strong>Still stuck:</strong> Send the edition, device, browser and exact message, but not your house code.</p>
+      </div>
     </details>
-    <details>
-      <summary>Is Bigg Toss affiliated with the official Bigg Boss TV show?</summary>
-      <p>No. Bigg Toss is an independent, fan-made parody created by <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener">@techieinbangalore</a> purely for lighthearted reality-TV comedy and cartoon slapstick fun. It is not affiliated with, endorsed by, sponsored by, or officially connected to the television show, its producers, broadcasters, or any individuals depicted.</p>
+    <details id="faq-full">
+      <summary>It says "The house is full right now. Try again in a minute."</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> The server has reached its limit of open houses, or that edition is not taking players at the moment. It is not caused by your device.</p>
+        <p><strong>Do:</strong> Wait a minute and press ENTER THE HOUSE again. If a friend is already playing, their invite link can still work because it joins a house that is already open.</p>
+        <p><strong>Still stuck:</strong> If it lasts more than a few minutes, report the edition and the time.</p>
+      </div>
     </details>
-    <details>
-      <summary>Can I switch housemates after entering the house?</summary>
-      <p>Yes. Press <kbd>C</kbd> on your keyboard or click the <strong>Switch</strong> button in the right-hand sidebar to choose any unclaimed housemate mid-game. You keep your exact position, HP pips, lives, and TRP score while your previous character seamlessly returns to AI bot control. Switching has a 4-second cooldown and cannot be used during a knockout.</p>
+    <details id="faq-reconnecting">
+      <summary>"Connection lost. Reconnecting…" keeps appearing during a game.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> The game retries on its own, waiting a little longer each time, up to 5 seconds between attempts. Weak Wi-Fi, a phone going to sleep or switching apps usually causes it.</p>
+        <p><strong>Do:</strong> Keep the tab open and in front. If it has not recovered after about half a minute, reload. The address still holds your house code, so a reload takes you back to that house while anyone is still in it. If someone took your housemate meanwhile, pick another.</p>
+      </div>
     </details>
-  </section>
-
-  <section class="content-card">
-    <h2>Gameplay &amp; TRP Mechanics</h2>
-    <details>
-      <summary>How do TRP points work in Bigg Toss?</summary>
-      <p>You earn <strong>+10 TRP</strong> for every cartoon slap landed on a rival housemate, plus a <strong>+50 TRP bonus</strong> (+60 TRP total) whenever you knock out a rival on their second life. You can also earn <strong>+3 TRP every second</strong> by sitting on the Teapot Throne in the Living Area, or <strong>+1 TRP</strong> per strike on the Garden Punching Bag with a <strong>+6 TRP combo bonus</strong> on every 10th consecutive hit. Read our full <a href="/how-to-play">How to Play guide</a> for the complete scoring table.</p>
-    </details>
-    <details>
-      <summary>How do Lives, HP regeneration, and Jeevandaan pods work?</summary>
-      <p>Every housemate starts with <strong>2 lives</strong> and <strong>5 HP pips</strong>. Staying unhit for 6 seconds passively restores +1 HP every 4 seconds. Losing all 5 HP on your first life teleports you to <a href="/rooms">Room 2X</a> with 1 life left; sitting inside either <strong>Jeevandaan Pressure Pod</strong> for 6 uninterrupted seconds restores your second life. Losing your second life evicts you to the Garden Main Gate and halves your TRP.</p>
-    </details>
-    <details>
-      <summary>Why did a rooster wake me up and take away 5 TRP?</summary>
-      <p>Following classic house rules—<em>din mein sona mana hai</em>—sleeping in any of the 17 Bedroom beds for more than <strong>7 seconds</strong> triggers the <em>Kukdoo-koo!</em> rooster alarm, boots you out of bed, and deducts <strong>5 TRP</strong>. Stand up before the 7-second mark if you only want a quick screenshot or nap joke.</p>
-    </details>
-    <details>
-      <summary>Can you play as or slap Salman Khan?</summary>
-      <p>No. <strong>Salman Khan</strong> is the non-playable roaming host who strolls through the house delivering classic dialogues and never enters the Shark Pool. Every slap aimed at him is automatically blocked with comic recoil and one of his six signature host comebacks.</p>
-    </details>
-    <details>
-      <summary>Does Mary Kom or any other housemate have special gameplay stats?</summary>
-      <p>All 18 playable housemates share fair, balanced movement speed, slap reach, HP, and lives so everyone can pick their favorite personality without any unfair advantage. <strong>Mary Kom</strong> features custom boxing-glove punch animations, punch sound effects, and comic bursts (<code>PUNCH!</code> and <code>KNOCKOUT!</code>), while every contestant has two unique catchphrases on keys <kbd>1</kbd> and <kbd>2</kbd>.</p>
-    </details>
-  </section>
-
-  <section class="content-card">
-    <h2>Multiplayer &amp; Private Houses</h2>
-    <details>
-      <summary>How do I create a private house and invite friends?</summary>
-      <p>On the character selection screen, click <strong>Start a private house</strong> beneath the housemate cards to generate a unique 5-character room code (for example, <code>?h=K9T4M</code>). Pick your housemate, enter the house, and click <strong>Invite</strong> in the sidebar to copy the direct link for WhatsApp, Discord, or group chats.</p>
-    </details>
-    <details>
-      <summary>How many real players can play together in one house?</summary>
-      <p>Up to <strong>18 live human players</strong> can share a single public or private house at the same time—one player per Season 20 housemate. Any characters not currently claimed by humans are played automatically by smart bots that roam, sit on furniture, deliver quips, and chase back if slapped. See our <a href="/strategy">Strategy Guide</a> for fun private-room game ideas.</p>
+    <details id="faq-taken">
+      <summary>It says "That housemate was just taken in this house. Pick another!"</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Someone else chose the same housemate in the same house a moment before you. Cards with a LIVE badge are already being played.</p>
+        <p><strong>Do:</strong> Choose a card without a LIVE badge and press ENTER THE HOUSE again. Every playable housemate has the same speed, reach, HP and lives, so you lose nothing. Once inside, use C or the Switch button if your favourite becomes free.</p>
+      </div>
     </details>
   </section>
 
-  <section class="content-card">
-    <h2>Mobile &amp; Troubleshooting</h2>
-    <details>
-      <summary>Does Bigg Toss work on phones and tablets?</summary>
-      <p>Yes. Bigg Toss works directly in mobile Chrome, Safari, Firefox, and Edge with zero app install required. Touch devices automatically display a translucent bottom-left virtual joystick and bottom-right <strong>SLAP</strong>, <strong>JUMP</strong>, <strong>SIT</strong>, and <strong>BOL</strong> buttons. On tablets or hybrid laptops, you can also force mobile touch controls manually by visiting <code>biggtoss.com/?mobile=1</code>.</p>
+  <section class="content-card" id="invite-trouble">
+    <h2>Friends and Invites</h2>
+    <details id="faq-wrong-house">
+      <summary>My friend opened my link but ended up in a different house.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Compare both address bars. The edition (/hindi or /marathi) and the code after ?h= must both match. The same code in the other edition is a different house.</p>
+        <p><strong>Do:</strong> Inside your house, press Invite and send that exact link again, and ask your friend to open it rather than retype it. Old links that start biggtoss.com/?h= open the Hindi edition, so Marathi groups need a /marathi link.</p>
+        <p><strong>Still stuck:</strong> A code must be 3 to 8 letters or digits. Anything else, such as a full stop added by a chat app, is ignored and sends the player to a public house.</p>
+      </div>
     </details>
-    <details>
-      <summary>Why is my game lagging, disconnecting, or missing sound?</summary>
-      <p>Browsers require a tap or keypress before unlocking Web Audio—click the canvas or press <kbd>M</kbd> (or <strong>Sound on</strong> in the sidebar) to make sure sound is unmuted. If you see a <em>Reconnecting…</em> toast, Bigg Toss automatically reconnects its WebSocket connection within a few seconds; switching off strict VPNs or refreshing the tab usually resolves stubborn network drops.</p>
+    <details id="faq-invite-copy">
+      <summary>I pressed Invite but nothing was copied.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Some browsers block copying to the clipboard. When that happens, the game opens a box that shows the link instead.</p>
+        <p><strong>Do:</strong> Copy the link from that box, or copy the whole address bar: once you are inside, it ends in ?h= and your house code.</p>
+      </div>
+    </details>
+    <details id="faq-house-reset">
+      <summary>We came back to our private house and it was empty with scores reset.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> A private house ends when the last person leaves. Houses and scores are not saved.</p>
+        <p><strong>Do:</strong> Open the same link to start a fresh house with the same code. To keep a session going, keep at least one person in the house.</p>
+      </div>
     </details>
   </section>
 
-  <section class="content-card">
-    <h2>Privacy &amp; Safety</h2>
-    <details>
-      <summary>What data does Bigg Toss collect and store?</summary>
-      <p>Bigg Toss requires no login, email address, or personal profile. The game stores only two lightweight items in your browser's local storage: your sound mute preference (<code>bt-mute</code>) and an anonymous random browser token (<code>bt-pid</code>) used purely for aggregate returning-player counts. See our <a href="/privacy">Privacy Policy</a> for full details.</p>
+  <section class="content-card" id="controls-trouble">
+    <h2>Controls and Sound</h2>
+    <details id="faq-touch">
+      <summary>My tablet or touchscreen laptop shows no touch buttons.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Touch buttons appear on their own only when the browser reports touch as its main input. Many touchscreen laptops, and tablets in desktop mode, do not.</p>
+        <p><strong>Do:</strong> Open <a href="/hindi?mobile=1">/hindi?mobile=1</a> or <a href="/marathi?mobile=1">/marathi?mobile=1</a>. For an invite link, add &amp;mobile=1 after the code, for example /marathi?h=CODE&amp;mobile=1. On the home page, ?mobile=1 only reaches the game through the two large house cards, and only when JavaScript runs: they then open /hindi?mobile=1 or /marathi?mobile=1, and nothing else from the address is passed on.</p>
+      </div>
     </details>
-    <details>
-      <summary>How can I report a bug, suggest a feature, or contact the creator?</summary>
-      <p>You can email <a href="mailto:abvibelabs@gmail.com">abvibelabs@gmail.com</a> directly, reach out via our <a href="/contact">Contact page</a>, or message <a href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener">@techieinbangalore</a> on Instagram. Feedback on new house props, character dialogues, mobile usability, and bug reports is always welcome.</p>
+    <details id="faq-keys">
+      <summary>Keys do nothing, or holding the slap key only swings once.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Keys work only after you enter the house and while the game tab has focus. Holding a key never repeats a swing: one press is one swing, and about 0.4 s must pass before the next one counts. While seated, slap makes you stand up instead. If the housemate picker is open, keys control the picker.</p>
+        <p><strong>Do:</strong> Click the game once (on a computer, that click also swings), then try again. Close the picker with C or Esc. Press once for every swing.</p>
+      </div>
+    </details>
+    <details id="faq-sound">
+      <summary>There is no sound.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Browsers start game audio only after your first tap or key press. The Sound button, or M, may be set to Sound off, and that choice is remembered in this browser. A phone in silent mode can also mute it.</p>
+        <p><strong>Do:</strong> Tap the game or press a key, then make sure the button reads Sound on. Raise the volume and turn off silent mode.</p>
+      </div>
+    </details>
+    <details id="faq-minimap">
+      <summary>How do I find my way around the house?</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> The game has no minimap. The room name appears in large letters as you walk into each room.</p>
+        <p><strong>Do:</strong> Learn the route before you play from the <a href="/rooms#hindi">Hindi map</a> or the <a href="/rooms#marathi">Marathi map</a>.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="content-card" id="score-trouble">
+    <h2>Scoring and Revival</h2>
+    <details id="faq-combo">
+      <summary>My punching-bag combo reset, or hit ten paid less than I expected.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> The chain continues only while each bag hit comes within 1.5 seconds of the last; a longer gap restarts it at one. Hit ten pays 6 in total, not 1 + 6, so ten continuous hits make 15 TRP. A housemate in reach takes your swing instead of the bag.</p>
+        <p><strong>Do:</strong> Press once per swing at a steady pace, from a spot where no housemate is in reach. The <a href="/how-to-play#scoring">combo timeline</a> shows both cases.</p>
+      </div>
+    </details>
+    <details id="faq-pod">
+      <summary>I sat in a pod but my heart did not come back.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Pods only refill a heart you have lost, and only after more than six seconds seated. Being slapped, pressing SLAP or JUMP, or moving stands you up, and the count restarts when you sit again.</p>
+        <p><strong>Do:</strong> Sit with E or SIT, let go of the controls and wait for the JEEVANDAAN! flash. The pods are in Room 2X in Hindi and in the Power Chamber in Marathi; the <a href="/how-to-play#lives">routes to the pods</a> differ.</p>
+      </div>
+    </details>
+    <details id="faq-hp-heart">
+      <summary>My HP bars refilled but I still have only one heart.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> HP and hearts are separate. HP returns on its own: one bar six seconds after your last hit, then one every four seconds. A heart only returns in a pod.</p>
+        <p><strong>Do:</strong> Go to a pod and stay seated for more than six seconds.</p>
+      </div>
+    </details>
+    <details id="faq-evicted">
+      <summary>I was evicted and half my TRP disappeared.</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Reaching zero HP on your last heart is an eviction. Your TRP is halved, rounded down, and you restart at the main gate with both hearts. The housemate who slapped you earned +50.</p>
+        <p><strong>Do:</strong> After your first knockout, refill the heart in a pod before you go back into fights.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="content-card" id="contact-help">
+    <h2>Report a Problem</h2>
+    <details id="faq-report" open>
+      <summary>How do I report a bug or a fix that did not work?</summary>
+      <div class="a4-answer">
+        <p><strong>Check:</strong> Note the edition (/hindi or /marathi), your device and browser, roughly when it happened, and the exact message or what you expected to happen.</p>
+        <p><strong>Do:</strong> Email <a href="mailto:abvibelabs@gmail.com">abvibelabs@gmail.com</a> or use the <a href="/contact">Contact page</a>. Leave out invite links, house codes and personal details. The <a href="/privacy">Privacy Policy</a> explains what the site stores.</p>
+      </div>
     </details>
   </section>
 
   <section class="cta-bar">
     <div>
-      <h2>Got Your Answers? Enter the House!</h2>
-      <p>Pick your favorite Season 20 housemate and jump into a live room right now.</p>
+      <h2>Fixed? Back to the House</h2>
+      <p>Pick the edition you were playing.</p>
     </div>
-    <a class="cta-btn" href="/">Play Bigg Toss Now</a>
+    <div class="cta-actions">
+      <a class="cta-btn" href="/hindi">Play Hindi</a>
+      <a class="cta-btn secondary" href="/marathi">Play Marathi</a>
+    </div>
   </section>
 </main>
 
@@ -296,6 +384,8 @@
   <div class="footer-inner">
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/">Play</a>
+      <a href="/hindi">Hindi S20</a>
+      <a href="/marathi">Marathi S6</a>
       <a href="/how-to-play">How to Play</a>
       <a href="/housemates">Housemates</a>
       <a href="/rooms">House Rooms</a>

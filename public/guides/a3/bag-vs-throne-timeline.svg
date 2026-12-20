@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350" role="img" aria-labelledby="a3t a3d">
+  <title id="a3t">Simulated scoring timelines: punching bag versus throne</title>
+  <desc id="a3d">Simulated with a fake clock against the game server scoring code, identical in the Hindi and Marathi editions. Continuous bag chain: ten punches 0.44 seconds apart, nine worth 1 TRP and the tenth worth 6, total 15 TRP at 3.96 s after the first punch. Throne: 3 TRP at each credited second, total 15 TRP at 5.00 s. Interrupted bag chain: nine punches, a 1.51 second gap, then a tenth punch worth 1, total 10 TRP at 5.03 s. Excludes walking, rivals, reaction time and network delay.</desc>
+  <rect width="880" height="350" rx="14" fill="#fff7e6"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="#2b1b3d">
+    <text x="24" y="30" font-size="17" font-weight="700">Simulated: same points, different clocks (fake clock, no walking, no rivals)</text>
+
+    <text x="24" y="62" font-size="15" font-weight="700">Bag, continuous: 10 punches 0.44 s apart = 15 TRP at 3.96 s</text>
+    <line x1="60" y1="95" x2="830" y2="95" stroke="#2b1b3d" stroke-opacity=".25" stroke-width="2"/>
+    <g fill="#c4204f">
+      <circle cx="60" cy="95" r="6"/><circle cx="121.6" cy="95" r="6"/><circle cx="183.2" cy="95" r="6"/>
+      <circle cx="244.8" cy="95" r="6"/><circle cx="306.4" cy="95" r="6"/><circle cx="368" cy="95" r="6"/>
+      <circle cx="429.6" cy="95" r="6"/><circle cx="491.2" cy="95" r="6"/><circle cx="552.8" cy="95" r="6"/>
+      <path d="M614.4 84 L625.4 95 L614.4 106 L603.4 95 Z"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="60" y="80">+1</text><text x="121.6" y="80">+1</text><text x="183.2" y="80">+1</text>
+      <text x="244.8" y="80">+1</text><text x="306.4" y="80">+1</text><text x="368" y="80">+1</text>
+      <text x="429.6" y="80">+1</text><text x="491.2" y="80">+1</text><text x="552.8" y="80">+1</text>
+      <text x="614.4" y="78" font-weight="700">+6</text>
+    </g>
+
+    <text x="24" y="142" font-size="15" font-weight="700">Throne: 5 credited seconds &#215; 3 = 15 TRP at 5.00 s</text>
+    <rect x="60" y="170" width="700" height="10" rx="5" fill="#a8740a" fill-opacity=".35"/>
+    <g fill="#7a5200">
+      <rect x="194" y="169" width="12" height="12"/><rect x="334" y="169" width="12" height="12"/>
+      <rect x="474" y="169" width="12" height="12"/><rect x="614" y="169" width="12" height="12"/>
+      <rect x="754" y="169" width="12" height="12"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="200" y="161">+3</text><text x="340" y="161">+3</text><text x="480" y="161">+3</text>
+      <text x="620" y="161">+3</text><text x="760" y="161">+3</text>
+    </g>
+
+    <text x="24" y="222" font-size="15" font-weight="700">Bag, interrupted: 1.51 s gap after hit nine = 10 TRP at 5.03 s</text>
+    <line x1="60" y1="255" x2="830" y2="255" stroke="#2b1b3d" stroke-opacity=".25" stroke-width="2"/>
+    <g fill="#c4204f">
+      <circle cx="60" cy="255" r="6"/><circle cx="121.6" cy="255" r="6"/><circle cx="183.2" cy="255" r="6"/>
+      <circle cx="244.8" cy="255" r="6"/><circle cx="306.4" cy="255" r="6"/><circle cx="368" cy="255" r="6"/>
+      <circle cx="429.6" cy="255" r="6"/><circle cx="491.2" cy="255" r="6"/><circle cx="552.8" cy="255" r="6"/>
+      <circle cx="764.2" cy="255" r="6" fill="none" stroke="#c4204f" stroke-width="3"/>
+    </g>
+    <path d="M552.8 266 V272 H764.2 V266" fill="none" stroke="#2b1b3d" stroke-width="1.5"/>
+    <text x="658.5" y="286" font-size="12" text-anchor="middle">1.51 s gap: chain resets</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="60" y="240">+1</text><text x="121.6" y="240">+1</text><text x="183.2" y="240">+1</text>
+      <text x="244.8" y="240">+1</text><text x="306.4" y="240">+1</text><text x="368" y="240">+1</text>
+      <text x="429.6" y="240">+1</text><text x="491.2" y="240">+1</text><text x="552.8" y="240">+1</text>
+      <text x="764.2" y="240" font-weight="700">+1</text>
+    </g>
+
+    <line x1="60" y1="300" x2="830" y2="300" stroke="#2b1b3d" stroke-width="1.5"/>
+    <g font-size="12" text-anchor="middle">
+      <line x1="60" y1="300" x2="60" y2="306" stroke="#2b1b3d"/><text x="60" y="320">0 s</text>
+      <line x1="200" y1="300" x2="200" y2="306" stroke="#2b1b3d"/><text x="200" y="320">1 s</text>
+      <line x1="340" y1="300" x2="340" y2="306" stroke="#2b1b3d"/><text x="340" y="320">2 s</text>
+      <line x1="480" y1="300" x2="480" y2="306" stroke="#2b1b3d"/><text x="480" y="320">3 s</text>
+      <line x1="620" y1="300" x2="620" y2="306" stroke="#2b1b3d"/><text x="620" y="320">4 s</text>
+      <line x1="760" y1="300" x2="760" y2="306" stroke="#2b1b3d"/><text x="760" y="320">5 s</text>
+    </g>
+    <text x="24" y="342" font-size="11.5" fill-opacity=".8">Bag time starts at the first punch, throne time on sitting. Not a human playtest: no walking, reaction or network delay.</text>
+  </g>
+</svg>

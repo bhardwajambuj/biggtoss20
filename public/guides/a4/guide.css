@@ -1,0 +1,118 @@
+/* Loaded only by /how-to-play and /faq; pages.css stays the shared base. */
+
+.a4-note {
+  font-size: 14.5px !important;
+  color: var(--muted) !important;
+}
+
+.a4-figure {
+  margin: 0 0 16px;
+}
+
+.a4-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--void);
+}
+
+.a4-figure figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.a4-steps {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: a4-step;
+}
+
+.a4-steps > li {
+  position: relative;
+  padding: 0 0 4px 46px;
+  margin-bottom: 14px;
+  counter-increment: a4-step;
+}
+
+.a4-steps > li::before {
+  content: counter(a4-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 29px;
+  text-align: center;
+}
+
+.a4-steps h3 {
+  margin: 0 0 4px;
+}
+
+.a4-steps p {
+  margin-bottom: 6px;
+}
+
+.a4-device {
+  display: block;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.a4-device b {
+  color: var(--cream);
+}
+
+.a4-answer p {
+  margin-bottom: 6px;
+}
+
+.a4-answer p:last-child {
+  margin-bottom: 0;
+}
+
+.a4-answer strong:first-child {
+  color: var(--gold-bright);
+}
+
+.a4-scroll {
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+.a4-scroll img {
+  min-width: 840px; /* keeps the smallest label at about 10.5px */
+}
+
+details[id],
+section[id],
+article[id] {
+  scroll-margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .a4-steps > li {
+    padding-left: 40px;
+  }
+
+  .a4-steps > li::before {
+    width: 28px;
+    height: 28px;
+    line-height: 25px;
+  }
+}
+
+@media (max-width: 360px) {
+  .a4-steps > li {
+    padding-left: 36px;
+  }
+}

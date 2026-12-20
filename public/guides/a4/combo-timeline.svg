@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-labelledby="t d">
+  <title id="t">Punching-bag combo: ten continuous hits compared with a chain broken after hit nine</title>
+  <desc id="d">Top row: ten bag hits, each within 1.5 seconds of the last. Hits one to nine pay 1 TRP each and hit ten pays 6, for 15 TRP. Bottom row: nine hits, then a gap of more than 1.5 seconds, so the next hit restarts the chain at one and pays 1, for 10 TRP.</desc>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="0" y="0" width="760" height="270" fill="#150c22"/>
+
+    <text x="24" y="34" font-size="15" font-weight="800" fill="#fff7e6">Continuous chain</text>
+    <text x="24" y="54" font-size="12" font-weight="600" fill="#fff7e6" fill-opacity=".75">every gap 1.5 s or less</text>
+    <path d="M150 90 H610" stroke="#fff7e6" stroke-opacity=".3" stroke-width="2"/>
+    <g fill="#39c6e8" stroke="#2b1b3d" stroke-width="2">
+      <circle cx="150" cy="90" r="9"/><circle cx="200" cy="90" r="9"/><circle cx="250" cy="90" r="9"/><circle cx="300" cy="90" r="9"/><circle cx="350" cy="90" r="9"/>
+      <circle cx="400" cy="90" r="9"/><circle cx="450" cy="90" r="9"/><circle cx="500" cy="90" r="9"/><circle cx="550" cy="90" r="9"/>
+    </g>
+    <circle cx="600" cy="90" r="14" fill="#ffe14a" stroke="#2b1b3d" stroke-width="2.5"/>
+    <g font-size="12.5" font-weight="800" fill="#fff7e6" text-anchor="middle">
+      <text x="150" y="70">+1</text><text x="200" y="70">+1</text><text x="250" y="70">+1</text><text x="300" y="70">+1</text><text x="350" y="70">+1</text>
+      <text x="400" y="70">+1</text><text x="450" y="70">+1</text><text x="500" y="70">+1</text><text x="550" y="70">+1</text>
+    </g>
+    <text x="600" y="66" font-size="15" font-weight="800" fill="#ffe14a" text-anchor="middle">+6</text>
+    <g font-size="11" font-weight="700" fill="#fff7e6" fill-opacity=".7" text-anchor="middle">
+      <text x="150" y="116">1</text><text x="200" y="116">2</text><text x="250" y="116">3</text><text x="300" y="116">4</text><text x="350" y="116">5</text>
+      <text x="400" y="116">6</text><text x="450" y="116">7</text><text x="500" y="116">8</text><text x="550" y="116">9</text><text x="600" y="118">10</text>
+    </g>
+    <text x="736" y="96" font-size="20" font-weight="800" fill="#ffe14a" text-anchor="end">= 15 TRP</text>
+
+    <text x="24" y="164" font-size="15" font-weight="800" fill="#fff7e6">Broken after hit 9</text>
+    <text x="24" y="184" font-size="12" font-weight="600" fill="#fff7e6" fill-opacity=".75">one gap over 1.5 s</text>
+    <path d="M150 220 H470" stroke="#fff7e6" stroke-opacity=".3" stroke-width="2"/>
+    <path d="M470 220 H600" stroke="#ff3d6e" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <g fill="#39c6e8" stroke="#2b1b3d" stroke-width="2">
+      <circle cx="150" cy="220" r="9"/><circle cx="190" cy="220" r="9"/><circle cx="230" cy="220" r="9"/><circle cx="270" cy="220" r="9"/><circle cx="310" cy="220" r="9"/>
+      <circle cx="350" cy="220" r="9"/><circle cx="390" cy="220" r="9"/><circle cx="430" cy="220" r="9"/><circle cx="470" cy="220" r="9"/>
+      <circle cx="600" cy="220" r="9"/>
+    </g>
+    <g font-size="12.5" font-weight="800" fill="#fff7e6" text-anchor="middle">
+      <text x="150" y="200">+1</text><text x="190" y="200">+1</text><text x="230" y="200">+1</text><text x="270" y="200">+1</text><text x="310" y="200">+1</text>
+      <text x="350" y="200">+1</text><text x="390" y="200">+1</text><text x="430" y="200">+1</text><text x="470" y="200">+1</text>
+      <text x="600" y="200">+1</text>
+    </g>
+    <text x="535" y="212" font-size="11.5" font-weight="800" fill="#ff8aa8" text-anchor="middle">gap &gt; 1.5 s</text>
+    <g font-size="11" font-weight="700" fill="#fff7e6" fill-opacity=".7" text-anchor="middle">
+      <text x="150" y="246">1</text><text x="190" y="246">2</text><text x="230" y="246">3</text><text x="270" y="246">4</text><text x="310" y="246">5</text>
+      <text x="350" y="246">6</text><text x="390" y="246">7</text><text x="430" y="246">8</text><text x="470" y="246">9</text>
+      <text x="600" y="246">back to 1</text>
+    </g>
+    <text x="736" y="226" font-size="20" font-weight="800" fill="#fff7e6" text-anchor="end">= 10 TRP</text>
+  </g>
+</svg>

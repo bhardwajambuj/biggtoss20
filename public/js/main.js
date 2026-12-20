@@ -1,9 +1,10 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
 // Keep this version in sync across the HTML entrypoints and module imports.
-import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-2';
-import { House, drawEye } from './house.js?v=editions-2';
-import { sfx, initAudio, setMuted } from './audio.js?v=editions-2';
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-7';
+import { House, drawEye } from './house.js?v=editions-7';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-7';
+import { setupNavMenu } from './nav-menu.js?v=editions-7';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -15,6 +16,8 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 const $ = (s) => document.querySelector(s);
+setupNavMenu($('.lobby-menu'));
+const leaderboard = $('#leaderboard');
 const TAU = Math.PI * 2;
 const SIGN = 'Bangers, Impact, "Arial Black", sans-serif';
 const BODY = '"Baloo 2", system-ui, sans-serif';
@@ -122,11 +125,12 @@ const CONFESS = ED.confess;
 const canvas = $('#game'), ctx = canvas.getContext('2d');
 let world, data, cast, house, mini;
 let me = -1, houseCode = '', joined = false, picked = -1, switching = false;
+let restoreSwitchFocus = false;
 const ents = [], fx = [], keys = new Set();
 const cam = { x: 1500, y: 1150, shake: 0, zoom: 1, vx: 0, vy: 0, vw: 0, vh: 0 };
 const my = { kx: 0, ky: 0, stun: 0, ignoreSeat: 0, seatedAt: 0, nextSlap: 0, sendT: 0, lastSent: '', keepT: 0, room: '', joinT: 0, confT: 0, sayT: 0, wantSeat: -1 };
 const stick = { x: 0, y: 0, id: null };
-let T = 0, lastTs = 0, mapT = 0, ambientT = 40, boardText = [];
+let T = 0, lastTs = 0, ambientT = 40, boardText = [];
 let taken = {};
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -251,6 +255,7 @@ function onMessage(m) {
 
 function onWelcome(m) {
   const swapped = joined && me !== m.you;
+  const returnFocus = switching && restoreSwitchFocus;
   me = m.you; houseCode = m.house; joined = true; picked = me; endSwitch();
   m.p.forEach((v, k) => { const e = ents[(k / 3) | 0]; if (k % 3 === 0) e.x = e.tx = v; else if (k % 3 === 1) e.y = e.ty = v; else e.f = e.tf = v; });
   onRoster(m.r);
@@ -259,9 +264,10 @@ function onWelcome(m) {
   if (blocked(e.x, e.y, 1e9)) unstick(e);   // only walls count: you may legitimately be up on furniture
   cam.x = e.x; cam.y = e.y - 40;
   my.joinT = T; my.room = '';
-  history.replaceState(null, '', `?h=${houseCode}`);
+  history.replaceState(null, '', houseQuery(houseCode));
   showSelect(false);
   buildHud(swapped);
+  if (returnFocus) $('#bSwitch').focus();
   if (swapped) { puff(e.x, e.y, '#ffe14a'); sfx.life(0.7); }
 }
 
@@ -425,17 +431,21 @@ function doSay(k) {
 
 // -------------------------------------------------------------------- input
 addEventListener('keydown', (ev) => {
+  // Let focused links and controls activate without also jumping or slapping.
+  const control = ev.target.closest?.('a, button, summary, input, textarea');
+  if (control && (ev.code === 'Enter' || (ev.code === 'Space' && !control.matches('a')))) return;
+  if (ev.target.closest?.('#board') && ['Space', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(ev.code)) return;
   if (joined && !switching && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) ev.preventDefault();
   if (ev.repeat) return;
-  if (switching) { if (ev.code === 'Escape' || ev.code === 'KeyC') closeSwitch(); else if (ev.code === 'Enter' && picked >= 0 && !ev.target.closest('a, button, summary, input, textarea')) $('#enter').click(); return; }
+  if (switching) { if (ev.code === 'Escape' || ev.code === 'KeyC') closeSwitch(); else if (ev.code === 'Enter' && picked >= 0) $('#enter').click(); return; }
   keys.add(ev.code);
-  if (!joined) { if (ev.code === 'Enter' && picked >= 0 && !ev.target.closest('a, button, summary, input, textarea')) $('#enter').click(); return; }
+  if (!joined) { if (ev.code === 'Enter' && picked >= 0) $('#enter').click(); return; }
   initAudio();
   if (ev.code === 'Space') doJump();
   else if (ev.code === 'KeyF' || ev.code === 'KeyJ' || ev.code === 'Enter') doSlap();
   else if (ev.code === 'KeyE') doSit();
   else if (ev.code === 'KeyM') toggleMute();
-  else if (ev.code === 'KeyC') openSwitch();
+  else if (ev.code === 'KeyC') openSwitch(true);
   else if (/^Digit[1-4]$/.test(ev.code)) doSay(+ev.code[5] - 1);
 });
 addEventListener('keyup', (ev) => keys.delete(ev.code));
@@ -732,7 +742,6 @@ function frame(ts) {
   updateEnts(dt);
   render(dt);
   if ((!joined || switching) && picked >= 0) drawCard(picked, true);
-  if (joined && t > mapT) { mapT = t + 0.25; drawMinimap(); }
   requestAnimationFrame(frame);
 }
 
@@ -763,12 +772,14 @@ function updateHud() {
   $('#trp').textContent = e.trp;
   const sorted = ents.slice(0, cast.length).sort((a, b) => b.trp - a.trp || a.i - b.i);
   boardText = sorted.slice(0, 3).map((o, i) => `${i + 1}. ${o.human && o.nick ? o.nick : o.L.short}  ${o.trp}`);
+  if (!leaderboard.open) return;
   const rows = sorted.slice(0, 5); const myRank = sorted.indexOf(e);
   if (myRank >= 5) rows[4] = e;
-  const key = rows.map((o) => `${o.i}:${o.trp}:${o.human}:${o.nick}`).join('|') + myRank;
+  const live = sorted.filter((o) => o.human).length;
+  const key = JSON.stringify([me, myRank, live, rows.map((o) => [o.i, o.trp, o.human, o.nick])]);
   if (key === hudKey) return; hudKey = key;
-  const board = $('#board'); board.textContent = '';
-  const h3 = document.createElement('h3'); h3.textContent = 'TRP CHART'; const em = document.createElement('em'); em.textContent = `${ents.filter((o) => o.human).length} live`; h3.appendChild(em); board.appendChild(h3);
+  const board = $('#boardRows'); board.textContent = '';
+  $('#boardLive').textContent = `${live} live`;
   for (const o of rows) {
     const d = document.createElement('div'); if (o === e) d.classList.add('me'); if (o.human) d.classList.add('hu');
     for (const v of [`${sorted.indexOf(o) + 1}.`, o.human && o.nick ? o.nick : o.L.short, o.trp]) { const s = document.createElement('span'); s.textContent = v; d.appendChild(s); }
@@ -790,19 +801,6 @@ function buildHud(swapped) {
   updateHud();
   if (swapped) return;
   if (!matchMedia('(pointer: coarse)').matches && !document.documentElement.classList.contains('mobile')) toast('WASD to move · F or click to slap · Space jumps (dodge slaps, hop onto beds, sofas and tables) · E to sit', 5600);
-}
-
-function drawMinimap() {
-  const cv = $('#minimap'); if (!cv.offsetParent) return;
-  const c = cv.getContext('2d'), s = cv.width / world.w, oy = (cv.height - world.h * s) / 2;
-  c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(0, oy); c.scale(s, s);
-  const col = { garden: '#5fae40', bath: '#8fded0', bed: '#b79cf5', living: '#ffd595', kitchen: '#ffe07a', conf: '#8a2148', r20: '#4a4458', r2x: '#3f7f8c' };
-  for (const r of world.rooms) { c.fillStyle = col[r.id]; c.fillRect(...r.r); }
-  for (const d of world.doors) { c.fillStyle = '#c9a26b'; c.fillRect(...d.r); }
-  c.fillStyle = '#39c6e8'; c.beginPath(); c.roundRect(...world.water, 60); c.fill();
-  for (const e of ents) { if (e.i === me) continue; c.fillStyle = e.L.host ? '#ffd24a' : e.human ? '#39ff9a' : '#fff'; c.strokeStyle = OUT; c.lineWidth = 8; c.beginPath(); c.arc(e.x, e.y, e.human || e.L.host ? 30 : 20, 0, TAU); c.fill(); c.stroke(); }
-  const e = ents[me]; c.fillStyle = '#ff3d6e'; c.strokeStyle = '#fff'; c.lineWidth = 10; c.beginPath(); c.arc(e.x, e.y, 34, 0, TAU); c.fill(); c.stroke();
-  c.restore();
 }
 
 let isMuted = false;
@@ -893,6 +891,13 @@ function showSelect(on) {
   $('#select').hidden = !on;
   document.body.classList.toggle('playing', !on);
   if (on) $('#hud').hidden = true;
+  else $('.lobby-menu').open = false;
+}
+
+function houseQuery(code) {
+  const params = new URLSearchParams({ h: code });
+  if (document.documentElement.classList.contains('mobile')) params.set('mobile', '1');
+  return `?${params}`;
 }
 
 // Mid-game costume change: reuse the select screen over the running game.
@@ -900,21 +905,27 @@ const PICK_HINT = ['Pick your housemate', 'Everyone else is played by the house 
 function setPickedText(title, sub) { const el = $('#picked'); el.innerHTML = ''; const b = document.createElement('b'); b.textContent = title; const s = document.createElement('span'); s.textContent = sub; el.append(b, s); }
 function clearPick() { const old = picked; picked = -1; document.querySelectorAll('.card.sel').forEach((el) => el.classList.remove('sel')); if (old >= 0) drawCard(old, false); $('#enter').disabled = true; }
 function syncTaken() { taken = {}; ents.forEach((e, i) => { if (e.human && i !== me) taken[i] = e.nick || ''; }); refreshCards(); }
-function openSwitch() {
+function openSwitch(fromKeyboard) {
   if (!joined || switching) return;
   if (ents[me].koT > 0) { toast('Not in the middle of a knockout. Try again in a moment.'); return; }
-  switching = true; keys.clear(); stick.x = stick.y = 0; stick.id = null;
+  switching = true; restoreSwitchFocus = fromKeyboard; keys.clear(); stick.x = stick.y = 0; stick.id = null;
   clearPick(); $('#select').classList.add('switching'); $('#enter').textContent = 'SWITCH';
   setPickedText('Switch housemate', 'You keep your spot, lives and TRP. Your old housemate goes back to the house.');
   syncTaken(); showSelect(true); $('#select').scrollTop = 0;
+  $('#switchTitle').focus({ preventScroll: true });
 }
 function endSwitch() {
   if (!switching && !$('#select').classList.contains('switching')) return;
-  switching = false; clearPick(); picked = me;
+  switching = false; restoreSwitchFocus = false; clearPick(); picked = me;
   $('#select').classList.remove('switching'); $('#enter').textContent = 'ENTER THE HOUSE';
   setPickedText(...PICK_HINT); taken = {}; refreshCards();
 }
-function closeSwitch() { if (!switching) return; endSwitch(); showSelect(false); $('#hud').hidden = false; }
+function closeSwitch() {
+  if (!switching) return;
+  const returnFocus = restoreSwitchFocus;
+  endSwitch(); showSelect(false); $('#hud').hidden = false;
+  if (returnFocus) $('#bSwitch').focus();
+}
 
 // --------------------------------------------------------------------- boot
 async function boot() {
@@ -933,11 +944,14 @@ async function boot() {
   buildCards();
   drawEye($('#logoEye').getContext('2d'), 110, 60, 42);
   setupTouch();
+  leaderboard.addEventListener('toggle', () => { if (leaderboard.open) updateHud(); });
+  leaderboard.querySelector('summary').addEventListener('click', (ev) => { if (ev.detail > 0) ev.currentTarget.blur(); });
   setMuted(isMuted); $('#bMute').textContent = isMuted ? 'Sound off' : 'Sound on';
   $('#bMute').addEventListener('click', toggleMute);
   $('#bInvite').addEventListener('click', invite);
   $('#bShare').addEventListener('click', shareCard);
-  $('#bSwitch').addEventListener('click', () => { initAudio(); openSwitch(); });
+  $('#actions').addEventListener('click', (ev) => { if (ev.detail > 0) ev.target.closest('button')?.blur(); });
+  $('#bSwitch').addEventListener('click', (ev) => { initAudio(); openSwitch(ev.detail === 0); });
   $('#back').addEventListener('click', closeSwitch);
   $('#enter').addEventListener('click', () => {
     if (picked < 0) return;
@@ -954,7 +968,7 @@ async function boot() {
   $('#private').addEventListener('click', (ev) => {
     ev.preventDefault();
     urlCode = Array.from({ length: 5 }, () => pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.split(''))).join('');
-    history.replaceState(null, '', `?h=${urlCode}`); taken = {}; refreshCards();
+    history.replaceState(null, '', houseQuery(urlCode)); taken = {}; refreshCards();
     toast(`Private house ${urlCode} created. Enter, then tap Invite to bring friends.`, 4200);
   });
   if (urlCode) toast(`You are invited to house ${urlCode}. Pick a housemate!`, 4000);
@@ -967,8 +981,14 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
+  const spin = $('#cardsLoading .spin');
+  if (spin) spin.remove();
   const msg = $('#cardsLoading p') || $('#curtain p');
-  if (msg) msg.textContent = 'Could not open the house. Is the server running?';
+  if (!msg) return;
+  msg.textContent = 'Could not open the house. Check your connection and reload. ';
+  const help = document.createElement('a');
+  help.href = '/faq#connection'; help.textContent = 'Connection help';
+  msg.append(help);
 });
 
 // Handy for debugging from the console.

@@ -1,53 +1,51 @@
 # Bigg Toss
 
-> Free multiplayer browser parody game featuring Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6). Pick a housemate, explore the house, and slap for TRP — zero downloads, instant play.
+> Free, unofficial multiplayer browser parody game with two editions: Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6). Pick a housemate, explore the house, and slap for TRP. No download or account.
 
-Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and WebSocket arcade game created by [@techieinbangalore](https://www.instagram.com/techieinbangalore/). Up to 18 players can join a shared public house or create a private invite house (`?h=CODE`), with AI bots filling any open housemate slots.
+Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and WebSocket arcade game created by [@techieinbangalore](https://www.instagram.com/techieinbangalore/). Up to 18 people can share a house, one per housemate; housemates nobody is playing are controlled by the game. Each edition has its own public houses and private invite houses (`/hindi?h=CODE`, `/marathi?h=CODE`). The same code in the other edition is a different house. Older `biggtoss.com/?h=CODE` links open the Hindi edition.
 
-## Core Gameplay & Rules (Hindi Season 20)
+## Rules (identical in both editions)
 
-- **Two Lives & Health**: Each housemate enters with 2 lives and 5 HP per life. Slaps deal 1 HP of damage; knocking someone out sends them back into the house on their remaining life (or respawns them if eliminated).
-- **TRP Scoring**: Earn TRP by slapping other housemates, holding the chocolate **Teapot Throne** in the Living Area (passive +TRP every second), and hitting combo streaks on the **Garden Punching Bag**.
-- **Dodge Mechanics**: Jump (`Space`) to dodge incoming slaps mid-air, or swim across the shark pool in the Garden Area.
-- **Recovery (Room 2X)**: Sit inside the **Jeevandaan pods** in Room 2X to restore lost lives and health.
-- **Salman Khan (Host)**: The unslappable host roams the house dropping classic dialogues and blocking anyone who tries to slap him.
+- **Lives and HP**: 2 hearts, 5 HP bars per heart. Each slap taken removes one bar. HP returns on its own (one bar 6 seconds after the last slap, then one every 4 seconds) but never refills a heart.
+- **Losing a heart**: at zero HP with a heart left you reappear in the revival room with full HP, one heart and your TRP. Sit in a pod for more than six seconds to get the second heart back.
+- **Eviction**: at zero HP on your last heart you lose half your TRP (rounded down) and restart at the main gate with both hearts.
+- **TRP scoring**: a slap that lands is +10; evicting someone adds +50; the throne pays +3 for each full second seated; a punching-bag hit is +1 when no housemate is in reach; every 10th bag hit in an unbroken chain pays 6 in total (not 1 + 6); sleeping in a bed for more than 7 seconds costs 5. The chain restarts if the next bag hit comes more than 1.5 seconds after the previous one.
+- **Hosts**: each edition has a cartoon parody host who walks the house, blocks every slap and is not playable: Salman Khan in Hindi, Riteish Deshmukh in Marathi.
 
-## Playable Hindi Housemates (18 Characters + Host)
+## The two houses
 
-- **Host (Unslappable NPC)**: Salman Khan
-- **Housemates**: Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu (Kushal Tanwar), Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel (Wildcard), Nakul Dhull / Mitthu Don (Wildcard).
+- **Hindi (Season 20)**: the hall (Living Area) has the chocolate **Teapot Throne**. The BB Food Truck kitchen is to the right (east); the door signed 2X on its north wall leads to Room 2X and the two Jeevandaan pods. The punching bag is in the west half of the Garden Area.
+- **Marathi (Season 6)**: the hall (Sabhamandap) has the Rajgad Power Throne. The Misal & Ration Kitchen is to the left (west); the door signed POWER on its north wall leads to the Power Chamber and the two Power Key pods. The punching bag is in the east half of the Aangan garden.
+- Both houses have eight rooms. Each kitchen also has a narrow door into the pod room (DRINK ME in Hindi, SHORTCUT in Marathi).
 
-## Hindi House Map & Rooms
+## Playable housemates (18 per edition; every pick has the same stats)
 
-- **Garden Area**: Shark pool, flower tap, snake tree, ringmaster entrance statue, and the playable punching bag.
-- **Living Area**: Chocolate Teapot Throne (+TRP), balloon seat, sofas, and 12-seat dining table.
-- **BB Food Truck Kitchen**: Food truck counter and bar stools.
-- **Bedroom**: 17-bed dormitory ("Bigg Boss is watching").
-- **Bathroom**: Connected between Garden Area and Bedroom.
-- **Confession Room**: Private booth where Bigg Boss calls housemates out.
-- **Room 20**: Wall of Fame.
-- **Room 2X**: Jeevandaan pressure pods for healing and life recovery.
+- **Hindi**: Kanika Mann, Aasif Khan, Qazi Touqeer, Isha Rikhi, Aamrapali Dubey, Rohed Khan, Mary Kom, ScoutOP, Yung DSA, Arishfa Khan, Gullu, Aman Gandhi, Uditi Singh, Rhiti Tiwari, Love Gill, Mahhi Vij, Manish Goel (wildcard), Nakul Dhull (wildcard).
+- **Marathi**: Tanvi Kolte, Raqesh Bapat, Vishal Kotian, Anushri Mane, Deepali Sayed, Sagar Karande, Karan Sonawane, Prajakta Shukre, Prabhu Shelke, Sonali Raut, Ruchita Jamdar, Divya Shinde, Roshan Bhajankar, Sachin Kumavat, Ayush Salunke, Radha Patil, Rakhi Sawant (wildcard), Sanket Pathak (wildcard).
+- Characters are cartoon parodies; in-game lines are fictional.
 
 ## Controls
 
-- **Desktop**: `WASD` or Arrow keys to move, `Space` to jump, `F` to slap, `E` to sit/interact, `C` to switch housemate, `M` to mute sound.
-- **Mobile / Touch**: On-screen virtual joystick and `SLAP`, `JUMP`, `SIT`, and `BOL` (dialogue) buttons.
+- **Keyboard**: `WASD` or arrow keys move, `Space` jumps (a jump dodges slaps), `F`, `J`, `Enter` or left-click slaps, `E` sits or enters a pod, `1`–`4` say lines, `C` switches housemate, `M` toggles sound.
+- **Touch**: stick on the left; `SLAP`, `JUMP`, `SIT` and `BOL` (say a line) on the right.
+- **In-game display**: your TRP and lives stay visible. Open **TRP Chart** for rankings; it starts closed. Use the room-name prompts or the guide maps for navigation.
+- **Force touch controls**: open `/hindi?mobile=1` or `/marathi?mobile=1`. On the home page, `?mobile=1` is passed on only by the two large house cards, and only when JavaScript runs; no other part of the address is forwarded.
 
 ## Pages & Guides
 
-- [Choose Bigg Toss Edition](https://biggtoss.com/): Portal to pick between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6).
-- [Play Bigg Toss Hindi (Season 20)](https://biggtoss.com/hindi): Live Season 20 multiplayer browser game lobby (public houses and private `?h=CODE` friend rooms).
-- [Play Bigg Toss Marathi (Season 6)](https://biggtoss.com/marathi): Live Season 6 (800 Khidkya, 900 Daara) multiplayer browser game lobby hosted by Riteish Deshmukh.
-- [How to Play](https://biggtoss.com/how-to-play): Hindi Season 20 rules, desktop and mobile touch controls, TRP scoring breakdown, Jeevandaan lives, and private house setup.
-- [Housemates Directory](https://biggtoss.com/housemates): Complete Season 20 cast guide covering all 18 playable contestants (including 2 wildcards), signature quips, and host Salman Khan.
-- [House Rooms & Map Walkthrough](https://biggtoss.com/rooms): Hindi Season 20 guide to all 8 interconnected Wonderland house zones, interactive seats, the shark pool, and Room 2X pods.
-- [Strategy & TRP Tips](https://biggtoss.com/strategy): Hindi Season 20 tactics for defending the Teapot Throne, jump-dodging slaps, chaining punching bag combos, and timing Jeevandaan recoveries.
-- [Frequently Asked Questions](https://biggtoss.com/faq): Comprehensive answers on gameplay, browser support, mobile controls, private rooms, sound, and parody disclaimers.
-- [Updates & Changelog](https://biggtoss.com/updates): Release history, Season 20 additions, balance tweaks, and ongoing browser performance improvements.
-- [About Bigg Toss](https://biggtoss.com/about): Story behind the unofficial fan-made browser parody created by `@techieinbangalore` and how the HTML5/WebSocket game works.
-- [Contact](https://biggtoss.com/contact): Reach the creator for feedback, bug reports, media inquiries, or takedown requests at `abvibelabs@gmail.com`.
-- [Privacy Policy](https://biggtoss.com/privacy): How Bigg Toss handles anonymous browser IDs, local storage preferences, server logs, and third-party advertising disclosures.
-- [Terms of Use](https://biggtoss.com/terms): Fan-parody notice, acceptable play guidelines, intellectual property disclaimers, and service terms.
+- [Choose an Edition](https://biggtoss.com/): Home page for choosing between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6), with a side-by-side comparison of the two houses.
+- [Play Bigg Toss Hindi (Season 20)](https://biggtoss.com/hindi): Hindi game lobby with the first objective, the route to the pods and controls shown before you join.
+- [Play Bigg Toss Marathi (Season 6)](https://biggtoss.com/marathi): Marathi game lobby with the first objective, the route to the pods and controls shown before you join.
+- [How to Play](https://biggtoss.com/how-to-play): The rules reference for both editions: first match step by step, keyboard and touch controls, exact TRP and combo rules, lives and pods, and private-house invites.
+- [Housemates](https://biggtoss.com/housemates): Playable characters in the Hindi and Marathi houses, what a pick changes (looks and lines, not stats), switching, and what to do if a housemate is taken.
+- [House Maps](https://biggtoss.com/rooms): Labelled top-down diagrams of both houses with doors, the narrow door, the punching bag, throne and pods, plus written routes from the hall to the pods.
+- [Strategy: Bag or Throne](https://biggtoss.com/strategy): When to leave the throne for the punching bag, why a ten-hit chain and five throne seconds both pay 15 TRP, what a rival changes, and a phone tactic without the minimap.
+- [Help & Troubleshooting FAQ](https://biggtoss.com/faq): Symptom, check and fix for houses that will not load, invites that land in the wrong house, missing touch buttons or sound, lost combos and pods.
+- [Updates](https://biggtoss.com/updates): Dated release notes, including the Marathi edition launch on 18 December 2026 and corrected scoring notes.
+- [About Bigg Toss](https://biggtoss.com/about): Who makes the game and how the server-run housemates choose where to walk and react to a slap.
+- [Contact](https://biggtoss.com/contact): Feedback, bug reports, privacy requests and legal notices at `abvibelabs@gmail.com`.
+- [Privacy Policy](https://biggtoss.com/privacy): The AdSense script, advertising consent, server logs, gameplay records and browser storage keys.
+- [Terms of Service](https://biggtoss.com/terms): Free-to-play access, fan-parody notice, fair play rules and virtual TRP scores.
 
 ## Technical Resources & Contact
 
@@ -59,19 +57,19 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 ## Frequently Asked Questions (FAQ)
 
 ### What is Bigg Toss?
-Bigg Toss is an unofficial, free-to-play multiplayer browser parody game. The hub offers Hindi Season 20, hosted by Salman Khan, and Marathi Season 6, hosted by Riteish Deshmukh. Each edition has its own house and public or private rooms.
+Bigg Toss is an unofficial, free multiplayer browser parody game with a Hindi Season 20 house and a Marathi Season 6 house. Each edition has its own house, cast and public or private rooms; the rules are the same in both.
 
 ### Do I need to download or install anything to play Bigg Toss?
-No. Bigg Toss runs directly in desktop and mobile web browsers with zero downloads, zero app installs, and zero sign-ups.
+No. Bigg Toss runs in desktop and mobile web browsers with no download, app install or sign-up.
 
 ### How do I play Bigg Toss with friends?
-Click "Start a private house" at the bottom of the character selection screen, enter the house, and click "Invite" in the sidebar to copy your private `?h=CODE` link to share with friends.
+Open the edition you want, press "Start a private house" under the housemate cards, pick a housemate and enter. Then press "Invite" in the right-hand panel to copy the link for that edition and house, and send it to your friends.
 
 ### How do you earn TRP and recover lives in Bigg Toss?
-You earn TRP by slapping housemates, sitting on the Teapot Throne in the Living Area, and landing combo hits on the Garden Punching Bag. To heal or regain a lost life, enter Room 2X and sit in a Jeevandaan pod.
+Slap housemates (+10), sit on the throne (+3 per full second) and chain punching-bag hits (+1 each, with every 10th hit in a row paying 6 in total). A lost heart only comes back by sitting in a revival pod for more than six seconds: Room 2X in Hindi, the Power Chamber in Marathi.
 
 ### Can you slap Salman Khan in Bigg Toss?
-No. Salman Khan appears as the roaming house host and blocks all slap attempts with signature dialogues.
+No. The cartoon parody host in each edition (Salman Khan in Hindi, Riteish Deshmukh in Marathi) blocks every slap and is not playable.
 
 ### Is Bigg Toss an official Bigg Boss game?
 No. Bigg Toss is an unofficial fan-made parody for cartoon slapstick fun and is not affiliated with, endorsed by, or connected to the television show, its makers, broadcasters, or anyone depicted.

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2640 2050" width="2640" height="2050" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Bigg Toss Marathi house map</title>
+<desc id="desc">Top-down diagram of the Marathi house with north at the top, drawn from the game&#x27;s geometry: eight rooms, doorways, obstacles and the pool. A marked route runs from the Sabhamandap living hall west (left on screen) into the Misal &amp; Ration Kitchen, then north through the door signed POWER to the two pods in the Power Chamber. The punching bag is in the east half of the garden and the Power Throne is on the east side of the Sabhamandap living hall. A dashed line shows the optional narrow SHORTCUT door.</desc>
+<defs><pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="#cfc6da"/><rect width="6" height="18" fill="#7b6a90"/></pattern><pattern id="narrow" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="16" height="16" fill="#fff7e6"/><rect width="6" height="16" fill="#2b1b3d"/></pattern><pattern id="water" width="80" height="44" patternUnits="userSpaceOnUse"><rect width="80" height="44" fill="#bfe5f1"/><path d="M0 28 Q20 12 40 28 T80 28" fill="none" stroke="#1d6c87" stroke-width="5"/></pattern><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c2185b"/></marker></defs>
+<rect width="2640" height="2050" fill="#2b1b3d"/>
+<rect x="80" y="1090" width="2480" height="650" fill="#e2f0d6"/>
+<rect x="80" y="430" width="520" height="570" fill="#fbe9a6"/>
+<rect x="620" y="430" width="880" height="570" fill="#fbe2c6"/>
+<rect x="1520" y="430" width="620" height="570" fill="#e6dbf5"/>
+<rect x="2160" y="540" width="400" height="460" fill="#d6edf5"/>
+<rect x="100" y="110" width="480" height="210" fill="#d3efe7"/>
+<rect x="660" y="110" width="280" height="210" fill="#eee4cf"/>
+<rect x="1160" y="110" width="260" height="210" fill="#f6d4de"/>
+<rect x="200" y="320" width="60" height="110" fill="#fff7e6"/>
+<rect x="444" y="320" width="44" height="110" fill="url(#narrow)"/>
+<rect x="770" y="320" width="60" height="110" fill="#fff7e6"/>
+<rect x="1260" y="320" width="60" height="110" fill="#fff7e6"/>
+<rect x="600" y="520" width="20" height="240" fill="#fff7e6"/>
+<rect x="1500" y="560" width="20" height="140" fill="#fff7e6"/>
+<rect x="2140" y="740" width="20" height="100" fill="#fff7e6"/>
+<rect x="260" y="1000" width="80" height="90" fill="#fff7e6"/>
+<rect x="1020" y="1000" width="80" height="90" fill="#fff7e6"/>
+<rect x="2320" y="1000" width="80" height="90" fill="#fff7e6"/>
+<rect x="160" y="1260" width="480" height="300" rx="60" fill="url(#water)" stroke="#2b1b3d" stroke-width="6"/>
+<rect x="960" y="430" width="200" height="24" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="890" y="580" width="50" height="140" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1180" y="580" width="50" height="140" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="970" y="732" width="180" height="34" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1005" y="622" width="110" height="56" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1360" y="895" width="90" height="60" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="690" y="850" width="280" height="50" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="632" y="440" width="30" height="24" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1458" y="440" width="30" height="24" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="632" y="952" width="36" height="30" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="80" y="500" width="64" height="420" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="240" y="660" width="220" height="64" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="504" y="830" width="80" height="140" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="140" y="170" width="34" height="26" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="200" y="170" width="34" height="26" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="765" y="170" width="70" height="36" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="680" y="168" width="44" height="30" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="876" y="168" width="44" height="30" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1258" y="190" width="64" height="44" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1540" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1630" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1720" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1850" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1940" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2030" y="440" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1538" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1624" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1710" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1796" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1882" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1968" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2054" y="886" width="70" height="100" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1530" y="716" width="100" height="64" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1530" y="798" width="100" height="64" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2030" y="566" width="100" height="64" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2030" y="650" width="100" height="64" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1750" y="690" width="160" height="46" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1808" y="594" width="44" height="34" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2320" y="540" width="200" height="30" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2280" y="745" width="120" height="42" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2500" y="610" width="50" height="120" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2176" y="946" width="32" height="26" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="992" y="1092" width="26" height="34" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1102" y="1092" width="26" height="34" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="200" y="1370" width="96" height="80" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="674" y="1210" width="56" height="34" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="670" y="1310" width="48" height="86" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="670" y="1420" width="48" height="86" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1480" y="1440" width="60" height="40" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1980" y="1260" width="110" height="42" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2240" y="1340" width="76" height="44" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1770" y="1560" width="40" height="28" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1850" y="1612" width="34" height="24" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="1690" y="1620" width="34" height="24" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="140" y="1650" width="180" height="46" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="2280" y="1650" width="180" height="46" fill="url(#hatch)" stroke="#2b1b3d" stroke-width="3"/>
+<rect x="98" y="1665" width="338" height="57" rx="22" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="267" y="1709" font-size="42" font-weight="700" fill="#2b1b3d" text-anchor="middle">Aangan garden</text>
+<rect x="98" y="933" width="457" height="49" rx="19" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="326" y="970" font-size="36" font-weight="700" fill="#2b1b3d" text-anchor="middle">Misal &amp; Ration Kitchen</text>
+<rect x="638" y="925" width="409" height="57" rx="22" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="842" y="969" font-size="42" font-weight="700" fill="#2b1b3d" text-anchor="middle">Sabhamandap hall</text>
+<rect x="1538" y="925" width="504" height="57" rx="22" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="1790" y="969" font-size="42" font-weight="700" fill="#2b1b3d" text-anchor="middle">Swarg &amp; Narak bedroom</text>
+<rect x="2178" y="929" width="341" height="53" rx="20" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="2348" y="970" font-size="39" font-weight="700" fill="#2b1b3d" text-anchor="middle">Royal Snangruh</text>
+<text x="340" y="84" font-size="46" font-weight="700" fill="#ffffff" text-anchor="middle">Power Chamber</text>
+<text x="800" y="84" font-size="40" font-weight="700" fill="#ffffff" text-anchor="middle">Ulta-Pulta Fame</text>
+<text x="1290" y="84" font-size="46" font-weight="700" fill="#ffffff" text-anchor="middle">BB Darbar</text>
+<polyline points="1060,715 972,684 972,564 756,564 610,640 276,468 230,454 230,296 448,238 448,220" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#ffffff" stroke-width="34"/>
+<polyline points="1060,715 972,684 972,564 756,564 610,640 466,454 466,296 448,238 448,220" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#ffffff" stroke-width="24"/>
+<polyline points="1060,715 972,684 972,564 756,564 610,640 466,454 466,296 448,238 448,220" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#2b1b3d" stroke-width="11" stroke-dasharray="26 20"/>
+<polyline points="1060,715 972,684 972,564 756,564 610,640 276,468 230,454 230,296 448,238 448,220" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2185b" stroke-width="18" marker-end="url(#arrow)"/>
+<rect x="158" y="372" width="144" height="44" rx="8" fill="#2b1b3d" stroke="#ffffff" stroke-width="3"/><text x="230" y="406" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">POWER</text>
+<rect x="359" y="372" width="215" height="44" rx="8" fill="#2b1b3d" stroke="#ffffff" stroke-width="3"/><text x="466" y="406" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">SHORTCUT</text>
+<rect x="739" y="372" width="121" height="44" rx="8" fill="#2b1b3d" stroke="#ffffff" stroke-width="3"/><text x="800" y="406" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">BBM6</text>
+<rect x="1206" y="372" width="168" height="44" rx="8" fill="#2b1b3d" stroke="#ffffff" stroke-width="3"/><text x="1290" y="406" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">DARBAR</text>
+<rect x="947" y="1023" width="225" height="44" rx="8" fill="#2b1b3d" stroke="#ffffff" stroke-width="3"/><text x="1060" y="1057" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle">MAIN DOOR</text>
+<circle cx="1860" cy="1302" r="34" fill="#ffffff" stroke="#2b1b3d" stroke-width="8"/>
+<circle cx="1860" cy="1302" r="12" fill="#2b1b3d"/>
+<rect x="1693" y="1198" width="334" height="51" rx="20" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="1860" y="1238" font-size="38" font-weight="700" fill="#2b1b3d" text-anchor="middle">PUNCHING BAG</text>
+<rect x="1330" y="650" width="92" height="46" rx="10" fill="#ffffff" stroke="#2b1b3d" stroke-width="8"/>
+<rect x="1280" y="584" width="192" height="51" rx="20" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="1376" y="624" font-size="38" font-weight="700" fill="#2b1b3d" text-anchor="middle">THRONE</text>
+<rect x="420" y="180" width="56" height="44" rx="14" fill="#ffffff" stroke="#2b1b3d" stroke-width="8"/>
+<rect x="500" y="180" width="56" height="44" rx="14" fill="#ffffff" stroke="#2b1b3d" stroke-width="8"/>
+<rect x="422" y="122" width="132" height="49" rx="19" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/><text x="488" y="159" font-size="36" font-weight="700" fill="#2b1b3d" text-anchor="middle">PODS</text>
+<circle cx="1060" cy="715" r="36" fill="#2b1b3d" stroke="#ffffff" stroke-width="7"/><text x="1060" y="730" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="610" cy="640" r="36" fill="#2b1b3d" stroke="#ffffff" stroke-width="7"/><text x="610" y="655" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="230" cy="454" r="36" fill="#2b1b3d" stroke="#ffffff" stroke-width="7"/><text x="230" y="469" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="230" cy="296" r="36" fill="#2b1b3d" stroke="#ffffff" stroke-width="7"/><text x="230" y="311" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="0" y="1800" width="2640" height="6" fill="#fff7e6"/>
+<text x="100" y="1874" font-size="46" font-weight="700" fill="#ffffff" text-anchor="start">BIGG TOSS MARATHI HOUSE  ·  North is up  ·  West ←  → East</text>
+<polyline points="100,1950 180,1950" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#ffffff" stroke-width="30"/><polyline points="100,1950 170,1950" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2185b" stroke-width="16" marker-end="url(#arrow)"/>
+<text x="210" y="1962" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Marked route to the pods</text>
+<circle cx="780" cy="1950" r="36" fill="#2b1b3d" stroke="#ffffff" stroke-width="7"/><text x="780" y="1965" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="850" y="1962" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Route step (matches the text)</text>
+<polyline points="1380,1950 1466,1950" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#ffffff" stroke-width="22"/><polyline points="1380,1950 1466,1950" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#2b1b3d" stroke-width="10" stroke-dasharray="20 14"/>
+<text x="1490" y="1962" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Optional narrow shortcut</text>
+<rect x="2020" y="1928" width="88" height="44" rx="17" fill="#ffffff" stroke="#2b1b3d" stroke-width="5"/>
+<text x="2130" y="1962" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Landmark label</text>
+<rect x="100" y="1992" width="88" height="44" fill="#fff7e6" stroke="#ffffff" stroke-width="3"/>
+<text x="210" y="2026" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Doorway or floor</text>
+<rect x="740" y="1992" width="88" height="44" fill="url(#hatch)" stroke="#ffffff" stroke-width="3"/>
+<text x="850" y="2026" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Furniture you walk around</text>
+<rect x="1380" y="1992" width="88" height="44" fill="url(#water)" stroke="#ffffff" stroke-width="3"/>
+<text x="1490" y="2026" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Pool (you move slower)</text>
+<rect x="2020" y="1992" width="88" height="44" fill="url(#narrow)" stroke="#ffffff" stroke-width="3"/>
+<text x="2130" y="2026" font-size="34" font-weight="400" fill="#ffffff" text-anchor="start">Narrow door</text>
+</svg>

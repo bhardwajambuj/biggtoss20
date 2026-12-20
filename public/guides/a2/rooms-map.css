@@ -1,0 +1,128 @@
+/* House-map page only. Every selector is scoped to .a2-* so shared pages are unaffected. */
+
+.a2-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.a2-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  border: 2px solid var(--gold, #f5c542);
+  background: rgba(245, 197, 66, .12);
+  color: var(--cream, #fff7e6);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.a2-jump a:hover {
+  background: rgba(245, 197, 66, .24);
+  color: var(--gold-bright, #ffe14a);
+}
+
+.a2-house {
+  scroll-margin-top: 16px;
+}
+
+.a2-house > h2 {
+  margin-top: 0;
+}
+
+.a2-facts {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.a2-facts li {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong, rgba(255, 247, 230, .24));
+  background: rgba(255, 247, 230, .06);
+}
+
+.a2-figure {
+  margin: 18px 0;
+}
+
+.a2-scroll {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong, rgba(255, 247, 230, .24));
+  background: #2b1b3d;
+}
+
+.a2-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.a2-figure figcaption {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--muted, rgba(255, 247, 230, .78));
+}
+
+.a2-route li {
+  margin-bottom: 8px;
+}
+
+.a2-route li::marker {
+  font-weight: 800;
+  color: var(--gold-bright, #ffe14a);
+}
+
+.a2-legend {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+}
+
+.a2-legend dt {
+  font-weight: 800;
+  color: var(--gold-bright, #ffe14a);
+}
+
+.a2-legend dd {
+  margin: 0;
+}
+
+.a2-house caption {
+  caption-side: top;
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 700;
+  color: var(--muted, rgba(255, 247, 230, .78));
+}
+
+.a2-house td,
+.a2-house th[scope="row"] {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  .a2-scroll img {
+    width: 960px;
+    max-width: none;
+  }
+
+  .a2-legend {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .a2-legend dd {
+    margin-bottom: 8px;
+  }
+}

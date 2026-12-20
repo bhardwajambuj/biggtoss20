@@ -169,12 +169,16 @@ class SeoAeoAssetsTests(unittest.TestCase):
             html = page_path.read_text(encoding="utf-8")
             canonical = _canonical_url(route)
 
-            # Unique <title>
+            # The playable routes share a short tab title; guide pages keep distinct titles.
             m_title = re.search(r"<title>(.*?)</title>", html, re.S)
             self.assertIsNotNone(m_title, f"{filename} missing <title>")
             title = html_lib.unescape(m_title.group(1).strip())
             self.assertTrue(title, f"{filename} has empty <title>")
-            self.assertNotIn(title, titles.values(), f"Duplicate <title> on {filename}: {title}")
+            if route in {"/", "/hindi", "/marathi"}:
+                self.assertEqual(title, "BiggToss", filename)
+            else:
+                self.assertNotEqual(title, "BiggToss", filename)
+                self.assertNotIn(title, titles.values(), f"Duplicate <title> on {filename}: {title}")
             titles[filename] = title
 
             # Unique <meta name="description">
@@ -220,6 +224,64 @@ class SeoAeoAssetsTests(unittest.TestCase):
 
         self.assertEqual(len(titles), 13)
         self.assertEqual(len(descriptions), 13)
+
+    def test_shared_nav_and_footer_offer_both_houses(self) -> None:
+        for _, filename in PUBLIC_PAGES:
+            html = (PUBLIC / filename).read_text(encoding="utf-8")
+            nav = re.search(r'<nav class="site-nav".*?</nav>', html, re.S)
+            footer = re.search(r'<footer\s+class="site-footer".*?</footer>', html, re.S)
+            for block, label in ((nav, "site-nav"), (footer, "site-footer")):
+                self.assertIsNotNone(block, f"{filename} missing {label}")
+                for lobby in ("/hindi", "/marathi"):
+                    self.assertIn(f'href="{lobby}"', block.group(0), f"{filename} {label} missing {lobby}")
+
+    def test_guide_asset_refs_are_versioned(self) -> None:
+        for _, filename in PUBLIC_PAGES:
+            html = (PUBLIC / filename).read_text(encoding="utf-8")
+            for ref in re.findall(r'(?:src|href)="(/guides/a[134]/[^"]+)"', html):
+                self.assertRegex(ref, r"\?v=[\w.-]+$", f"{filename}: {ref}")
+
+    def _svg_text_px(self, path: Path, rendered_width: float) -> float:
+        root = ET.parse(path).getroot()
+        view_width = float(root.get("viewBox").split()[2])
+        sizes = [float(el.get("font-size")) for el in root.iter() if el.get("font-size")]
+        self.assertTrue(sizes, path.name)
+        return min(sizes) * rendered_width / view_width
+
+    def test_homepage_previews_readable_on_phones(self) -> None:
+        # 320px viewport: 288px content minus figure padding and border.
+        for name in ("hindi-house.svg", "marathi-house.svg"):
+            self.assertGreaterEqual(self._svg_text_px(PUBLIC / "guides" / "a1" / name, 260), 12, name)
+        html = (PUBLIC / "index.html").read_text(encoding="utf-8")
+        for edition in ("hindi", "marathi"):
+            fig = re.search(rf'<figure>\s*<img src="/guides/a1/{edition}-house\.svg.*?</figure>', html, re.S)
+            self.assertIsNotNone(fig, edition)
+            self.assertIn(f'class="a1-map-link" href="/rooms#{edition}"', fig.group(0))
+
+    def test_guide_diagrams_scroll_locally_at_legible_size(self) -> None:
+        for page, css, names in (
+            ("strategy.html", "a3/strategy.css", ("a3/bag-vs-throne-timeline.svg",)),
+            ("how-to-play.html", "a4/guide.css",
+             ("a4/desktop-controls.svg", "a4/phone-controls.svg", "a4/combo-timeline.svg")),
+        ):
+            html = (PUBLIC / page).read_text(encoding="utf-8")
+            min_width = re.search(r"-scroll img \{\s*min-width: (\d+)px", (PUBLIC / "guides" / css).read_text())
+            self.assertIsNotNone(min_width, css)
+            for name in names:
+                self.assertRegex(html, rf'<div class="a[34]-scroll" role="region" tabindex="0" aria-label="[^"]+">'
+                                       rf'\s*<img src="/guides/{re.escape(name)}\?v=', name)
+                self.assertIn(f'href="/guides/{name}?v=', html, f"{name} full-size link")
+                px = self._svg_text_px(PUBLIC / "guides" / name, int(min_width.group(1)))
+                self.assertGreaterEqual(px, 10, name)
+
+    def test_sitemap_lastmod_not_older_than_page_date_modified(self) -> None:
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        root = ET.parse(PUBLIC / "sitemap.xml").getroot()
+        lastmod = {u.findtext(f"{ns}loc"): u.findtext(f"{ns}lastmod") for u in root.findall(f"{ns}url")}
+        for route, filename in PUBLIC_PAGES:
+            html = (PUBLIC / filename).read_text(encoding="utf-8")
+            for modified in re.findall(r'"dateModified":\s*"([\d-]+)"', html):
+                self.assertGreaterEqual(lastmod[_canonical_url(route)], modified, filename)
 
     def test_privacy_html_has_adsense_and_data_disclosures(self) -> None:
         html = (PUBLIC / "privacy.html").read_text(encoding="utf-8")
@@ -297,6 +359,110 @@ class SeoAeoAssetsTests(unittest.TestCase):
     def test_stats_html_is_noindex(self) -> None:
         html = (PUBLIC / "stats.html").read_text(encoding="utf-8")
         self.assertIn('<meta name="robots" content="noindex">', html)
+
+
+FORCED_TOUCH_PRELUDE = r"""
+const log = typeof print === "function" ? print : console.log;
+function assert(ok, message) { if (!ok) throw new Error(message); }
+if (typeof URLSearchParams === "undefined") {
+  globalThis.URLSearchParams = class {
+    constructor(value) { this.keys = (value.replace(/^\?/, "") || "").split("&").filter(Boolean)
+      .map((bit) => decodeURIComponent(bit.split("=")[0])); }
+    has(key) { return this.keys.includes(key); }
+  };
+}
+const link = (pathname) => ({ pathname, href: pathname });
+const noop = () => {};
+globalThis.setInterval = noop;
+globalThis.fetch = () => Promise.reject(new Error("offline"));
+function run(search, page, check) {
+  globalThis.location = { search };
+  const cards = { "#chooseHindi": link("/hindi"), "#chooseMarathi": link("/marathi") };
+  const pill = link(page === "hindi" ? "/marathi" : "/hindi");
+  const home = [link("/"), link("/")]; // Shared lobby/Switch link and the in-game link.
+  const editions = [link("/hindi"), link("/marathi")];
+  const classes = new Set();
+  const listeners = {};
+  globalThis.addEventListener = (name, fn) => { listeners[name] = fn; };
+  globalThis.document = {
+    documentElement: { classList: { add(cls) { classes.add(cls); } } },
+    querySelector() { return null; },
+    querySelectorAll(selector) {
+      if (selector === "[data-keep-touch]") return [pill, ...home, ...editions];
+      return selector.split(",").map((s) => cards[s.trim()]).filter(Boolean);
+    },
+  };
+  (page === "portal" ? runPortal : runLobby[page])();
+  if (listeners.DOMContentLoaded) listeners.DOMContentLoaded();
+  check({ cards, pill, home, editions, classes });
+}
+"""
+
+FORCED_TOUCH_SCENARIOS = r"""
+run("?mobile=1&h=ABCDE&utm_source=x", "portal", ({ cards }) => {
+  assert(cards["#chooseHindi"].href === "/hindi?mobile=1", "Hindi card: " + cards["#chooseHindi"].href);
+  assert(cards["#chooseMarathi"].href === "/marathi?mobile=1", "Marathi card: " + cards["#chooseMarathi"].href);
+});
+for (const search of ["", "?h=ABCDE", "?utm_source=x"]) {
+  run(search, "portal", ({ cards }) => {
+    assert(cards["#chooseHindi"].href === "/hindi" && cards["#chooseMarathi"].href === "/marathi",
+           "cards changed without mobile for " + JSON.stringify(search));
+  });
+}
+for (const page of ["hindi", "marathi"]) {
+  const other = page === "hindi" ? "/marathi" : "/hindi";
+  run("?h=ABCDE&mobile=1&utm_source=x", page, ({ pill, home, editions, classes }) => {
+    assert(classes.has("mobile"), page + " lobby did not force touch");
+    assert(pill.href === other + "?mobile=1", page + " switch pill: " + pill.href);
+    assert(home.every(a => a.href === "/?mobile=1"), page + " home links dropped touch mode");
+    assert(editions.every(a => a.href === a.pathname + "?mobile=1"), page + " edition links dropped touch mode");
+  });
+  run("?h=ABCDE", page, ({ pill, home, classes }) => {
+    assert(!classes.has("mobile") && pill.href === other, page + " lobby changed without mobile");
+    assert(home.every(a => a.href === "/"), page + " normal home links should not force touch mode");
+  });
+}
+log("forced touch checks passed");
+"""
+
+
+class ForcedTouchForwardingTests(unittest.TestCase):
+    """Runs the real portal script and lobby head script against a stub DOM."""
+
+    def test_only_forced_touch_is_forwarded_between_home_and_editions(self) -> None:
+        import shutil
+        import subprocess
+
+        jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+        runtime = shutil.which("node") or (str(jsc) if jsc.is_file() else None)
+        if not runtime:
+            self.skipTest("Requires Node or JavaScriptCore")
+
+        portal = (PUBLIC / "js" / "portal.js").read_text(encoding="utf-8")
+        imports = re.findall(r"^import\s*\{([^}]*)\}\s*from\s*['\"][^'\"]+['\"];?\s*$", portal, re.M)
+        self.assertTrue(imports, "portal.js imports changed; update the stubs")
+        stubs = "".join(f"const {name.strip()} = noop;\n" for group in imports for name in group.split(","))
+        portal_body = re.sub(r"^import\s.*$", "", portal, flags=re.M)
+        self.assertNotIn("import ", portal_body)
+
+        lobbies = []
+        for page in ("hindi", "marathi"):
+            html = (PUBLIC / f"{page}.html").read_text(encoding="utf-8")
+            head_script = re.search(r"<script>(.*?)</script>", html.split("</head>")[0], re.S)
+            self.assertIsNotNone(head_script, page)
+            self.assertEqual(html.count('class="home-link nav-icon" href="/" data-keep-touch aria-label="Home"'), 2)
+            lobbies.append(f"{page}() {{ {head_script.group(1)} }}")
+
+        source = (FORCED_TOUCH_PRELUDE
+                  + "function runPortal() {\n" + stubs + portal_body + "\n}\n"
+                  + "const runLobby = {\n" + ",\n".join(lobbies) + "\n};\n"
+                  + FORCED_TOUCH_SCENARIOS)
+        with tempfile.TemporaryDirectory() as directory:
+            harness = Path(directory) / "forced_touch.js"
+            harness.write_text(source, encoding="utf-8")
+            result = subprocess.run([runtime, str(harness)], capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("forced touch checks passed", result.stdout, result.stdout + result.stderr)
 
 
 class ServerSeoHeadersTests(unittest.TestCase):

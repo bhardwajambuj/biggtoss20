@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-labelledby="t d">
+<title id="t">Bigg Toss Marathi Season 6: route from the hall to the pods</title>
+<desc id="d">Simplified preview, north up. The hall is in the middle row with the kitchen to its left. The route goes left through the kitchen, then north through the door signed POWER into the pod room, where the pods are at the east end. The punching bag is in the east of the garden. The full labelled map is on the House Maps page.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffe14a"/></marker></defs>
+<rect width="480" height="400" fill="#150c22"/>
+<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" text-anchor="middle" stroke-linejoin="round">
+<rect x="20" y="16" width="210" height="90" rx="10" fill="#5a1834" stroke="#fff7e6" stroke-opacity=".55" stroke-width="4"/>
+<rect x="20" y="134" width="210" height="140" rx="10" fill="#4a2f12" stroke="#fff7e6" stroke-opacity=".55" stroke-width="4"/>
+<rect x="240" y="134" width="220" height="140" rx="10" fill="#2b1b3d" stroke="#fff7e6" stroke-opacity=".55" stroke-width="4"/>
+<rect x="20" y="290" width="440" height="94" rx="10" fill="#1d3b2c" stroke="#fff7e6" stroke-opacity=".55" stroke-width="4"/>
+<rect x="40" y="104" width="30" height="32" fill="#ffe14a"/>
+<text x="80" y="129" font-size="26" text-anchor="start" fill="#ffe14a">POWER</text>
+<rect x="180" y="24" width="20" height="22" rx="5" fill="#39ff9a"/>
+<rect x="206" y="24" width="20" height="22" rx="5" fill="#39ff9a"/>
+<text x="105" y="62" font-size="34" fill="#39ff9a">PODS</text>
+<text x="125" y="204" font-size="36" fill="#fff7e6">KITCHEN</text>
+<text x="350" y="204" font-size="40" fill="#fff7e6">HALL</text>
+<circle cx="390" cy="337" r="16" fill="#ff3d6e" stroke="#150c22" stroke-width="3"/>
+<text x="364" y="349" font-size="34" text-anchor="end" fill="#ff8fab">BAG</text>
+<polyline points="420,246 55,246 55,90 196,90 196,64" fill="none" stroke="#ffe14a" stroke-width="10" stroke-dasharray="22 12" marker-end="url(#a)"/>
+<path d="M435 26l-12 24h24z" fill="#fff7e6"/>
+<text x="435" y="80" font-size="28" fill="#fff7e6">N</text>
+</g></svg>

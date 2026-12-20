@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>About Bigg Toss | Free Season 20 Multiplayer Browser Game</title>
-<meta name="description" content="Meet the creator behind Bigg Toss, the free Season 20 house parody browser game. Learn how our HTML5 Canvas engine, WebSocket server, and bots work.">
+<title>About Bigg Toss | Creator and How the House Bots Work</title>
+<meta name="description" content="Who makes Bigg Toss, the unofficial Hindi and Marathi parody browser game, and how its server-run housemates choose where to walk and react to a slap.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://biggtoss.com/about">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -15,8 +15,8 @@
 <meta property="og:url" content="https://biggtoss.com/about">
 <meta property="og:site_name" content="Bigg Toss">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="About Bigg Toss | Free Season 20 Multiplayer Browser Game">
-<meta property="og:description" content="Built by @techieinbangalore (AB Vibe Labs): the story, design principles, and custom HTML5 Canvas + Python WebSocket tech behind Bigg Toss.">
+<meta property="og:title" content="About Bigg Toss | Creator and How the House Bots Work">
+<meta property="og:description" content="Made by @techieinbangalore (AB Vibe Labs). A design note on how unpicked housemates pick a destination, chase whoever slapped them, and what they never do.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://biggtoss.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -25,14 +25,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://biggtoss.com/about">
 <meta name="twitter:creator" content="@techieinbnglore">
-<meta name="twitter:title" content="About Bigg Toss | Free Season 20 Multiplayer Browser Game">
-<meta name="twitter:description" content="Built by @techieinbangalore (AB Vibe Labs): the story, design principles, and custom HTML5 Canvas + Python WebSocket tech behind Bigg Toss.">
+<meta name="twitter:title" content="About Bigg Toss | Creator and How the House Bots Work">
+<meta name="twitter:description" content="Made by @techieinbangalore (AB Vibe Labs). A design note on how unpicked housemates pick a destination, chase whoever slapped them, and what they never do.">
 <meta name="twitter:image" content="https://biggtoss.com/og-image.png">
 <meta name="twitter:image:alt" content="Bigg Toss Season 20 multiplayer browser game">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/pages.css?v=i1-2">
 <meta name="google-adsense-account" content="ca-pub-6778354004276731">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6778354004276731"
      crossorigin="anonymous"></script>
@@ -44,8 +44,8 @@
       "@type": "AboutPage",
       "@id": "https://biggtoss.com/about#webpage",
       "url": "https://biggtoss.com/about",
-      "name": "About Bigg Toss | Free Season 20 Multiplayer Browser Game",
-      "description": "Meet the creator behind Bigg Toss, the free Season 20 house parody browser game. Learn how our HTML5 Canvas engine, WebSocket server, and bots work.",
+      "name": "About Bigg Toss | Creator and How the House Bots Work",
+      "description": "Who makes Bigg Toss, the unofficial Hindi and Marathi parody browser game, and how its server-run housemates choose where to walk and react to a slap.",
       "inLanguage": "en",
       "isPartOf": { "@id": "https://biggtoss.com/#website" },
       "breadcrumb": { "@id": "https://biggtoss.com/about#breadcrumb" }
@@ -77,7 +77,8 @@
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary navigation">
     <a class="brand" href="/">BIGG <span>TOSS</span></a>
-    <a href="/">Play</a>
+    <a class="nav-play" href="/hindi">Play Hindi</a>
+    <a class="nav-play" href="/marathi">Play Marathi</a>
     <a href="/how-to-play">How to Play</a>
     <a href="/housemates">Housemates</a>
     <a href="/rooms">House Rooms</a>
@@ -99,60 +100,87 @@
 
   <section class="hero-box">
     <h1>ABOUT <span>BIGG TOSS</span></h1>
-    <p><strong>Bigg Toss</strong> turns the over-the-top comedy of the Season 20 reality-TV house into a fast, zero-install 2D multiplayer slapstick browser game. Created by <strong>@techieinbangalore</strong> (<strong>AB Vibe Labs</strong>), it was built so anyone on a phone or laptop can pick a housemate and enter the chaos in three seconds flat.</p>
-    <div class="meta-row">
-      <span class="badge badge-gold">18 Playable Housemates</span>
-      <span class="badge">8 Interconnected Rooms</span>
-      <span class="badge badge-green">100% Free in Browser</span>
+    <p><strong>Bigg Toss</strong> is an unofficial, fan-made parody browser game made by <strong>@techieinbangalore</strong> (<strong>AB Vibe Labs</strong>). There are two separate editions, <a href="/hindi">Hindi (Season 20)</a> and <a href="/marathi">Marathi (Season 6)</a>. Each has its own eight-room cartoon house, 18 playable characters and a host who can't be slapped. You pick a character, walk the house, and earn TRP by slapping, sitting on the throne or punching the garden bag.</p>
+    <p>This page explains who makes the game and how the characters nobody has picked behave, so you know what to expect from them before you join.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#bot-design">How unpicked housemates behave</a>
+      <a href="#host">The host</a>
+      <a href="#built">How it is built</a>
+      <a href="#creator">Creator and contact</a>
+    </nav>
+  </section>
+
+  <section class="content-card" id="bot-design">
+    <h2>Design note: what an unpicked housemate does</h2>
+    <p>Every contestant that no player has picked is controlled by the game server, not by anyone's browser. The rules below are read from the server code as of 18 December 2026 and are the same in both editions. They describe what the code does; they are not results from timed play sessions.</p>
+
+    <h3>Taking over and handing back</h3>
+    <p>When you pick a character, you take over that body where it stands. In a house that is already running, it keeps its current position, health, lives and TRP; you don't get a fresh copy. When you leave, the server takes the character back after a pause of 1 to 3 seconds.</p>
+    <p>Switching mid-game (<kbd>C</kbd> or the <strong>Switch</strong> button) works the other way round: you keep your position, health, lives and TRP, and the character you leave behind gets the state of the one you took. A bot that was chasing you keeps chasing you, not your old costume.</p>
+
+    <h3>Choosing where to go</h3>
+    <p>When a bot has nothing to do (no route to follow, no grudge and its wait timer has run out), it rolls once and picks one of four plans:</p>
+    <div class="table-wrap">
+      <table aria-label="Idle bot plans and their chances">
+        <thead>
+          <tr><th scope="col">Plan</th><th scope="col">Chance</th><th scope="col">What happens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sit down</td><td>25%</td><td>Walks to a random free seat anywhere in the house (sofa, stool, bed, throne, revival pod, confession chair) and stays 4 to 13 seconds, or 3 to 9.5 seconds on a bed.</td></tr>
+          <tr><td>Climb furniture</td><td>11%</td><td>Picks a random bed, sofa, table or counter. If nobody else is on it or heading there, it walks over, hops on, and hops down after 3 to 8 seconds, or straight away if it wants revenge.</td></tr>
+          <tr><td>Walk to a room</td><td>54%</td><td>Picks a room using the weights below, then a random clear spot inside it.</td></tr>
+          <tr><td>Pause</td><td>10%</td><td>Waits 1 to 4 seconds; half the time it jumps on the spot.</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+    <p><strong>Room weights (out of 100):</strong> garden 30, living area 26, kitchen 12, bedroom 12, bathroom 8, revival room (Room 2X in Hindi, Power Chamber in Marathi) 5, Room 20 or Ulta-Pulta Fame 4, confession room 3. Both editions use the same weights, but the rooms are in different places. The kitchen and revival room are on the right of the Hindi house and on the left of the Marathi house (see the <a href="/rooms#hindi">Hindi</a> and <a href="/rooms#marathi">Marathi</a> maps).</p>
+    <p>The route comes from an A* search over a grid of walkable floor, smoothed into straight segments, and each step is checked against walls. A bot that stays in bed for more than 7 seconds is woken by the rooster and loses 5 TRP, exactly like a player.</p>
 
-  <section class="content-card">
-    <h2>Why We Built Bigg Toss</h2>
-    <p>Every season of Indian reality-TV house drama spawns iconic catchphrases, wild living-room arguments, and unforgettable set pieces — from oversized teapot thrones and backyard shark pools to glowing confession chairs. Watching the memes roll in, we asked a simple question: <em>what if you could actually walk around that house with your friends and slap everyone for TRP right inside a browser tab?</em></p>
-    <p>Too many modern web games bury the fun behind 200 MB downloads, mandatory account creation, app-store redirects, or empty lobbies where you wait minutes for a match. Bigg Toss was engineered from day one to eliminate every ounce of friction. Open <code>biggtoss.com</code>, tap any of the 18 housemates, press <strong>Enter the House</strong>, and you are instantly running across the Garden Area while 17 other housemates brawl, trash-talk, and chase the Teapot Throne around you.</p>
-  </section>
-
-  <section class="content-card">
-    <h2>Our Four Design Principles</h2>
-    <div class="grid-2">
-      <article class="room-card">
-        <span class="badge badge-gold">Principle 1</span>
-        <h3>Zero Friction, Instant Play</h3>
-        <p>No app store downloads, no sign-up walls, and no passwords. Desktop players jump in with <code>WASD</code>, <code>Space</code>, <code>F</code>, and <code>E</code>; mobile players get a responsive thumbstick and slap pad automatically.</p>
-      </article>
-      <article class="room-card">
-        <span class="badge badge-green">Principle 2</span>
-        <h3>Always Free, Never Pay-to-Win</h3>
-        <p>Every single housemate, room, punching bag combo, and private invite house is unlocked for everyone from second one. TRP is earned purely by skill, timing, and house awareness.</p>
-      </article>
-      <article class="room-card">
-        <span class="badge badge-pink">Principle 3</span>
-        <h3>Lively Houses, Solo or With Friends</h3>
-        <p>Public rooms are always buzzing because all 18 housemates are active simultaneously. Start a private house, share one link, and watch AI housemates seamlessly hand control over to your friends as they drop in.</p>
-      </article>
-      <article class="room-card">
-        <span class="badge">Principle 4</span>
-        <h3>Safe Cartoon Slapstick</h3>
-        <p>Bigg Toss celebrates comic-book animation, playful predefined quips, and lighthearted parody. With zero free-text chat, lobbies stay fun and welcoming for friends and casual players alike.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="content-card">
-    <h2>How Bigg Toss Works Under the Hood</h2>
-    <p>We love clean, fast web engineering. Instead of shipping a bloated third-party game engine, Bigg Toss is hand-crafted from scratch to load fast even on mobile data connections:</p>
+    <h3>Reacting to a slap</h3>
     <ul>
-      <li><strong>Custom HTML5 2D Canvas Engine:</strong> The entire Wonderland-style house — 8 interconnected rooms, climbable furniture, shark pool water ripples, Jeevandaan healing pods, dynamic comic-book character portraits, and flying slap effects — is rendered smoothly in vanilla ES modules with procedural Web Audio sound synthesis.</li>
-      <li><strong>Real-Time Python WebSocket Server:</strong> Multiplayer synchronization runs on a custom, zero-dependency Python 3 <code>asyncio</code> server broadcasting authoritative room state at 12 ticks per second across public lobbies and on-demand private houses.</li>
-      <li><strong>Seamless Deterministic AI Housemates:</strong> Every unpicked housemate is piloted server-side by an AI brain that roams all 8 rooms, battles rivals, climbs onto the Living Area Teapot Throne, lands punching-bag combos, and retreats to Room 2X when low on health. The instant a human player picks that character, control transfers live with zero loading screen — and returns to the house AI when they leave.</li>
-      <li><strong>The Unslappable Host:</strong> Roaming quietly across the set at his own pace is the host, who blocks every slap attempt with classic deadpan commentary so the house never forgets who runs the show.</li>
+      <li>A slap removes 1 of 5 health points and stuns the target for 0.8 seconds. A bot that survives it is pushed back up to 46 map units (the house is 2,640 units wide, and walls stop the push). It then drops its current plan and waits 0.9 seconds.</li>
+      <li>There is then a 65% chance it holds a grudge against whoever slapped it. For up to 4.5 seconds it chases about a third faster than it normally walks (158 instead of 118 map units per second) and swings once (two chances in three) or twice. If you are up on furniture where it can't reach, it jumps and swings with a longer reach, so furniture isn't a safe spot.</li>
+      <li>The grudge ends when the 4.5 seconds run out, its swings are used up or its target is knocked out.</li>
+      <li>Separately, every so often a bot slaps anyone standing right next to it, then waits 18 to 50 seconds before doing that again.</li>
+      <li>If a slap takes the last health point, a bot loses a life under the same rules as a player: with a life left it reappears beside the revival pods; with none it goes back to the garden gate with both lives and half its TRP.</li>
+    </ul>
+
+    <h3>What bots don't do</h3>
+    <ul>
+      <li><strong>They aren't deterministic.</strong> Every choice above uses Python's random number generator without a fixed seed, so no two houses play out the same way.</li>
+      <li><strong>They don't retreat when health is low.</strong> The bot logic never checks health. Health comes back the same way for everyone: the first point 6 seconds after the last hit, then one every 4 seconds.</li>
+      <li><strong>They don't go to the pods to save a life.</strong> A bot only ends up there if it is knocked out with a life left, or if a random seat or room choice happens to land it there.</li>
+      <li><strong>They don't farm the throne or the punching bag.</strong> The throne is one of many seats a bot might pick at random, and bots never aim for the bag.</li>
+    </ul>
+    <div class="callout">
+      <strong>What this means when you play (editorial advice from the rules above, not a measured result):</strong> after you slap a bot, expect roughly a two-in-three chance it comes after you for a few seconds. Staying out of reach until the grudge runs out, or jumping as it swings (characters in mid-jump can't be slapped), avoids the return hit. A bot that you haven't slapped isn't hunting you; it is just following one of the plans above.
+    </div>
+  </section>
+
+  <section class="content-card" id="host">
+    <h2>The host</h2>
+    <p>Each edition has one host character. He isn't playable and is controlled separately from the contestants.</p>
+    <ul>
+      <li>He can't be slapped. A swing at him is blocked, he turns to the player and answers with one of six block lines, no more than once every 2.5 seconds.</li>
+      <li>He walks more slowly than the housemates (92 map units per second against their 118). When players are in the house, about half of his walks head towards one of them; the rest go to a random spot.</li>
+      <li>He refuses any route that would take him through the pool.</li>
+      <li>Roughly every 8 to 15 seconds he stops to say one of 16 lines, going through all of them before any repeats.</li>
     </ul>
   </section>
 
-  <section class="content-card">
-    <h2>Meet the Creator</h2>
-    <p>Bigg Toss is built and maintained by <strong>@techieinbangalore</strong> under <strong>AB Vibe Labs</strong> — an indie builder in Bengaluru crafting playful, fast-loading web experiments, interactive browser games, and internet culture projects.</p>
+  <section class="content-card" id="built">
+    <h2>How it is built</h2>
+    <ul>
+      <li><strong>Server:</strong> one Python program that uses only the standard library. It runs every house, updates each one 12 times a second and sends positions to every browser in that house.</li>
+      <li><strong>Browser:</strong> the house is drawn on an HTML canvas with plain JavaScript. Keyboards and mice work on desktop, and touch screens get on-screen controls (see <a href="/how-to-play#controls">controls</a>).</li>
+      <li><strong>No accounts and no free-text chat:</strong> the quick-chat button sends the number of a prewritten line, and the server only passes on numbers from that fixed range.</li>
+      <li><strong>Two editions, kept apart:</strong> Hindi and Marathi run on the same server, but each has its own houses, room codes and characters. The <a href="/updates#marathi-launch">Marathi launch notes</a> compare the two layouts.</li>
+    </ul>
+  </section>
+
+  <section class="content-card" id="creator">
+    <h2>Creator and contact</h2>
+    <p>Bigg Toss is built and maintained by <strong>@techieinbangalore</strong> under the name <strong>AB Vibe Labs</strong>. Bug reports and suggestions are welcome by email or through the <a href="/contact">contact page</a>; please don't include private room codes.</p>
     <div class="social-links">
       <a class="social-btn" href="https://www.instagram.com/techieinbangalore/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>
@@ -170,33 +198,23 @@
   </section>
 
   <section class="content-card">
-    <h2>Explore the House Guides</h2>
-    <p>New to the Season 20 house or aiming for the #1 TRP spot? Dive into our full player guides:</p>
-    <div class="grid-3">
-      <article class="room-card">
-        <h3><a href="/how-to-play">How to Play</a></h3>
-        <p>Controls for desktop and mobile, lives, TRP scoring, private houses, and switching housemates.</p>
-      </article>
-      <article class="room-card">
-        <h3><a href="/housemates">Housemates</a></h3>
-        <p>Meet all 18 playable contestants, wildcard entries, signature catchphrases, and the unslappable host.</p>
-      </article>
-      <article class="room-card">
-        <h3><a href="/rooms">House Rooms</a></h3>
-        <p>Tour all 8 rooms — from the Garden Punching Bag and Teapot Throne to Room 2X Jeevandaan pods.</p>
-      </article>
-    </div>
-    <p>Looking for pro tips or answers? Check out <a href="/strategy">Strategy</a>, <a href="/faq">FAQ</a>, <a href="/updates">Updates</a>, or reach out via our <a href="/contact">Contact page</a>.</p>
+    <h2>Where to go next</h2>
+    <ul>
+      <li>Find the revival pods from the hall: <a href="/rooms#hindi">Hindi map</a> or <a href="/rooms#marathi">Marathi map</a>.</li>
+      <li>Decide between the throne and the punching bag: <a href="/strategy#bag-vs-throne">bag vs throne</a>.</li>
+      <li>Check the scoring rules once: <a href="/how-to-play#scoring">how scoring works</a>.</li>
+      <li>See what changed and when: <a href="/updates">updates</a>.</li>
+    </ul>
   </section>
 
   <section class="cta-bar">
     <div>
-      <h2>Enter the Season 20 House</h2>
-      <p>Two lives. One teapot throne. Unlimited thappad — play free in your browser right now.</p>
+      <h2>Pick a house</h2>
+      <p>Both editions are free to play in the browser.</p>
     </div>
     <div class="cta-actions">
-      <a class="cta-btn" href="/">PLAY NOW</a>
-      <a class="cta-btn secondary" href="/strategy">READ STRATEGY</a>
+      <a class="cta-btn" href="/hindi">PLAY HINDI</a>
+      <a class="cta-btn secondary" href="/marathi">PLAY MARATHI</a>
     </div>
   </section>
 </main>
@@ -205,6 +223,8 @@
   <div class="footer-inner">
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/">Play</a>
+      <a href="/hindi">Hindi S20</a>
+      <a href="/marathi">Marathi S6</a>
       <a href="/how-to-play">How to Play</a>
       <a href="/housemates">Housemates</a>
       <a href="/rooms">House Rooms</a>

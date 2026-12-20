@@ -1,11 +1,18 @@
 // Portal script: draws the animated eye + host previews and shows live counts.
 
-import { drawAvatar } from './avatar.js?v=editions-2';
-import { drawEye } from './house.js?v=editions-2';
+import { drawAvatar } from './avatar.js?v=editions-7';
+import { drawEye } from './house.js?v=editions-7';
+import { setupNavMenu } from './nav-menu.js?v=editions-7';
 
 const $ = (s) => document.querySelector(s);
+setupNavMenu($('.portal-menu'));
 
 async function initPortal() {
+  // Forward only the forced touch layout; invite codes and other params must not follow.
+  if (new URLSearchParams(location.search).has('mobile')) {
+    for (const a of document.querySelectorAll('#chooseHindi, #chooseMarathi')) a.href = `${a.pathname}?mobile=1`;
+  }
+
   const eye = $('#logoEye');
   if (eye) drawEye(eye.getContext('2d'), 110, 60, 42);
 

@@ -93,6 +93,10 @@ a:hover {
 }
 
 /* ----------------------------------------------------------- Site Header */
+html {
+  scroll-padding-top: 96px; /* sticky header can wrap to two rows */
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -884,6 +888,14 @@ tbody tr:nth-child(even) {
 
 /* ----------------------------------------------------------- Responsive */
 @media (max-width: 760px) {
+  html {
+    scroll-padding-top: 0;
+  }
+
+  .site-header {
+    position: static; /* the wrapped nav is too tall to pin on phones */
+  }
+
   .site-nav {
     padding: 10px 14px;
     gap: 6px 5px;
@@ -919,6 +931,21 @@ tbody tr:nth-child(even) {
 
   .cta-bar {
     padding: 18px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page-wrap {
+    padding: 16px 10px 40px;
+  }
+
+  .hero-box {
+    padding: 18px 14px;
+  }
+
+  .content-card,
+  .cta-bar {
+    padding: 16px 12px;
   }
 }
 
