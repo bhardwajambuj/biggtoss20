@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nav.css?v=1">
+<script defer src="/js/nav-menu.js?v=1"></script>
 <style>
 :root {
   --ink: #2b1b3d; --void: #150c22; --gold: #f5c542; --pink: #ff3d6e;
@@ -25,12 +27,12 @@ body {
     var(--void);
 }
 a { color: var(--gold); }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 64px; }
-header { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 28px max(18px, env(safe-area-inset-right)) 64px max(18px, env(safe-area-inset-left)); }
+header { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 12px; row-gap: 14px; align-items: start; margin-bottom: 28px; }
 h1 { margin: 0; font: 400 clamp(40px, 8vw, 64px)/.95 var(--sign); letter-spacing: 2px; color: #ffe14a; -webkit-text-stroke: 2px var(--ink); text-shadow: 0 4px 0 var(--ink); }
 h1 span { color: var(--pink); }
 .sub { margin: 6px 0 0; color: var(--muted); font-weight: 600; max-width: 36rem; }
-.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tools button, .tools select, .back {
   appearance: none; border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 14px;
   font-weight: 800; cursor: pointer; background: var(--panel); color: var(--cream);
@@ -116,6 +118,28 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
       <h1 id="statsTitle">BIGG <span>TOSS</span> STATS</h1>
       <p class="sub">Traffic comes from server access logs and counts requests and IP addresses. Play history counts visits to a house and tracks players by anonymous browser ID.</p>
     </div>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <details class="nav-menu">
+        <summary class="nav-icon" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="menu-bars" d="M4 6h16M4 12h16M4 18h16"/><path class="menu-close" d="m6 6 12 12M18 6 6 18"/></svg>
+        </summary>
+        <div class="nav-drawer">
+          <a href="/">Home</a>
+          <a href="/hindi">Hindi S20</a>
+          <a href="/marathi">Marathi S6</a>
+          <a href="/how-to-play">How to Play</a>
+          <a href="/housemates">Housemates</a>
+          <a href="/rooms">House Rooms</a>
+          <a href="/strategy">Strategy</a>
+          <a href="/faq">FAQ</a>
+          <a href="/updates">Updates</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </div>
+      </details>
+    </nav>
     <div class="tools">
       <label for="gameSelect">Game</label>
       <select id="gameSelect" disabled></select>

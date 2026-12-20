@@ -1,6 +1,5 @@
-// Enhance the native disclosure without making the navigation depend on JS.
-export function setupNavMenu(menu) {
-  if (!menu) return;
+// Loaded with defer. Keep the native disclosure usable without JavaScript.
+for (const menu of document.querySelectorAll('.nav-menu')) {
   const toggle = menu.querySelector('summary');
   const close = () => {
     menu.open = false;
@@ -8,7 +7,10 @@ export function setupNavMenu(menu) {
   };
   menu.dataset.dismissable = '';
   menu.addEventListener('click', (event) => {
-    if (event.target === menu && menu.open) close(); // Click on the backdrop.
+    if (!menu.open) return;
+    if (event.target === menu || (
+      event.target.closest('.nav-drawer a') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    )) close(); // Dismiss on backdrop or navigation; leave the link's default action intact.
   });
   menu.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.open) {

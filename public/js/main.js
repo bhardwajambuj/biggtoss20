@@ -1,10 +1,9 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
 // Keep this version in sync across the HTML entrypoints and module imports.
-import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-7';
-import { House, drawEye } from './house.js?v=editions-7';
-import { sfx, initAudio, setMuted } from './audio.js?v=editions-7';
-import { setupNavMenu } from './nav-menu.js?v=editions-7';
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-8';
+import { House, drawEye } from './house.js?v=editions-8';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-8';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -16,7 +15,6 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
 }
 
 const $ = (s) => document.querySelector(s);
-setupNavMenu($('.lobby-menu'));
 const leaderboard = $('#leaderboard');
 const TAU = Math.PI * 2;
 const SIGN = 'Bangers, Impact, "Arial Black", sans-serif';

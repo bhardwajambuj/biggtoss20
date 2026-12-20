@@ -176,12 +176,16 @@ class HousematesPageMatchesCastFilesTests(unittest.TestCase):
             self.assertNotIn(data["host"]["name"], [i["name"] for i in items])
 
     def test_page_is_static_text_without_media_or_extra_scripts(self) -> None:
+        # The site-wide navigation owns its decorative icon; the guide remains text-only.
+        content = re.sub(r'<nav class="site-nav".*?</nav>', "", self.page, count=1, flags=re.S)
         for tag in ("img", "picture", "video", "audio", "canvas", "iframe", "svg", "object", "embed"):
-            self.assertNotRegex(self.page, rf"<{tag}\b", tag)
+            self.assertNotRegex(content, rf"<{tag}\b", tag)
         scripts = re.findall(r"<script\b([^>]*)>", self.page)
         for attrs in scripts:
             self.assertTrue(
-                'type="application/ld+json"' in attrs or "pagead2.googlesyndication.com" in attrs,
+                'type="application/ld+json"' in attrs
+                or "pagead2.googlesyndication.com" in attrs
+                or re.fullmatch(r' defer src="/js/nav-menu\.js\?v=\d+"', attrs) is not None,
                 f"unexpected script: {attrs}",
             )
         self.assertNotIn("Playstyle", self.page)

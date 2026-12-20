@@ -1,0 +1,47 @@
+/* The same disclosure and viewport drawer in the hub, lobbies, and pages. */
+.nav-menu { flex: 0 0 44px; width: 44px; height: 44px; }
+.nav-menu > summary {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 4px solid transparent; border-radius: 50%;
+  background: #ffe14a padding-box; color: var(--void);
+  list-style: none; cursor: pointer;
+}
+.nav-menu > summary:hover { background-color: #fff178; }
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-icon svg {
+  width: 22px; height: 22px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.nav-menu > summary svg { width: 20px; height: 20px; }
+.nav-menu:not([open]) :is(.nav-drawer, .menu-close), .nav-menu[open] .menu-bars { display: none; }
+.nav-menu :is(summary, a):focus-visible { outline: 2px solid #ffe14a; outline-offset: 2px; }
+.nav-menu[open] > summary {
+  position: fixed; z-index: 3;
+  top: calc(8px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+}
+.nav-menu[open]::before {
+  content: ""; position: fixed; z-index: 1; inset: 0;
+  background: rgba(12, 6, 20, .58); pointer-events: none;
+}
+.nav-menu[open][data-dismissable]::before { pointer-events: auto; touch-action: none; }
+.nav-drawer {
+  position: fixed; z-index: 2; inset: 0 0 0 auto; width: min(264px, calc(100% - 44px));
+  display: flex; flex-direction: column; gap: 4px;
+  padding: calc(62px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 12px;
+  border-left: 2px solid rgba(255, 247, 230, .16);
+  background: linear-gradient(165deg, #28163d, var(--void) 60%);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, .35);
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  text-align: left;
+}
+.nav-drawer a {
+  display: flex; align-items: center; flex: none; min-height: 44px;
+  padding: 5px 12px; border: 1.5px solid transparent; border-radius: 10px;
+  color: rgba(255, 247, 230, .9); font-size: 15px; font-weight: 700; line-height: 1.25;
+  text-decoration: none;
+}
+.nav-drawer a:hover { background: rgba(255, 247, 230, .1); color: #ffe14a; }
+.nav-drawer a[aria-current="page"] {
+  background: rgba(245, 197, 66, .18); color: #ffe14a; border-color: var(--gold);
+}

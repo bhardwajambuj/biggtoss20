@@ -31,8 +31,6 @@ html, body {
   padding: 0;
   height: auto;
   min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
   user-select: text;
   -webkit-user-select: text;
   background-color: var(--void);
@@ -94,27 +92,25 @@ a:hover {
 
 /* ----------------------------------------------------------- Site Header */
 html {
-  scroll-padding-top: 96px; /* sticky header can wrap to two rows */
+  scroll-padding-top: calc(64px + env(safe-area-inset-top));
 }
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(21, 12, 34, .92);
+  background: var(--void);
   border-bottom: 2px solid var(--border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .site-nav {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: calc(4px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 4px max(20px, env(safe-area-inset-left));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 6px;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .site-nav .brand {
@@ -132,52 +128,6 @@ html {
 
 .site-nav .brand span {
   color: var(--pink);
-}
-
-.site-nav .nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
-
-.site-nav a:not(.brand) {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  border-radius: 99px;
-  color: rgba(255, 247, 230, .9);
-  font-size: 14.5px;
-  font-weight: 700;
-  text-decoration: none;
-  border: 1.5px solid transparent;
-  line-height: 1.25;
-  transition: background .14s ease, color .14s ease, border-color .14s ease;
-}
-
-.site-nav a:not(.brand):hover {
-  background: rgba(255, 247, 230, .1);
-  color: var(--gold-bright);
-}
-
-.site-nav a:not(.brand)[aria-current="page"] {
-  background: rgba(245, 197, 66, .18);
-  border-color: var(--gold);
-  color: var(--gold-bright);
-}
-
-.site-nav a.nav-play,
-.site-nav a[href="/"]:not(.brand) {
-  background: var(--pink);
-  color: #fff;
-  border-color: var(--ink);
-  box-shadow: 0 2.5px 0 var(--ink);
-}
-
-.site-nav a.nav-play:hover,
-.site-nav a[href="/"]:not(.brand):hover {
-  background: #ff5580;
-  color: #fff;
 }
 
 /* ----------------------------------------------------------- Main Layout */
@@ -639,7 +589,7 @@ hr {
 }
 
 /* ----------------------------------------------------------- FAQ Accordions */
-details {
+:where(.page-wrap) details {
   background: rgba(21, 12, 34, .72);
   border: 1.5px solid var(--border);
   border-radius: 14px;
@@ -648,16 +598,16 @@ details {
   transition: border-color .15s ease, background .15s ease;
 }
 
-details:last-child {
+:where(.page-wrap) details:last-child {
   margin-bottom: 0;
 }
 
-details[open] {
+:where(.page-wrap) details[open] {
   border-color: rgba(245, 197, 66, .55);
   background: rgba(38, 23, 64, .78);
 }
 
-summary {
+:where(.page-wrap) summary {
   cursor: pointer;
   font-weight: 800;
   font-size: 17px;
@@ -669,11 +619,11 @@ summary {
   gap: 12px;
 }
 
-summary::-webkit-details-marker {
+:where(.page-wrap) summary::-webkit-details-marker {
   display: none;
 }
 
-summary::after {
+:where(.page-wrap) summary::after {
   content: "+";
   flex: none;
   width: 26px;
@@ -688,13 +638,13 @@ summary::after {
   text-align: center;
 }
 
-details[open] summary::after {
+:where(.page-wrap) details[open] summary::after {
   content: "−";
   background: var(--gold);
   color: var(--ink);
 }
 
-details > *:not(summary) {
+:where(.page-wrap) details > *:not(summary) {
   margin-top: 10px;
   color: rgba(255, 247, 230, .9);
 }
@@ -888,26 +838,13 @@ tbody tr:nth-child(even) {
 
 /* ----------------------------------------------------------- Responsive */
 @media (max-width: 760px) {
-  html {
-    scroll-padding-top: 0;
-  }
-
-  .site-header {
-    position: static; /* the wrapped nav is too tall to pin on phones */
-  }
-
   .site-nav {
-    padding: 10px 14px;
-    gap: 6px 5px;
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
   }
 
   .site-nav .brand {
     font-size: 26px;
-  }
-
-  .site-nav a:not(.brand) {
-    font-size: 13.5px;
-    padding: 4px 9px;
   }
 
   .page-wrap {
