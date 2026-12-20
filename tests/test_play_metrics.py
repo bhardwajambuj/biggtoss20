@@ -127,6 +127,30 @@ class PlayMetricsTests(unittest.TestCase):
                                  (expected_visits, 3, 1, 2, 67))
                 self.assertEqual((s["daily"][0]["new_players"], s["daily"][0]["returning"]), (1, 2))
 
+    def test_ist_days_retention_and_weekday_heatmap(self):
+        midnight = 86400 - playlog._IST  # 1970-01-02 00:00 IST
+        self.play(midnight - 1800, midnight + 600)
+        self.play(midnight - 1700, midnight - 1600, pid=BOB)
+        later = midnight + 3 * 86400
+        s = self.log.stats(now_ts=later)
+        self.assertEqual(
+            {row["t"]: row["total_play"] for row in s["ist_daily"]},
+            {"1970-01-01": 1900, "1970-01-02": 600},
+        )
+        self.assertEqual(sum(row["total_play"] for row in s["daily"]), 2500)
+        rates = {row["day"]: (row["returned"], row["eligible"], row["pct"]) for row in s["retention"]["days"]}
+        self.assertEqual(rates[2], (1, 2, 50))
+        self.assertEqual(rates[7][1], 0)
+        self.assertIsNone(rates[7][2])
+        heat = s["activity_heatmap"]
+        self.assertEqual(heat["weekdays"][0], "Monday")
+        self.assertEqual(heat["players"][3][23], 2.0)  # Thursday 23:00 IST, both players
+        self.assertEqual(heat["players"][4][0], 1.0)  # Friday 00:00 IST
+        self.assertEqual(heat["players"][6][10], 0.0)  # Sunday is inside the window
+        self.assertEqual(heat["samples"][6][10], 1)
+        self.assertIsNone(heat["players"][0][10])  # the next Monday has not started
+        self.assertIsNone(heat["players"][3][10])
+
     def test_daily_has_no_sixty_day_cap(self):
         for day in range(65):
             self.play(day * 86400 + 1, day * 86400 + 2)
@@ -165,6 +189,17 @@ class CombinedPlayMetricsTests(unittest.TestCase):
         self.assertEqual(s["recent"][-1]["houses"], 2)
         self.assertEqual({row["char"] for row in s["characters"]},
                          {f"Housemate · {game}" for game in playlog.GAME_NAMES.values()})
+
+    def test_combined_return_counts_either_edition_on_the_next_ist_day(self):
+        midnight = 86400 - playlog._IST
+        self.play(self.hindi, midnight - 100, midnight - 40, ALICE)
+        self.play(self.marathi, midnight + 100, midnight + 140, ALICE)
+        s = playlog.combined_stats((self.hindi, self.marathi), now_ts=midnight + 3 * 86400)
+        d2 = next(row for row in s["retention"]["days"] if row["day"] == 2)
+        self.assertEqual((d2["returned"], d2["eligible"], d2["pct"]), (1, 1, 100))
+        hindi = self.hindi.stats(now_ts=midnight + 3 * 86400)
+        alone = next(row for row in hindi["retention"]["days"] if row["day"] == 2)
+        self.assertEqual((alone["returned"], alone["eligible"]), (0, 1))
 
     def test_launch_and_window_clip_carry_in_and_report_unavailable_tracking(self):
         self.marathi.storage = "off"

@@ -340,16 +340,57 @@ def _resolve_stats_scope(edition):
     return _ALL_STATS_SCOPE if edition == stats_store.ALL_GAMES else EDITIONS[edition]
 
 
+def _edition_play(snap, since, now_ts):
+    launch = _launch_times.get(snap.game_id)
+    if launch is not None:
+        since = launch if since is None else max(since, launch)
+    return playlog._compute_stats(snap, since=since, now_ts=now_ts)
+
+
+def _public_play(play):
+    return {key: play[key] for key in (
+        "visits", "total_play", "returning_players", "returning_pct", "players")}
+
+
+def _attach_edition_play(payload, plays):
+    for row in payload.get("editions") or []:
+        play = plays.get(row.get("game_id"))
+        edition = EDITIONS.get(row.get("game_id"))
+        if edition is not None:
+            row["label"] = edition.label
+        if play is None:
+            continue
+        row["play"] = _public_play(play)
+        row["retention"] = play["retention"]
+
+
+def _apply_live(payload, edition):
+    payload["live"] = _stats_live(edition)
+    if edition is not _ALL_STATS_SCOPE:
+        return payload
+    for row in payload.get("editions") or []:
+        game = EDITIONS.get(row.get("game_id"))
+        if game is None:
+            continue
+        snap = live_snapshot(game)
+        row["live_players"] = snap["online"]
+        row["busy_houses"] = len(snap["active_houses"])
+        row["label"] = game.label
+    return payload
+
+
 def _collect_stats_blocking(window, inputs, now_ts, edition=HINDI_EDITION):
     global _index_ready
     since = stats_store.parse_window(window, now_ts=now_ts)
     launch = _launch_times.get(edition.id)
     if edition is _ALL_STATS_SCOPE:
         play_summary = playlog.combined_stats(inputs, since=since, now_ts=now_ts, launches=_launch_times)
+        per_edition = {snap.game_id: _edition_play(snap, since, now_ts) for snap in inputs}
     else:
         if launch is not None:
             since = launch if since is None else max(since, launch)
         play_summary = playlog._compute_stats(inputs, since=since, now_ts=now_ts)
+        per_edition = {}
     store = _get_stats_store()
     payload = store.collect(window, play_stats=play_summary, now_ts=now_ts, game_id=edition.id)
     if STATE_DIR:
@@ -359,6 +400,7 @@ def _collect_stats_blocking(window, inputs, now_ts, edition=HINDI_EDITION):
     payload["game_id"] = edition.id
     payload["game_name"] = edition.name
     payload["launched_at"] = launch
+    _attach_edition_play(payload, per_edition)
     return payload
 
 
@@ -370,14 +412,11 @@ def collect_stats(window="all", edition=HINDI_EDITION):
     hit = edition.stats_cache.get(cache_key)
     if hit and hit[0] > now_ts:
         payload = dict(hit[1])
-        payload["live"] = _stats_live(edition)
-        return payload
+        return _apply_live(payload, edition)
 
     payload = _collect_stats_blocking(window, _stats_inputs(edition), now_ts, edition=edition)
     edition.stats_cache[cache_key] = (_wall() + 8, payload)
-    out = dict(payload)
-    out["live"] = _stats_live(edition)
-    return out
+    return _apply_live(dict(payload), edition)
 
 
 async def _collect_stats_async(window="all", edition=HINDI_EDITION):
@@ -388,8 +427,7 @@ async def _collect_stats_async(window="all", edition=HINDI_EDITION):
     hit = edition.stats_cache.get(cache_key)
     if hit and hit[0] > now_ts:
         payload = dict(hit[1])
-        payload["live"] = _stats_live(edition)
-        return payload
+        return _apply_live(payload, edition)
 
     loop = asyncio.get_running_loop()
     key = (loop, edition.id, cache_key)
@@ -405,9 +443,7 @@ async def _collect_stats_async(window="all", edition=HINDI_EDITION):
 
         task.add_done_callback(finish)
     payload = await asyncio.shield(task)
-    out = dict(payload)
-    out["live"] = _stats_live(edition)
-    return out
+    return _apply_live(dict(payload), edition)
 
 
 # ------------------------------------------------------------------ entities

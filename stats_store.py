@@ -892,6 +892,7 @@ _MAX_TS = 253402300800  # 10000-01-01 UTC, exclusive
 _MAX_SERIES_BUCKETS = 360
 _PORTAL_NAME = "Bigg Toss"
 ALL_GAMES = "all"
+IST_OFFSET = 19800  # UTC+5:30. Day and hour buckets for the dashboard use this.
 _DEFAULT_GAMES = {
     "hindi": {"id": "hindi", "name": "Bigg Toss Hindi", "page_paths": ("/hindi",), "socket_path": "/ws"},
     "marathi": {"id": "marathi", "name": "Bigg Toss Marathi",
@@ -1685,6 +1686,88 @@ class GameStatsStore:
                 gaps.add(row["t"])
         return sorted(gaps)
 
+    def _fit_offset_width(self, start, end, width, offset):
+        if start is None or start >= end:
+            return width
+
+        def span(bucket):
+            first = math.floor((start + offset) / bucket)
+            last = math.floor((end + offset - 1e-9) / bucket)
+            return last - first + 1
+
+        fitted = width
+        while span(fitted) > _MAX_SERIES_BUCKETS:
+            fitted *= 7 if fitted == 86400 else 4
+        return fitted
+
+    def _offset_series(self, query, params, start, end, width, offset, timezone, active=False):
+        """Distinct IPs in buckets aligned to `offset` (IST is 19800 seconds)."""
+        width = self._fit_offset_width(start, end, width, offset)
+        meta = {
+            "bucket_seconds": width,
+            "timezone": timezone,
+            "from": start,
+            "to": end,
+            "exact": True,
+            "coarsened": width > (3600 if active else 86400),
+        }
+        if start is None or start >= end:
+            return [], meta
+        expr = "CAST((ts + %d) / %d AS INTEGER)" % (offset, width)
+        counted = ("COUNT(DISTINCT CASE WHEN kind IN (1, 2) THEN ip END)" if active
+                   else "COUNT(DISTINCT ip)")
+        rows = self._conn.execute(
+            query + "SELECT " + expr + ", " + counted + " FROM scoped GROUP BY 1", params
+        )
+        counts = {row[0]: row[1] for row in rows}
+        first = math.floor((start + offset) / width)
+        last = math.floor((end + offset - 1e-9) / width)
+        stamp = "%Y-%m-%d %H:00" if width < 86400 else "%Y-%m-%d"
+        series = []
+        for bid in range(first, last + 1):
+            slot = bid * width - offset
+            lower = max(start, slot)
+            upper = min(end, slot + width)
+            users = counts.get(bid, 0)
+            series.append({
+                "t": time.strftime(stamp, time.gmtime(slot + offset)),
+                "bucket_start": slot, "from": lower, "to": upper,
+                "partial": lower != slot or upper != slot + width,
+                "users": users, "distinct": users,
+            })
+        return series, meta
+
+    def _edition_traffic(self, now, since):
+        """Per-game page loads and visitor IPs for the All games comparison."""
+        rows = []
+        for game_id, (name, _pages, _socket) in self._games.items():
+            kind, kind_args, scope, scope_args = self._scope_sql(game_id)
+            launched = self._launches.get(game_id)
+            bounds = [value for value in (since, launched) if value is not None]
+            lower = max(bounds) if bounds else None
+            where = "ts<? AND (" + scope + ")"
+            params = (*kind_args, now, *scope_args)
+            if lower is not None:
+                where += " AND ts>=?"
+                params += (lower,)
+            query = ("WITH scoped AS (SELECT ip, " + kind + " AS kind FROM traffic WHERE " + where + ") ")
+            events, pages, sessions, visitors = self._conn.execute(
+                query + "SELECT COUNT(*), COUNT(CASE WHEN kind=1 THEN 1 END),"
+                " COUNT(CASE WHEN kind=2 THEN 1 END),"
+                " COUNT(DISTINCT CASE WHEN kind=1 THEN ip END) FROM scoped",
+                params,
+            ).fetchone()
+            rows.append({
+                "game_id": game_id,
+                "game_name": name,
+                "launched_at": launched,
+                "events": events,
+                "pages": pages,
+                "game_sessions": sessions,
+                "distinct_visitors": visitors,
+            })
+        return rows
+
     def collect(self, window="all", play_stats=None, now_ts=None, game_id="hindi"):
         """Refresh and return traffic for one game (Hindi by default) or a combined scope."""
         since, now = self._bounds(window, now_ts)
@@ -1723,6 +1806,13 @@ class GameStatsStore:
                 daily, _, day_meta = self._series(
                     query, params, chart_from, now, self._bucket_hours(chart_from, now, 24)
                 )
+                ist_hourly, ist_hour_meta = self._offset_series(
+                    query, params, chart_from, now, 3600, IST_OFFSET, "IST", active=True
+                )
+                ist_daily, ist_day_meta = self._offset_series(
+                    query, params, chart_from, now, 86400, IST_OFFSET, "IST", active=True
+                )
+                editions = self._edition_traffic(now, since) if game_id == ALL_GAMES else None
                 scoped_play = (isinstance(play_stats, dict)
                                and play_stats.get("game_id", game_id) == game_id)
                 gap_days = (self._gap_days(play_stats, query, params, lower, now, first)
@@ -1753,13 +1843,17 @@ class GameStatsStore:
                 "hourly_active": active,
                 "by_hour": hourly,
                 "by_day": daily,
+                "hourly_active_ist": ist_hourly,
+                "by_ist_day": ist_daily,
                 "hour_bucket_seconds": hour_meta["bucket_seconds"],
                 "day_bucket_seconds": day_meta["bucket_seconds"],
-                "series": {"hourly_active": hour_meta, "by_hour": hour_meta, "by_day": day_meta},
+                "series": {"hourly_active": hour_meta, "by_hour": hour_meta, "by_day": day_meta,
+                           "hourly_active_ist": ist_hour_meta, "by_ist_day": ist_day_meta},
                 "coverage": {"game_id": game_id, "launch_ts": launched, "from": first, "to": last,
                              "window_from": lower, "window_to": now, "has_events": bool(events)},
                 "log_files": health["log_files"],
                 "logging_since_note": LOGGING_SINCE_NOTE,
                 "stats_engine": "sqlite" if self._db_mode == "sqlite" else "sqlite-memory",
                 "health": health,
+                **({"editions": editions} if editions is not None else {}),
             }

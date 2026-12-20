@@ -672,6 +672,157 @@ def _mask(code, public):
 
 
 _DAY = 86400
+_IST = 19800  # India Standard Time is UTC+5:30 and does not observe daylight saving.
+_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_RETURN_DAYS = (2, 7, 15)
+
+
+def _ist_day(ts):
+    return math.floor((ts + _IST) / _DAY)
+
+
+def _ist_weekday(day):
+    """Monday is 0. 1970-01-01, IST day 0, was a Thursday."""
+    return (day + 3) % 7
+
+
+def _ist_date(day):
+    return time.strftime("%Y-%m-%d", time.gmtime(day * _DAY))
+
+
+def _empty_day():
+    return {"visits": 0, "play": 0.0, "who": set(), "back": set(), "visits_with_play": 0}
+
+
+def _mark_presence(days, start, end):
+    """IST calendar days touched by the half-open interval [start, end)."""
+    if end <= start:
+        days.add(_ist_day(start))
+        return
+    t = start
+    while t < end:
+        day = _ist_day(t)
+        days.add(day)
+        nxt = (day + 1) * _DAY - _IST
+        if nxt <= t:
+            break
+        t = nxt
+
+
+def _counted_spans(v, until):
+    """Play intervals that count for this report, clipped to each row's launch."""
+    spans = []
+    for r, end in v.get("rows") or ():
+        bound = r.get("report_from", -math.inf)
+        stop = min(end, until)
+        if r["ts"] >= bound and r["ts"] < until and stop <= r["ts"]:
+            spans.append((r["ts"], r["ts"]))
+            continue
+        start = max(r["ts"], bound)
+        if start < stop:
+            spans.append((start, stop))
+    return spans
+
+
+def _retention(visits, until):
+    """D2, D7, and D15 are later IST days. Day 1 is the first visit.
+
+    A player is eligible for DN only when that later day has fully ended
+    before `until`. Playing in either edition counts once the visits have
+    already been merged. Untracked joins have no identity to follow.
+    """
+    by_user = {}
+    for v in visits:
+        if not v["u"]:
+            continue
+        spans = _counted_spans(v, until)
+        if not spans:
+            continue
+        rec = by_user.setdefault(v["u"], {"first": spans[0][0], "days": set()})
+        for start, end in spans:
+            rec["first"] = min(rec["first"], start)
+            _mark_presence(rec["days"], start, end)
+    current = _ist_day(until)
+    report = []
+    for n in _RETURN_DAYS:
+        eligible = returned = 0
+        for rec in by_user.values():
+            target = _ist_day(rec["first"]) + (n - 1)
+            if target >= current:
+                continue
+            eligible += 1
+            returned += target in rec["days"]
+        report.append({
+            "day": n,
+            "returned": returned,
+            "eligible": eligible,
+            "pct": round(100 * returned / eligible) if eligible else None,
+        })
+    return {"timezone": "Asia/Kolkata", "offset_seconds": _IST, "days": report}
+
+
+def _activity_heatmap(visits, lower, until):
+    """Average distinct tracked players for each Monday–Sunday hour in IST.
+
+    Each weekday-hour averages every time that hour occurs inside the window,
+    including hours with nobody playing. Hours the window does not cover are
+    omitted. A player in two editions during one hour counts once.
+    """
+    tracked = [v for v in visits if v["u"]]
+    spans = [(v["u"], start, end) for v in tracked for start, end in _counted_spans(v, until)]
+    if lower == -math.inf:
+        lower = min((start for _u, start, _end in spans), default=until)
+    present = {}
+    if lower < until:
+        for uid, start, end in spans:
+            a = max(start, lower)
+            b = end
+            if b <= a:
+                if lower <= start < until:
+                    day, hour, _ = _ist_hour(start)
+                    present.setdefault((day, hour), set()).add(uid)
+                continue
+            t = a
+            while t < b:
+                day, hour, nxt = _ist_hour(t)
+                present.setdefault((day, hour), set()).add(uid)
+                if nxt <= t:
+                    break
+                t = nxt
+    samples = [[[] for _ in range(24)] for _ in range(7)]
+    if lower < until:
+        last = _ist_day(until - 1e-9)
+        for day in range(_ist_day(lower), last + 1):
+            wd = _ist_weekday(day)
+            for hour in range(24):
+                start = day * _DAY - _IST + hour * 3600
+                end = start + 3600
+                if end <= lower or start >= until:
+                    continue
+                samples[wd][hour].append(len(present.get((day, hour), ())))
+    players, counts = [], []
+    for wd in range(7):
+        row, nrow = [], []
+        for hour in range(24):
+            vals = samples[wd][hour]
+            nrow.append(len(vals))
+            row.append(round(sum(vals) / len(vals), 1) if vals else None)
+        players.append(row)
+        counts.append(nrow)
+    return {
+        "timezone": "Asia/Kolkata",
+        "offset_seconds": _IST,
+        "weekdays": list(_WEEKDAYS),
+        "players": players,
+        "samples": counts,
+    }
+
+
+def _ist_hour(ts):
+    shifted = ts + _IST
+    day = math.floor(shifted / _DAY)
+    hour_index = math.floor(shifted / 3600)
+    return day, hour_index % 24, (hour_index + 1) * 3600 - _IST
 
 
 def _session_rows(sessions, until):
@@ -753,16 +904,23 @@ def _visit_in_window(v, lower):
     return v["start"] >= _report_lower(v["rows"][0][0], lower)
 
 
-def _visit_play(v, lower, until, days, chars):
+def _visit_play(v, lower, until, days, chars, ist_days=None):
     start = v["start"]
     if _visit_in_window(v, lower):
         d = _daily(start, days)
         d["visits"] += 1
+        if ist_days is not None:
+            ist = ist_days.setdefault(_ist_day(start), _empty_day())
+            ist["visits"] += 1
         if v["u"]:
             d["who"].add(v["u"])
             if v["n"] >= 2:
                 d["back"].add(v["u"])
-    spans, touched, play_days = [], set(), set()
+            if ist_days is not None:
+                ist["who"].add(v["u"])
+                if v["n"] >= 2:
+                    ist["back"].add(v["u"])
+    spans, touched, play_days, ist_play_days = [], set(), set(), set()
     for priority, (r, end) in enumerate(v["rows"]):
         row_lower = _report_lower(r, lower)
         segs = r["segs"]
@@ -786,12 +944,21 @@ def _visit_play(v, lower, until, days, chars):
         touched.add(char)
         while a < b:
             day = math.floor(a / _DAY)
-            end = min(b, (day + 1) * _DAY)
-            _daily(a, days)["play"] += end - a
+            utc_end = min(b, (day + 1) * _DAY)
+            ist_day = _ist_day(a)
+            ist_end = min(b, (ist_day + 1) * _DAY - _IST)
+            step = min(utc_end, ist_end)
+            _daily(a, days)["play"] += step - a
             play_days.add(day)
-            a = end
+            if ist_days is not None:
+                ist_days.setdefault(ist_day, _empty_day())["play"] += step - a
+                ist_play_days.add(ist_day)
+            a = step
     for day in play_days:
         days[day]["visits_with_play"] += 1
+    if ist_days is not None:
+        for day in ist_play_days:
+            ist_days[day]["visits_with_play"] += 1
     for char in touched:
         chars[char]["visits"] += 1
         chars[char]["who"].add(v["person"])
@@ -854,21 +1021,25 @@ def _compute_stats(state, since=None, recent=40, now_ts=None):
     lower = -math.inf if since is None else float(since)
     rows = _session_rows(state.SESSIONS, until)
     visits = _visits(rows)
-    days, chars = {}, {}
+    days, ist_days, chars = {}, {}, {}
     for v in visits:
-        _visit_play(v, lower, until, days, chars)
+        _visit_play(v, lower, until, days, chars, ist_days)
     win = [v for v in visits if _visit_in_window(v, lower)]
     hwin = list(_houses(rows, lower))
     known = {v["u"] for v in win if v["u"]}
     returning = {v["u"] for v in win if v["u"] and v["n"] >= 2}
     plays = [v["play"] for v in visits if v["play"] > 0]
     total = sum(plays)
-    daily = [{"t": time.strftime("%Y-%m-%d", time.gmtime(day * _DAY)),
-              "visits": d["visits"], "visits_with_play": d["visits_with_play"], "players": len(d["who"]),
-              "new_players": len(d["who"] - d["back"]), "returning": len(d["back"]),
-              "avg_play": round(d["play"] / d["visits_with_play"], 1) if d["visits_with_play"] else 0,
-              "total_play": round(d["play"])}
-             for day, d in sorted(days.items(), reverse=True)]
+    def _day_rows(bucket, label):
+        return [{"t": label(day),
+                 "visits": d["visits"], "visits_with_play": d["visits_with_play"], "players": len(d["who"]),
+                 "new_players": len(d["who"] - d["back"]), "returning": len(d["back"]),
+                 "avg_play": round(d["play"] / d["visits_with_play"], 1) if d["visits_with_play"] else 0,
+                 "total_play": round(d["play"])}
+                for day, d in sorted(bucket.items(), reverse=True)]
+
+    daily = _day_rows(days, lambda day: time.strftime("%Y-%m-%d", time.gmtime(day * _DAY)))
+    ist_daily = _day_rows(ist_days, _ist_date)
     ranked = sorted(chars.values(), key=lambda c: (-c["picks"], -c["play"], c["char"]))
     bk = state.backup
     recent = max(0, recent)
@@ -906,6 +1077,9 @@ def _compute_stats(state, since=None, recent=40, now_ts=None):
                         "players": len(c["who"]), "play": round(c["play"])}
                        for c in ranked],
         "daily": daily,
+        "ist_daily": ist_daily,
+        "retention": _retention(visits, until),
+        "activity_heatmap": _activity_heatmap(visits, lower, until),
         "recent": [_recent_visit(v, until) for v in reversed(win[-recent:])] if recent else [],
         "house_list": [{"t": round(h["start"]), "code": _mask(h["code"], h["pub"]), "pub": h["pub"], "players": len(h["who"]),
                         "peak": h["peak"], "joins": h["joins"], "play": round(h["play"]),

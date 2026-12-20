@@ -96,11 +96,13 @@ function element() {
     classList: {
       add(cls) { classes.add(cls); }, remove(cls) { classes.delete(cls); },
       toggle(cls, on) { on ? classes.add(cls) : classes.delete(cls); },
+      contains(cls) { return classes.has(cls); },
     },
     getContext() { return ctx; },
     setAttribute(name, value) { this.attrs[name] = value; },
     addEventListener(name, fn) { this.events[name] = fn; },
     append(child) { this.children.push(child); },
+    querySelectorAll() { return []; },
   };
 }
 const buttons = ["24h", "7d", "30d", "all"].map((w) => Object.assign(element(), { dataset: { w } }));
@@ -154,12 +156,36 @@ const changeGame = (value) => $("#gameSelect").events.change({ target: { value }
     "show All games first and include new registry games");
   assert($("#statsTitle").textContent === "All Games Stats", "the default dashboard should load all games");
   const all = payload("all", "all", 28);
+  const heat = Array.from({ length: 7 }, () => Array(24).fill(0));
+  heat[5][21] = 4;
   Object.assign(all.play, {
     game_id: "all", visits_with_play: 4, total_play: 510, avg_play: 127.5, median_play: 90,
     unavailable_games: ["Gujarati"],
+    retention: { days: [
+      { day: 2, returned: 1, eligible: 2, pct: 50 },
+      { day: 7, returned: 0, eligible: 1, pct: 0 },
+      { day: 15, returned: 0, eligible: 0, pct: null },
+    ] },
+    activity_heatmap: {
+      weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      players: heat,
+    },
   });
+  all.editions = [{
+    game_id: "hindi", label: "Hindi S20", pages: 3, distinct_visitors: 2, live_players: 1,
+    launched_at: heldLaunch,
+    play: { visits: 4, total_play: 510, returning_players: 1, returning_pct: 33 },
+    retention: all.play.retention,
+  }];
   take("/api/stats?game=all&window=all").resolve(response(all));
   await flush();
+  assert($("#playDetails").hidden && $("#activeHourPanel").hidden && $("#livePanel").hidden, "all games hides cast detail, the hour chart, and live houses");
+  assert($("#results").classList.contains("combined") && $("#kpis").innerHTML.indexOf("Total play time") < $("#kpis").innerHTML.indexOf("Repeat players"),
+    "all games shows total play time in the summary above the later sections");
+  assert(!$("#retentionSection").hidden && $("#retentionKpis").innerHTML.includes("D2 return"), "all games shows return days");
+  assert($("#editionTable").innerHTML.includes("Hindi S20") && $("#heatmap").innerHTML.includes("Monday"),
+    "all games shows the edition comparison and the Monday-to-Sunday heatmap");
+  assert($("#heatmapHint").textContent.includes("21:00 IST"), "the heatmap clock is IST");
   const overview = $("#playHighlights").innerHTML;
   const metricOrder = ["Total play time", "Repeat players", "Avg play time", "Median play time"];
   assert(metricOrder.every((label, i) => overview.includes(label) &&
@@ -178,7 +204,7 @@ const changeGame = (value) => $("#gameSelect").events.change({ target: { value }
   assert($("#results").hidden, "Hindi response cannot render under Marathi heading");
   take("/api/marathi/stats?window=7d").resolve(response(payload("marathi", "7d", 17)));
   await flush();
-  assert(!$("#results").hidden && $("#foot").textContent.includes("17 traffic events"), "legacy API should render Marathi");
+  assert(!$("#results").hidden && !$("#results").classList.contains("combined") && !$("#livePanel").hidden && $("#foot").textContent.includes("17 traffic events"), "legacy API should render Marathi with live houses");
   for (const label of ["Unique IPs connecting", "WebSocket connections"]) {
     assert($("#kpis").innerHTML.includes(label), `missing traffic label ${label}`);
   }

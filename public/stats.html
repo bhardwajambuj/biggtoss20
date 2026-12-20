@@ -54,6 +54,9 @@ h1 span { color: var(--pink); }
 .warn-box ul { margin: 0; padding-left: 20px; }
 .warn-box li { margin: 3px 0; overflow-wrap: anywhere; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+#results.combined { display: flex; flex-direction: column; }
+#results.combined > #scopeNote { order: -2; }
+#results.combined > #kpis { order: -1; }
 .play-overview { margin-bottom: 18px; }
 .play-overview h2.sec { margin-top: 0; margin-bottom: 10px; }
 .play-overview .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
@@ -97,6 +100,13 @@ h2.sec { margin: 26px 0 4px; font: 400 32px/1 var(--sign); letter-spacing: 1px; 
 h2.sec + .note { margin-bottom: 12px; }
 .panel.auto { min-height: 0; min-width: 0; }
 .scroll { max-height: 380px; overflow: auto; }
+button.linkish { appearance: none; border: 0; background: none; color: var(--gold); font: inherit; font-weight: 800; cursor: pointer; padding: 0; }
+.heat { display: grid; grid-template-columns: 92px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.heat b, .heat span { font-size: 11px; line-height: 14px; font-weight: 700; color: var(--muted); }
+.heat b { font-size: 12px; line-height: 16px; }
+.heat i { display: block; height: 16px; border-radius: 2px; }
+.scale { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.scale i { width: 16px; height: 12px; border-radius: 2px; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-weight: 600; }
 th { position: sticky; top: 0; background: #20152f; text-align: left; padding: 6px 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
 td { padding: 6px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
@@ -116,7 +126,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
   <header>
     <div>
       <h1 id="statsTitle">BIGG <span>TOSS</span> STATS</h1>
-      <p class="sub">Traffic comes from server access logs and counts requests and IP addresses. Play history counts visits to a house and tracks players by anonymous browser ID.</p>
+      <p class="sub">Traffic comes from server access logs and counts requests and IP addresses. Play history counts visits to a house and tracks players by anonymous browser ID. Days and clocks use India Standard Time (UTC+5:30).</p>
     </div>
     <nav class="site-nav" aria-label="Primary navigation">
       <details class="nav-menu">
@@ -154,16 +164,28 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
   </header>
   <p class="note" id="status" role="status">Loading games…</p>
   <div id="results" hidden>
-  <section class="play-overview" aria-labelledby="playOverviewTitle">
+  <section class="play-overview" id="playOverview" aria-labelledby="playOverviewTitle">
     <h2 class="sec" id="playOverviewTitle">Play at a glance</h2>
     <div class="kpis" id="playHighlights"></div>
     <p class="note" id="playHighlightsNote" hidden></p>
+  </section>
+  <p class="note" id="scopeNote" hidden></p>
+  <section id="retentionSection" hidden>
+    <h2 class="sec">Players who came back</h2>
+    <p class="note" id="retentionHint"></p>
+    <div class="kpis" id="retentionKpis"></div>
+    <div class="scroll" id="retentionByEdition" hidden><table id="retentionTable"></table></div>
+  </section>
+  <section id="editionSection" hidden>
+    <h2 class="sec">Each edition</h2>
+    <p class="note" id="editionHint">Unique IPs are counted inside that edition, so the rows are not meant to add up to the combined total. Open an edition for its cast and houses.</p>
+    <div class="scroll"><table id="editionTable"></table></div>
   </section>
   <p class="note" id="note"></p>
   <div id="healthWarn" class="warn-box" role="alert" hidden></div>
   <h2 class="sec">Traffic and live activity</h2>
   <div class="kpis" id="kpis"></div>
-  <section class="panel" style="margin-bottom: 14px">
+  <section class="panel" id="activeHourPanel" style="margin-bottom: 14px">
     <h2>IPs loading the game page or connecting</h2>
     <p class="hint" id="activeHourHint"></p>
     <canvas id="activeHourChart" class="tall" width="1000" height="280" role="img"></canvas>
@@ -185,14 +207,20 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
       <canvas id="dayChart" width="1000" height="220" role="img"></canvas>
     </section>
   </div>
-  <h2 class="sec">Play visits and players</h2>
+  <section class="panel" id="heatmapSection" hidden>
+    <h2>Active players, Monday to Sunday</h2>
+    <p class="hint" id="heatmapHint"></p>
+    <div class="heat" id="heatmap"></div>
+    <div class="scale" id="heatmapScale"></div>
+  </section>
+  <h2 class="sec" id="playSectionTitle">Play visits and players</h2>
   <p class="note" id="playNote"></p>
   <div id="playDetails" hidden>
   <div class="kpis" id="playKpis"></div>
   <div class="grid">
     <section class="panel auto">
       <h2>Play history by day</h2>
-      <p class="hint" id="dailyHint">UTC days with visits or play time, newest first</p>
+      <p class="hint" id="dailyHint">IST days with visits or play time, newest first</p>
       <div class="scroll"><table id="dailyTable"></table></div>
     </section>
     <section class="panel auto">
@@ -202,7 +230,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
     </section>
     <section class="panel auto">
       <h2>Recent visits</h2>
-      <p class="hint">Visits that started in this window, newest first</p>
+      <p class="hint">Visits that started in this window, newest first, in IST</p>
       <div class="scroll"><table id="visitTable"></table></div>
     </section>
     <section class="panel auto">
@@ -234,9 +262,12 @@ function timestamp(value) {
   return Number.isFinite(parsed) ? parsed / 1000 : null;
 }
 
+const istOffset = 19800;
 function fmt(value) {
   const ts = timestamp(value);
-  return ts === null ? "—" : new Date(ts * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+  if (ts === null) return "—";
+  const clock = new Date((ts + istOffset) * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, "");
+  return `${clock} IST`;
 }
 function dur(s, fraction = false) {
   if (!Number.isFinite(s)) return "—";
@@ -279,10 +310,15 @@ function renderPlayHighlights(p) {
 
 function renderPlay(p) {
   renderPlayHighlights(p);
-  $("#playDetails").hidden = !p || (!p.tracking && !p.since);
+  const combined = p?.game_id === allGames;
+  $("#playDetails").hidden = combined || !p || (!p.tracking && !p.since);
+  $("#playHighlights").hidden = combined;
+  $("#playOverviewTitle").hidden = combined;
+  $("#playSectionTitle").hidden = combined;
+  $("#playNote").hidden = combined;
+  $("#playOverview").hidden = combined && $("#playHighlightsNote").hidden;
   if (!p) { $("#playNote").textContent = "Play history is not available."; return; }
   const hasTimedCounts = p.visits_with_play != null;
-  const combined = p.game_id === allGames;
   const visitNote = `Coming back within ${p.visit_gap_min} minutes counts as the same visit${combined ? ", even when switching editions" : ""}. Tracked players are unique browser IDs whose visits started in this window. Repeat players started a repeat visit; first-visit-only players started their first recorded visit and no repeat visits in this window. Visits without a browser ID still count as visits.`;
   const windowNote = hasTimedCounts
     ? " Play times include time inside the window from visits that started earlier. Average and median include only visits with positive play time."
@@ -324,16 +360,18 @@ function renderPlay(p) {
     "Nobody has played in this window yet.");
   if (chars.length) $("#charTable tbody tr").classList.add("top");
 
-  $("#dailyHint").textContent = "UTC days with visits or play time, newest first."
+  const dailyRows = p.ist_daily || p.daily || [];
+  const dailyZone = p.ist_daily ? "IST" : "UTC";
+  $("#dailyHint").textContent = `${dailyZone} days with visits or play time, newest first.`
     + (hasTimedCounts ? " Visit starts and tracked players are counted on the day the visit starts. Visits with time can count on more than one day." : "");
   table($("#dailyTable"),
-    [["Day (UTC)"], ["Tracked players", 1], ["Repeat players", 1], ["Visit starts", 1],
+    [[`Day (${dailyZone})`], ["Tracked players", 1], ["Repeat players", 1], ["Visit starts", 1],
       ...(hasTimedCounts ? [["Visits with time", 1]] : []), ["Avg play", 1], ["Total play", 1]],
-    (p.daily || []).map((d) => [d.t, d.players, d.returning, d.visits,
+    dailyRows.map((d) => [d.t, d.players, d.returning, d.visits,
       ...(hasTimedCounts ? [d.visits_with_play] : []), playAverage(d.avg_play, d.visits_with_play ?? d.visits), dur(d.total_play)]),
     "No play recorded in this window yet.");
   table($("#visitTable"),
-    [["Joined (UTC)"], ["House"], ["Played as"], ["Play time", 1], ["Player"]],
+    [["Joined (IST)"], ["House"], ["Played as"], ["Play time", 1], ["Player"]],
     (p.recent || []).map((v) => [
       shortTime(v.t),
       esc(v.house) + gameSuffix(v) + (v.pub ? "" : " · private") + (v.houses > 1 ? ` +${v.houses - 1}` : ""),
@@ -343,7 +381,7 @@ function renderPlay(p) {
     ]),
     "No visits in this window yet.");
   table($("#houseTable"),
-    [["Opened (UTC)"], ["House"], ["Players", 1], ["Peak together", 1], [hasTimedCounts ? "Open in window" : "Open for", 1]],
+    [["Opened (IST)"], ["House"], ["Players", 1], ["Peak together", 1], [hasTimedCounts ? "Open in window" : "Open for", 1]],
     (p.house_list || []).map((h) => [
       shortTime(h.t),
       esc(h.code) + gameSuffix(h) + (h.pub ? "" : " · private") + (h.active ? ` <span class="tag now">live</span>` : ""),
@@ -526,15 +564,22 @@ function bucketSeconds(data, key, fallback) {
     || fallback;
 }
 
+function seriesKey(data, preferred, fallback) {
+  return data[preferred] ? preferred : fallback;
+}
+
 function renderCharts(data, coverage) {
   const scoped = !!data.series;
+  const hourKey = seriesKey(data, "hourly_active_ist", "hourly_active");
+  const dayKey = seriesKey(data, "by_ist_day", "by_day");
   const chart = (id, hint, key, defaultStep, color, description, opts) => {
     const canvas = $(id);
     const seconds = bucketSeconds(data, key, defaultStep);
-    const unit = seconds === 3600 ? "UTC hour"
-      : seconds === 86400 ? "UTC day"
-      : seconds % 86400 === 0 ? `${seconds / 86400}-day UTC interval`
-      : `${seconds / 3600}-hour UTC interval`;
+    const zone = data.series?.[key]?.timezone || "UTC";
+    const unit = seconds === 3600 ? `${zone} hour`
+      : seconds === 86400 ? `${zone} day`
+      : seconds % 86400 === 0 ? `${seconds / 86400}-day ${zone} interval`
+      : `${seconds / 3600}-hour ${zone} interval`;
     const series = chartSeries(data[key] || [], seconds, coverage);
     const { groupSize, hasPartial, hasMissing } = drawBars(canvas, series, color, opts);
     $(hint).textContent = `Unique IPs per ${unit}${description}.`
@@ -543,14 +588,123 @@ function renderCharts(data, coverage) {
       + (hasMissing ? " Shaded bands indicate suspected log gaps, not measured zero traffic." : "");
     canvas.setAttribute("aria-label", $(hint).textContent);
   };
-  chart("#activeHourChart", "#activeHourHint", "hourly_active", 3600, "#39ff9a", " for game page loads or WebSocket connections", { showValues: true });
+  if (!$("#activeHourPanel").hidden) {
+    chart("#activeHourChart", "#activeHourHint", hourKey, 3600, "#39ff9a", " for game page loads or WebSocket connections", { showValues: true });
+  }
   if (!$("#otherTrafficPanel").hidden) {
     chart("#hourChart", "#hourHint", "by_hour", 3600, "#f5c542", " including files and other requests");
   }
   if (!$("#dayTrafficPanel").hidden) {
-    chart("#dayChart", "#dayHint", "by_day", 86400, "#ff3d6e", scoped
+    chart("#dayChart", "#dayHint", dayKey, 86400, "#ff3d6e", scoped
       ? " for game page loads or WebSocket connections" : " including files and other requests");
   }
+}
+
+function heatColor(value, max) {
+  if (value == null) return "transparent";
+  const share = max > 0 ? value / max : 0;
+  const alpha = value === 0 ? 0.08 : 0.18 + share * 0.82;
+  return `rgba(245, 197, 66, ${alpha})`;
+}
+
+function renderRetention(data) {
+  const section = $("#retentionSection");
+  const days = data.play?.retention?.days;
+  const combined = data.game_id === allGames;
+  if (!Array.isArray(days) || !days.length) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  $("#retentionHint").textContent = combined
+    ? "Day 1 is a player’s first visit, midnight to midnight IST. D2 is the next day, D7 is the 7th day, and D15 is the 15th day. A player counts only after that day has ended. Coming back in either edition counts."
+    : "Day 1 is a player’s first visit, midnight to midnight IST. D2 is the next day, D7 is the 7th day, and D15 is the 15th day. A player counts only after that day has ended. Returns are counted only inside this game.";
+  $("#retentionKpis").innerHTML = days.map((day) => {
+    const value = day.eligible ? `${day.pct}%` : "—";
+    const detail = day.eligible ? `${day.returned} of ${day.eligible}` : "not enough history";
+    return `<div class="kpi"><b>${value}</b><span>D${day.day} return · ${detail}</span></div>`;
+  }).join("");
+  const editions = combined ? (data.editions || []).filter((row) => row.retention?.days?.length) : [];
+  $("#retentionByEdition").hidden = !editions.length;
+  if (!editions.length) return;
+  const labels = days.map((day) => `D${day.day}`);
+  table($("#retentionTable"),
+    [["Edition"], ...labels.map((label) => [label])],
+    editions.map((row) => [
+      esc(row.label || row.game_name || row.game_id),
+      ...labels.map((_, index) => {
+        const day = row.retention.days[index];
+        return day?.eligible ? `${day.pct}% · ${day.returned} of ${day.eligible}` : "—";
+      }),
+    ]),
+    "");
+}
+
+function renderEditions(data) {
+  const section = $("#editionSection");
+  const rows = data.game_id === allGames ? (data.editions || []) : [];
+  section.hidden = !rows.length;
+  if (!rows.length) return;
+  table($("#editionTable"),
+    [["Edition"], ["Live", 1], ["Unique IPs", 1], ["Page loads", 1], ["Play visits", 1], ["Play time", 1], ["Repeat players", 1], ["Launched"]],
+    rows.map((row) => {
+      const play = row.play || {};
+      const repeat = play.returning_players == null ? "—" : `${play.returning_players} (${play.returning_pct}%)`;
+      return [
+        `<button type="button" class="linkish" data-game="${esc(row.game_id)}">${esc(row.label || row.game_name || row.game_id)}</button>`,
+        row.live_players ?? 0,
+        row.distinct_visitors ?? "—",
+        row.pages ?? "—",
+        play.visits ?? "—",
+        play.total_play == null ? "—" : dur(play.total_play),
+        repeat,
+        row.launched_at == null ? "—" : fmt(row.launched_at).slice(0, 10),
+      ];
+    }),
+    "No editions.");
+  $("#editionTable").querySelectorAll("button[data-game]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (selection && games.has(button.dataset.game)) select({ ...selection, game: button.dataset.game }, true);
+    });
+  });
+}
+
+function renderHeatmap(data) {
+  const section = $("#heatmapSection");
+  const heat = data.play?.activity_heatmap;
+  const combined = data.game_id === allGames;
+  if (!heat?.weekdays || !heat.players) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  let max = 0;
+  let best = null;
+  heat.players.forEach((row, day) => {
+    row.forEach((value, hour) => {
+      if (value == null) return;
+      if (value > max) max = value;
+      if (!best || value > best.value) best = { day: heat.weekdays[day], hour, value };
+    });
+  });
+  const scope = combined
+    ? "across both games. A player in both during the same hour counts once"
+    : "in this game only";
+  $("#heatmapHint").textContent = `Rows are Monday through Sunday. Columns are hours 00–23 IST. Each cell is the average number of tracked players active in that weekday and hour, ${scope}.`
+    + (best ? ` Busiest sample cell: ${best.day} ${String(best.hour).padStart(2, "0")}:00 IST, ${best.value} players on average.` : "");
+  const cells = [`<span></span>`, ...Array.from({ length: 24 }, (_, hour) =>
+    `<span style="text-align:center">${hour % 3 === 0 ? String(hour).padStart(2, "0") : ""}</span>`)];
+  heat.weekdays.forEach((name, day) => {
+    cells.push(`<b>${esc(name)}</b>`);
+    (heat.players[day] || []).forEach((value, hour) => {
+      const count = value == null ? "no sample" : `${value} players on average`;
+      cells.push(`<i title="${esc(name)} ${String(hour).padStart(2, "0")}:00 IST · ${count}" style="background:${heatColor(value, max)}"></i>`);
+    });
+  });
+  $("#heatmap").innerHTML = cells.join("");
+  const steps = [0, 0.25, 0.5, 0.75, 1].map((step) =>
+    `<i style="background:${heatColor(max ? step * max : 0, max || 1)}"></i>`);
+  $("#heatmapScale").innerHTML = `<span>Players</span>${steps.join("")}<span>0 to ${max}</span>`;
 }
 
 function render(data) {
@@ -566,16 +720,30 @@ function render(data) {
   ].filter(Boolean).join(" ");
   renderHealth(data.health);
   const houses = live.active_houses || [];
-  $("#kpis").innerHTML = [
+  const play = data.play || {};
+  const hasPlay = !!(play.tracking || play.since != null);
+  const kpiRows = combined ? [
     ["live", live.online || 0, "Live players"],
-    ["", covered ? data.distinct_visitors ?? "—" : "—", combined ? "Unique IPs loading game pages" : "Unique IPs loading the game page"],
+    ["", covered ? data.distinct_visitors ?? "—" : "—", "Unique IPs, both games"],
+    ["", covered ? data.pages ?? "—" : "—", "Game page loads"],
+    ["", hasPlay ? dur(play.total_play) : "—", "Total play time"],
+    ["", hasPlay ? repeatValue(play) : "—", "Repeat players"],
+  ] : [
+    ["live", live.online || 0, "Live players"],
+    ["", covered ? data.distinct_visitors ?? "—" : "—", "Unique IPs loading the game page"],
     ["", covered ? data.pages ?? "—" : "—", "Game page loads"],
     ["", covered ? data.distinct_players ?? "—" : "—", "Unique IPs connecting"],
     ["", covered ? data.game_sessions ?? "—" : "—", "WebSocket connections"],
     ["", houses.length, "Busy houses"],
-  ].map(([cls, n, label]) =>
+  ];
+  $("#kpis").innerHTML = kpiRows.map(([cls, n, label]) =>
     `<div class="kpi ${cls}"><b>${n}</b><span>${label}</span></div>`
   ).join("");
+  $("#results").classList.toggle("combined", combined);
+  $("#scopeNote").hidden = !combined;
+  $("#scopeNote").textContent = combined
+    ? "Totals count both editions together. One browser is the same player if they switch games. Character rankings, visit history, and house history stay on each game."
+    : "";
 
   $("#liveHint").textContent = live.online
     ? `${live.online} player${live.online === 1 ? "" : "s"} across ${houses.length} house${houses.length === 1 ? "" : "s"} · updated ${fmt(live.as_of)}`
@@ -593,6 +761,9 @@ function render(data) {
   }
 
   renderPlay(data.play);
+  renderRetention(data);
+  renderEditions(data);
+  renderHeatmap(data);
   const logFilesText = typeof data.log_files === "number"
     ? ` · ${data.log_files} log file${data.log_files === 1 ? "" : "s"}`
     : "";
@@ -602,10 +773,16 @@ function render(data) {
   $("#foot").textContent = `Window: ${selection.window} · ${data.events ?? 0} traffic events${logFilesText}${matchingEvents} · refreshed ${fmt(data.generated_at)}`;
   // The scoped charts all cover page loads and WebSocket requests, so keep
   // only different resolutions. Long windows can use the same wide buckets.
+  const hourKey = seriesKey(data, "hourly_active_ist", "hourly_active");
+  const dayKey = seriesKey(data, "by_ist_day", "by_day");
+  $("#activeHourPanel").hidden = combined;
+  $("#livePanel").hidden = combined;
   $("#otherTrafficPanel").hidden = !!data.series;
   $("#dayTrafficPanel").hidden = !!data.series
-    && bucketSeconds(data, "hourly_active", 3600) === bucketSeconds(data, "by_day", 86400);
-  $("#livePanel").classList.toggle("full", !!data.series);
+    && bucketSeconds(data, hourKey, 3600) === bucketSeconds(data, dayKey, 86400);
+  $("#livePanel").classList.toggle("full", !combined && !!data.series);
+  const dayTitle = $("#dayTrafficPanel h2");
+  if (dayTitle) dayTitle.textContent = data.by_ist_day ? "Unique IPs per IST day" : "Traffic overview";
   $("#results").hidden = false;
   renderCharts(data, coverage);
 }

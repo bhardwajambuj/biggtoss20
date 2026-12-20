@@ -108,6 +108,24 @@ class GameTrafficTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             store.collect(game_id="unregistered")
 
+    def test_ist_days_and_all_games_keep_each_edition(self):
+        ist_midnight = START + 6 * 3600 + 1800  # 2026-12-06 00:00 IST
+        hi = marker("hindi", GAMES["hindi"]["name"])
+        mr = marker("marathi", GAMES["marathi"]["name"])
+        self.live.write_bytes(lines(
+            event(ist_midnight - 1, "/hindi", ip="203.0.113.50", headers=hi),
+            event(ist_midnight, "/hindi", ip="203.0.113.51", headers=hi),
+            event(ist_midnight + 2, "/marathi", ip="203.0.113.52", headers=mr),
+        ))
+        report = self.store().collect(now_ts=ist_midnight + 10, game_id=ALL_GAMES)
+        by_ist = {row["t"]: row["users"] for row in report["by_ist_day"]}
+        self.assertEqual(by_ist["2026-12-05"], 1)
+        self.assertEqual(by_ist["2026-12-06"], 2)
+        self.assertEqual(report["series"]["by_ist_day"]["timezone"], "IST")
+        self.assertEqual([row["game_id"] for row in report["editions"]], ["hindi", "marathi"])
+        counts = {row["game_id"]: row["pages"] for row in report["editions"]}
+        self.assertEqual(counts, {"hindi": 2, "marathi": 1})
+
     def test_relaunch_config_applies_to_existing_index_without_replay(self):
         self.live.write_bytes(lines(
             event(START + 1, "/marathi"),
