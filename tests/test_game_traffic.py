@@ -10,7 +10,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest import mock
 
-from stats_store import GameStatsStore, StatsStore
+from stats_store import ALL_GAMES, GameStatsStore, StatsStore
 
 
 DAY = 86400
@@ -125,6 +125,29 @@ class GameTrafficTests(unittest.TestCase):
             portal = revised.collect(now_ts=START + 5, game_id="portal")
             self.assertEqual((portal["from"], portal["pages"]), (START + 3, 2))
             self.assertEqual(revised.collect(now_ts=START + 5)["pages"], 1)
+
+    def test_all_games_deduplicates_traffic_and_excludes_portal_and_prelaunch_events(self):
+        launch = START + 10
+        shared, marathi_only = "203.0.113.23", "203.0.113.24"
+        original = lines(
+            event(START, "/", ip=shared),                     # historical Hindi root
+            event(START + 1, "/marathi", ip="203.0.113.25"),   # before Marathi launch
+            event(launch, "/", ip="203.0.113.26"),            # portal
+            event(launch, "/ws", ip=shared, status=101),
+            event(launch + 1, "/marathi", ip=shared),
+            event(launch + 2, "/marathi", ip=marathi_only),
+            event(launch + 3, "/marathi-ws", ip=shared, status=101),
+            event(launch + 4, "/how-to-play"),
+        )
+        self.live.write_bytes(original)
+        store = self.store(launch_times={"marathi": launch})
+        report = store.collect(now_ts=launch + 5, game_id=ALL_GAMES)
+        self.assertEqual(report["game_id"], ALL_GAMES)
+        self.assertEqual((report["events"], report["pages"], report["game_sessions"]), (5, 3, 2))
+        self.assertEqual((report["distinct_visitors"], report["distinct_players"], report["distinct_ips"]), (2, 1, 2))
+        self.assertEqual(report["hourly_active"][0]["users"], 2)
+        self.assertEqual(report["by_day"][0]["users"], 2)
+        self.assertEqual(self.live.read_bytes(), original)
 
     def test_existing_index_keeps_tagged_traffic_after_display_name_changes(self):
         hi = marker("hindi", GAMES["hindi"]["name"])

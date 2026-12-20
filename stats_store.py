@@ -891,6 +891,7 @@ _MIN_TS = -62135596800  # 0001-01-01 UTC
 _MAX_TS = 253402300800  # 10000-01-01 UTC, exclusive
 _MAX_SERIES_BUCKETS = 360
 _PORTAL_NAME = "Bigg Toss"
+ALL_GAMES = "all"
 _DEFAULT_GAMES = {
     "hindi": {"id": "hindi", "name": "Bigg Toss Hindi", "page_paths": ("/hindi",), "socket_path": "/ws"},
     "marathi": {"id": "marathi", "name": "Bigg Toss Marathi",
@@ -942,7 +943,7 @@ class GameStatsStore:
         self._games = {}
         owners = {}
         for game_id, game in (_DEFAULT_GAMES if games is None else games).items():
-            if game_id in ("portal", "sitewide") or game.get("id") != game_id:
+            if game_id in (ALL_GAMES, "portal", "sitewide") or game.get("id") != game_id:
                 raise ValueError("Invalid game registry ID: %r" % game_id)
             pages = tuple(dict.fromkeys(path or "/" for path in game["page_paths"]))
             socket_path = game["socket_path"]
@@ -1537,6 +1538,19 @@ class GameStatsStore:
 
     def _scope_sql(self, game_id):
         """Return (kind expression, kind args, scope condition, condition args)."""
+        if game_id == ALL_GAMES:
+            # Query the union before counting distinct IPs (both totals and buckets).
+            clauses, args = [], []
+            for edition in self._games:
+                _, _, scope, scope_args = self._scope_sql(edition)
+                launch = self._launches.get(edition)
+                if launch is not None:
+                    scope += " AND ts>=?"
+                    scope_args = (*scope_args, launch)
+                clauses.append(f"({scope})")
+                args.extend(scope_args)
+            return ("CASE WHEN socket=1 THEN 2 ELSE 1 END", (), " OR ".join(clauses) or "0", tuple(args))
+
         if game_id == "sitewide":
             keys = sorted(self._route_keys)
             return ("3", (), "page=1 AND route NOT IN (%s) AND game_id IS NULL AND game_name IS NULL"
@@ -1672,7 +1686,7 @@ class GameStatsStore:
         return sorted(gaps)
 
     def collect(self, window="all", play_stats=None, now_ts=None, game_id="hindi"):
-        """Refresh and return traffic for one game (Hindi by default) or non-game scope."""
+        """Refresh and return traffic for one game (Hindi by default) or a combined scope."""
         since, now = self._bounds(window, now_ts)
         kind, kind_args, scope, scope_args = self._scope_sql(game_id)
         launched = self._portal_launch if game_id == "portal" else self._launches.get(game_id)
@@ -1712,13 +1726,13 @@ class GameStatsStore:
                 scoped_play = (isinstance(play_stats, dict)
                                and play_stats.get("game_id", game_id) == game_id)
                 gap_days = (self._gap_days(play_stats, query, params, lower, now, first)
-                            if game_id in self._games and scoped_play else [])
+                            if scoped_play and (game_id in self._games or game_id == ALL_GAMES) else [])
 
             if gap_days:
                 health["status"] = "warn"
                 health["warnings"] = health["warnings"] + [
                     "Access log has 0 %s events on day(s) with playlog activity: %s"
-                    % (game_id, ", ".join(gap_days))
+                    % ("game" if game_id == ALL_GAMES else game_id, ", ".join(gap_days))
                 ]
             health["gap_days"] = gap_days
             from_ts = math.floor(first) if first is not None else None

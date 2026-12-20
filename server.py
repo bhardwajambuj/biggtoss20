@@ -79,6 +79,7 @@ _portal_periods = None
 _index_ready = not STATE_DIR
 _stats_cache = {}  # Hindi window -> (expires_at, payload)
 _marathi_stats_cache = {}  # Marathi window -> (expires_at, payload)
+_ALL_STATS_SCOPE = SimpleNamespace(id=stats_store.ALL_GAMES, name="All games", stats_cache={})
 _stats_store_lock = threading.Lock()
 _stats_store = None
 _stats_store_key = None
@@ -314,13 +315,41 @@ def _play_inputs(edition):
                            game_id=edition.id, game_name=edition.name)
 
 
+def _stats_inputs(edition):
+    if edition is _ALL_STATS_SCOPE:
+        return tuple(_play_inputs(ed) for ed in EDITIONS.values())
+    return _play_inputs(edition)
+
+
+def _stats_live(edition):
+    if edition is not _ALL_STATS_SCOPE:
+        return live_snapshot(edition)
+    combined = {"online": 0, "connections": 0, "houses": 0, "active_houses": [], "as_of": int(_wall())}
+    for ed in EDITIONS.values():
+        snapshot = live_snapshot(ed)
+        for field in ("online", "connections", "houses"):
+            combined[field] += snapshot[field]
+        combined["active_houses"].extend(dict(house, game_name=ed.name) for house in snapshot["active_houses"])
+    combined["active_houses"].sort(key=lambda house: (-house["count"], house["game_name"], house["code"]))
+    return combined
+
+
+def _resolve_stats_scope(edition):
+    if not isinstance(edition, str):
+        return edition
+    return _ALL_STATS_SCOPE if edition == stats_store.ALL_GAMES else EDITIONS[edition]
+
+
 def _collect_stats_blocking(window, inputs, now_ts, edition=HINDI_EDITION):
     global _index_ready
     since = stats_store.parse_window(window, now_ts=now_ts)
     launch = _launch_times.get(edition.id)
-    if launch is not None:
-        since = launch if since is None else max(since, launch)
-    play_summary = playlog._compute_stats(inputs, since=since, now_ts=now_ts)
+    if edition is _ALL_STATS_SCOPE:
+        play_summary = playlog.combined_stats(inputs, since=since, now_ts=now_ts, launches=_launch_times)
+    else:
+        if launch is not None:
+            since = launch if since is None else max(since, launch)
+        play_summary = playlog._compute_stats(inputs, since=since, now_ts=now_ts)
     store = _get_stats_store()
     payload = store.collect(window, play_stats=play_summary, now_ts=now_ts, game_id=edition.id)
     if STATE_DIR:
@@ -334,41 +363,39 @@ def _collect_stats_blocking(window, inputs, now_ts, edition=HINDI_EDITION):
 
 
 def collect_stats(window="all", edition=HINDI_EDITION):
-    """Aggregate Caddy access logs for an edition. Public payload never includes raw IPs."""
-    if isinstance(edition, str):
-        edition = EDITIONS[edition]
+    """Aggregate access logs for one edition or all games, without exposing raw IPs."""
+    edition = _resolve_stats_scope(edition)
     now_ts = _wall()
     cache_key = window or "all"
     hit = edition.stats_cache.get(cache_key)
     if hit and hit[0] > now_ts:
         payload = dict(hit[1])
-        payload["live"] = live_snapshot(edition)
+        payload["live"] = _stats_live(edition)
         return payload
 
-    payload = _collect_stats_blocking(window, _play_inputs(edition), now_ts, edition=edition)
+    payload = _collect_stats_blocking(window, _stats_inputs(edition), now_ts, edition=edition)
     edition.stats_cache[cache_key] = (_wall() + 8, payload)
     out = dict(payload)
-    out["live"] = live_snapshot(edition)
+    out["live"] = _stats_live(edition)
     return out
 
 
 async def _collect_stats_async(window="all", edition=HINDI_EDITION):
     """Async wrapper for /api/stats: keeps disk/gzip/SQLite work off the event loop."""
-    if isinstance(edition, str):
-        edition = EDITIONS[edition]
+    edition = _resolve_stats_scope(edition)
     now_ts = _wall()
     cache_key = window or "all"
     hit = edition.stats_cache.get(cache_key)
     if hit and hit[0] > now_ts:
         payload = dict(hit[1])
-        payload["live"] = live_snapshot(edition)
+        payload["live"] = _stats_live(edition)
         return payload
 
     loop = asyncio.get_running_loop()
     key = (loop, edition.id, cache_key)
     task = _stats_inflight.get(key)
     if task is None:
-        task = loop.run_in_executor(None, _collect_stats_blocking, window, _play_inputs(edition), now_ts, edition)
+        task = loop.run_in_executor(None, _collect_stats_blocking, window, _stats_inputs(edition), now_ts, edition)
         _stats_inflight[key] = task
 
         def finish(future):
@@ -379,7 +406,7 @@ async def _collect_stats_async(window="all", edition=HINDI_EDITION):
         task.add_done_callback(finish)
     payload = await asyncio.shield(task)
     out = dict(payload)
-    out["live"] = live_snapshot(edition)
+    out["live"] = _stats_live(edition)
     return out
 
 
@@ -1265,7 +1292,8 @@ def _parse_stats_window_param(query):
 def _stats_edition(path, query):
     if path == "/api/marathi/stats":
         return MARATHI_EDITION
-    return EDITIONS.get(parse_qs(query or "").get("game", ["hindi"])[0])
+    game = parse_qs(query or "").get("game", ["hindi"])[0]
+    return _ALL_STATS_SCOPE if game == stats_store.ALL_GAMES else EDITIONS.get(game)
 
 
 def _game_headers(edition):

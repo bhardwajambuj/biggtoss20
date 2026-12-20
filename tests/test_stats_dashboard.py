@@ -42,6 +42,7 @@ class StatsDashboardTests(unittest.TestCase):
         if not runtime:
             self.skipTest("Requires Node or JavaScriptCore")
         html = (PUBLIC / "stats.html").read_text(encoding="utf-8")
+        self.assertLess(html.index('id="playHighlights"'), html.index('id="kpis"'))
         dashboard = re.search(r"<script>(.*?)</script>", html, re.S)[1]
         with tempfile.TemporaryDirectory() as directory:
             harness = Path(directory) / "dashboard.js"
@@ -73,7 +74,7 @@ if (typeof URLSearchParams === "undefined") {
     get href() { return "https://biggtoss.test" + this.pathname + this.search; }
   };
 }
-globalThis.location = new URL("https://biggtoss.test/marathi-stats?window=7d");
+globalThis.location = new URL("https://biggtoss.test/stats");
 globalThis.history = { pushState(state, title, url) { globalThis.location = url; } };
 const globalEvents = {};
 globalThis.addEventListener = (name, listener) => { globalEvents[name] = listener; };
@@ -149,7 +150,26 @@ const changeGame = (value) => $("#gameSelect").events.change({ target: { value }
     gujarati: { label: "Gujarati", ready: false },
   }));
   await flush();
-  assert($("#gameSelect").children.length === 3, "the selector should include new registry games");
+  assert($("#gameSelect").children.length === 4 && $("#gameSelect").children[0].value === "all",
+    "show All games first and include new registry games");
+  assert($("#statsTitle").textContent === "All Games Stats", "the default dashboard should load all games");
+  const all = payload("all", "all", 28);
+  Object.assign(all.play, {
+    game_id: "all", visits_with_play: 4, total_play: 510, avg_play: 127.5, median_play: 90,
+    unavailable_games: ["Gujarati"],
+  });
+  take("/api/stats?game=all&window=all").resolve(response(all));
+  await flush();
+  const overview = $("#playHighlights").innerHTML;
+  const metricOrder = ["Total play time", "Repeat players", "Avg play time", "Median play time"];
+  assert(metricOrder.every((label, i) => overview.includes(label) &&
+    (i === 0 || overview.indexOf(metricOrder[i - 1]) < overview.indexOf(label))), "order the four play metrics first");
+  assert(overview.includes("<b>8m 30s</b>") && overview.includes("<b>1m 30s</b>"), "show combined durations");
+  assert(!$("#playHighlightsNote").hidden && $("#playHighlightsNote").textContent.includes("Gujarati"), "label partial play tracking");
+  assert(!$("#results").hidden && $("#foot").textContent.includes("28 traffic events"), "render combined stats");
+
+  globalThis.location = new URL("https://biggtoss.test/marathi-stats?window=7d");
+  globalEvents.popstate();
   assert($("#statsTitle").textContent === "Marathi S6 Stats", "legacy path should select Marathi");
   assert(buttons[1].attrs["aria-pressed"] === "true", "window query should select 7d");
 
@@ -162,7 +182,7 @@ const changeGame = (value) => $("#gameSelect").events.change({ target: { value }
   for (const label of ["Unique IPs connecting", "WebSocket connections"]) {
     assert($("#kpis").innerHTML.includes(label), `missing traffic label ${label}`);
   }
-  for (const label of ["Play visits", "Repeat players", "First-visit-only players"]) {
+  for (const label of ["Play visits", "First-visit-only players"]) {
     assert($("#playKpis").innerHTML.includes(label), `missing play label ${label}`);
   }
 
@@ -200,8 +220,8 @@ const changeGame = (value) => $("#gameSelect").events.change({ target: { value }
   assert($("#dayHint").textContent.includes("Faded bars") && chartText.includes("12-03") && !chartText.includes("11-27"),
     "a partial coarsened first bucket should not label the prelaunch date");
   assert($("#note").textContent.includes(fmt(scoped.generated_at)), "chart range ends after last matching traffic");
-  assert($("#playKpis").innerHTML.includes("<b>12.5s</b><span>Avg play time") &&
-    $("#playKpis").innerHTML.includes("<b>25s</b><span>Total play time") &&
+  assert($("#playHighlights").innerHTML.includes("<b>12.5s</b><span>Avg play time") &&
+    $("#playHighlights").innerHTML.includes("<b>25s</b><span>Total play time") &&
     $("#playKpis").innerHTML.includes("<b>0</b><span>First-visit-only players") &&
     $("#playKpis").innerHTML.includes('<b class="txt">—</b><span>Most picked character'),
     "show actual durations and disjoint cohorts without deriving them from visit starts");

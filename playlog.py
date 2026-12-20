@@ -31,6 +31,7 @@ import stat
 import sys
 import time
 import uuid
+from types import SimpleNamespace
 
 import backup_logs
 
@@ -736,9 +737,25 @@ def _character(char, chars):
     return chars.setdefault(char, {"char": char, "picks": 0, "visits": 0, "play": 0.0, "who": set()})
 
 
+def _report_lower(r, lower):
+    return max(lower, r.get("report_from", -math.inf))
+
+
+def _house_key(r):
+    return r.get("game_id"), r["house"]
+
+
+def _report_game(row):
+    return {"game_name": row["game_name"]} if "game_name" in row else {}
+
+
+def _visit_in_window(v, lower):
+    return v["start"] >= _report_lower(v["rows"][0][0], lower)
+
+
 def _visit_play(v, lower, until, days, chars):
     start = v["start"]
-    if lower <= start:
+    if _visit_in_window(v, lower):
         d = _daily(start, days)
         d["visits"] += 1
         if v["u"]:
@@ -747,17 +764,18 @@ def _visit_play(v, lower, until, days, chars):
                 d["back"].add(v["u"])
     spans, touched, play_days = [], set(), set()
     for priority, (r, end) in enumerate(v["rows"]):
+        row_lower = _report_lower(r, lower)
         segs = r["segs"]
         for i, (t0, char) in enumerate(segs):
             if t0 >= until:
                 break
             # A recorded selection is a pick even when it did not win any
             # dwell time (an immediate switch/leave or another tab playing).
-            if lower <= t0:
+            if row_lower <= t0:
                 c = _character(char, chars)
                 c["picks"] += 1
                 touched.add(char)
-            a = max(lower, t0)
+            a = max(row_lower, t0)
             b = min(end, segs[i + 1][0]) if i + 1 < len(segs) else end
             if a < b:
                 spans.append((a, priority, b, char))
@@ -786,20 +804,22 @@ def _houses(rows, lower):
     ordered = sorted(rows, key=lambda row: (row[0]["ts"], row[2] <= row[0]["ts"]))
     for r, person, end, active in ordered:
         start = r["ts"]
-        h = cur.get(r["house"])
+        key = _house_key(r)
+        h = cur.get(key)
         # Half-open occupancy: even at an equal timestamp the old house
         # emptied before the next join, unless someone stayed inside.
         if h is None or start >= h["end"]:
-            h = cur[r["house"]] = {"code": r["house"], "pub": r["pub"], "start": start, "end": end,
-                                   "who": set(), "joins": 0, "ev": [], "active": False}
+            h = cur[key] = {"code": r["house"], "pub": r["pub"], "start": start, "end": end,
+                            "who": set(), "joins": 0, "ev": [], "active": False,
+                            "lower": _report_lower(r, lower), **_report_game(r)}
             houses.append(h)
         h["end"] = max(h["end"], end)
-        a = max(start, lower)
+        a = max(start, h["lower"])
         if a < end:
             h["ev"].extend(((a, 1, person), (end, -1, person)))
-        if start >= lower or a < end:
+        if start >= h["lower"] or a < end:
             h["who"].add(person)
-            h["joins"] += int(start >= lower)
+            h["joins"] += int(start >= h["lower"])
             h["active"] = h["active"] or active
     for h in houses:
         if not h["who"]:
@@ -807,7 +827,7 @@ def _houses(rows, lower):
         # Integrate distinct occupants, not connections. Endings before
         # starts at a tie cannot inflate the peak.
         counts, peak, play = {}, 0, 0.0
-        t0 = max(lower, h["start"])
+        t0 = max(h["lower"], h["start"])
         for t, step, person in sorted(h["ev"]):
             play += len(counts) * (t - t0)
             n = counts.get(person, 0) + step
@@ -826,7 +846,7 @@ def _recent_visit(v, until):
     char = next(ch for t, ch in reversed(r["segs"]) if t < until)
     return {"t": round(v["start"]), "house": _mask(r["house"], r["pub"]), "pub": r["pub"], "char": char,
             "play": round(v["play"]), "n": v["n"], "active": v["active"], "who": v["u"][:4],
-            "houses": len({joined["house"] for joined, _ in v["rows"]})}
+            "houses": len({_house_key(joined) for joined, _ in v["rows"]}), **_report_game(r)}
 
 
 def _compute_stats(state, since=None, recent=40, now_ts=None):
@@ -837,7 +857,7 @@ def _compute_stats(state, since=None, recent=40, now_ts=None):
     days, chars = {}, {}
     for v in visits:
         _visit_play(v, lower, until, days, chars)
-    win = [v for v in visits if v["start"] >= lower]
+    win = [v for v in visits if _visit_in_window(v, lower)]
     hwin = list(_houses(rows, lower))
     known = {v["u"] for v in win if v["u"]}
     returning = {v["u"] for v in win if v["u"] and v["n"] >= 2}
@@ -878,7 +898,7 @@ def _compute_stats(state, since=None, recent=40, now_ts=None):
         "total_play": round(total),
         "playing_now": len({person for _, person, _, active in rows if active}),
         "houses": len(hwin),
-        "houses_started": sum(1 for h in hwin if h["start"] >= lower),
+        "houses_started": sum(1 for h in hwin if h["start"] >= h["lower"]),
         "shared_houses": sum(1 for h in hwin if h["peak"] >= 2),
         "max_together": max((h["peak"] for h in hwin), default=0),
         "top_char": ranked[0]["char"] if ranked else None,
@@ -889,7 +909,7 @@ def _compute_stats(state, since=None, recent=40, now_ts=None):
         "recent": [_recent_visit(v, until) for v in reversed(win[-recent:])] if recent else [],
         "house_list": [{"t": round(h["start"]), "code": _mask(h["code"], h["pub"]), "pub": h["pub"], "players": len(h["who"]),
                         "peak": h["peak"], "joins": h["joins"], "play": round(h["play"]),
-                        "open": round(h["end"] - max(h["start"], lower)), "active": h["active"]}
+                        "open": round(h["end"] - max(h["start"], h["lower"])), "active": h["active"], **_report_game(h)}
                        for h in reversed(hwin[-recent:])] if recent else [],
     }
 
@@ -901,6 +921,27 @@ def stats(since=None, recent=40, now_ts=None):
     the window. A carry-in contributes to visits_with_play, not visits.
     """
     return _compute_stats(sys.modules[__name__], since, recent, now_ts)
+
+
+def combined_stats(states, since=None, recent=40, now_ts=None, launches=None):
+    """Report one visit timeline per browser across editions, without rewriting the logs."""
+    sessions, unavailable = [], []
+    for state in states:
+        if state.storage == "off":
+            unavailable.append(state.game_name)
+        launch = (launches or {}).get(state.game_id)
+        labels = {}
+        for row in state.SESSIONS:
+            segs = [(t, labels.setdefault(char, f"{char} · {state.game_name}")) for t, char in row["segs"]]
+            sessions.append({**row, "segs": segs, "game_id": state.game_id,
+                             "game_name": state.game_name, "report_from": -math.inf if launch is None else launch})
+    tracking = len(unavailable) < len(states)
+    snapshot = SimpleNamespace(SESSIONS=sessions, storage="combined" if tracking else "off",
+                               problem=None if tracking else "no edition is saving play history", backup=None,
+                               game_id="all", game_name="All games")
+    report = _compute_stats(snapshot, since, recent, now_ts)
+    report["unavailable_games"] = unavailable
+    return report
 
 
 class PlayLog:

@@ -52,6 +52,15 @@ h1 span { color: var(--pink); }
 .warn-box ul { margin: 0; padding-left: 20px; }
 .warn-box li { margin: 3px 0; overflow-wrap: anywhere; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.play-overview { margin-bottom: 18px; }
+.play-overview h2.sec { margin-top: 0; margin-bottom: 10px; }
+.play-overview .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
+.play-overview .kpi { border-color: rgba(245,197,66,.28); }
+@media (max-width: 700px) {
+  .play-overview .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-overview .kpi { padding: 12px; }
+  .play-overview .kpi b { font-size: clamp(24px, 7vw, 34px); overflow-wrap: anywhere; }
+}
 .kpi {
   background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px;
 }
@@ -121,6 +130,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
   </header>
   <p class="note" id="status" role="status">Loading games…</p>
   <div id="results" hidden>
+  <section class="play-overview" aria-labelledby="playOverviewTitle">
+    <h2 class="sec" id="playOverviewTitle">Play at a glance</h2>
+    <div class="kpis" id="playHighlights"></div>
+    <p class="note" id="playHighlightsNote" hidden></p>
+  </section>
   <p class="note" id="note"></p>
   <div id="healthWarn" class="warn-box" role="alert" hidden></div>
   <h2 class="sec">Traffic and live activity</h2>
@@ -181,6 +195,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: 13px; font-weight: 60
 const $ = (s) => document.querySelector(s);
 const windowButtons = Array.from(document.querySelectorAll(".tools button[data-w]"));
 const knownWindows = new Set(windowButtons.map((b) => b.dataset.w));
+const allGames = "all";
 const legacyNames = new Map([["hindi", "Hindi Season 20"], ["marathi", "Marathi Season 6"]]);
 let games = null;
 let selection = null;
@@ -218,11 +233,33 @@ function table(el, head, rows, empty) {
     : `<tbody><tr><td class="empty">${empty}</td></tr></tbody>`;
 }
 
+const playAverage = (seconds, count) => count === 0 ? "—" : dur(seconds, true);
+const repeatValue = (p) => `${p.returning_players} <small style="font-size:.5em">(${p.returning_pct}%)</small>`;
+const gameSuffix = (item) => item.game_name ? ` · ${esc(item.game_name)}` : "";
+
+function renderPlayHighlights(p) {
+  const hasData = !!(p?.tracking || p?.since != null);
+  const count = p?.visits_with_play ?? p?.visits;
+  $("#playHighlights").innerHTML = [
+    ["Total play time", hasData ? dur(p.total_play) : "—"],
+    ["Repeat players", hasData ? repeatValue(p) : "—"],
+    ["Avg play time", hasData ? playAverage(p.avg_play, count) : "—"],
+    ["Median play time", hasData ? playAverage(p.median_play, count) : "—"],
+  ].map(([label, value]) => `<div class="kpi"><b>${value}</b><span>${label}</span></div>`).join("");
+  const note = $("#playHighlightsNote");
+  const unavailable = p?.unavailable_games || [];
+  note.hidden = hasData && !unavailable.length;
+  note.textContent = unavailable.length ? `Play tracking is unavailable for ${unavailable.join(", ")}.`
+    : hasData ? "" : "Play history is not available.";
+}
+
 function renderPlay(p) {
+  renderPlayHighlights(p);
   $("#playDetails").hidden = !p || (!p.tracking && !p.since);
   if (!p) { $("#playNote").textContent = "Play history is not available."; return; }
   const hasTimedCounts = p.visits_with_play != null;
-  const visitNote = `Coming back within ${p.visit_gap_min} minutes counts as the same visit. Tracked players are unique browser IDs whose visits started in this window. Repeat players started a repeat visit; first-visit-only players started their first recorded visit and no repeat visits in this window. Visits without a browser ID still count as visits.`;
+  const combined = p.game_id === allGames;
+  const visitNote = `Coming back within ${p.visit_gap_min} minutes counts as the same visit${combined ? ", even when switching editions" : ""}. Tracked players are unique browser IDs whose visits started in this window. Repeat players started a repeat visit; first-visit-only players started their first recorded visit and no repeat visits in this window. Visits without a browser ID still count as visits.`;
   const windowNote = hasTimedCounts
     ? " Play times include time inside the window from visits that started earlier. Average and median include only visits with positive play time."
     : "";
@@ -238,18 +275,13 @@ function renderPlay(p) {
   // this window. Each such ID belongs only to the repeat cohort.
   const firstOnly = p.new_players + p.returning_players > p.players
     ? p.players - p.returning_players : p.new_players;
-  const average = (seconds, count) => count === 0 ? "—" : dur(seconds, true);
   $("#playKpis").innerHTML = [
     ["", `<b class="txt">${topChar ? esc(topChar) : "—"}</b>`, usePicks ? "Most picked character" : "Most played character"],
-    ["", average(p.avg_play, p.visits_with_play ?? p.visits), "Avg play time"],
-    ["", average(p.median_play, p.visits_with_play ?? p.visits), "Median play time"],
     ["", p.visits, "Play visits"],
     ["", p.players, "Tracked players"],
-    ["", `${p.returning_players} <small style="font-size:.5em">(${p.returning_pct}%)</small>`, "Repeat players"],
     ["", firstOnly, "First-visit-only players"],
     ["", `${p.shared_houses} <small style="font-size:.5em">of ${p.houses}</small>`, "Houses with 2+ players"],
     ["", p.max_together, "Most in one house"],
-    ["", dur(p.total_play), "Total play time"],
   ].map(([cls, n, label]) => `<div class="kpi ${cls}">${String(n).startsWith("<b") ? n : `<b>${n}</b>`}<span>${label}</span></div>`).join("");
 
   const plays = (c) => usePicks ? (c.picks ?? 0) : c.visits;
@@ -274,13 +306,13 @@ function renderPlay(p) {
     [["Day (UTC)"], ["Tracked players", 1], ["Repeat players", 1], ["Visit starts", 1],
       ...(hasTimedCounts ? [["Visits with time", 1]] : []), ["Avg play", 1], ["Total play", 1]],
     (p.daily || []).map((d) => [d.t, d.players, d.returning, d.visits,
-      ...(hasTimedCounts ? [d.visits_with_play] : []), average(d.avg_play, d.visits_with_play ?? d.visits), dur(d.total_play)]),
+      ...(hasTimedCounts ? [d.visits_with_play] : []), playAverage(d.avg_play, d.visits_with_play ?? d.visits), dur(d.total_play)]),
     "No play recorded in this window yet.");
   table($("#visitTable"),
     [["Joined (UTC)"], ["House"], ["Played as"], ["Play time", 1], ["Player"]],
     (p.recent || []).map((v) => [
       shortTime(v.t),
-      esc(v.house) + (v.pub ? "" : " · private") + (v.houses > 1 ? ` +${v.houses - 1}` : ""),
+      esc(v.house) + gameSuffix(v) + (v.pub ? "" : " · private") + (v.houses > 1 ? ` +${v.houses - 1}` : ""),
       esc(v.char),
       dur(v.play) + (v.active ? ` <span class="tag now">playing</span>` : ""),
       (v.who ? `<span class="tag ${v.n > 1 ? "back" : ""}">${v.n > 1 ? "repeat · visit " + v.n : "first visit"}</span> ${esc(v.who)}` : `<span class="tag">untracked</span>`),
@@ -290,7 +322,7 @@ function renderPlay(p) {
     [["Opened (UTC)"], ["House"], ["Players", 1], ["Peak together", 1], [hasTimedCounts ? "Open in window" : "Open for", 1]],
     (p.house_list || []).map((h) => [
       shortTime(h.t),
-      esc(h.code) + (h.pub ? "" : " · private") + (h.active ? ` <span class="tag now">live</span>` : ""),
+      esc(h.code) + gameSuffix(h) + (h.pub ? "" : " · private") + (h.active ? ` <span class="tag now">live</span>` : ""),
       h.players, h.peak, dur(h.open),
     ]),
     "No houses in this window yet.");
@@ -499,6 +531,7 @@ function renderCharts(data, coverage) {
 
 function render(data) {
   const live = data.live || {};
+  const combined = data.game_id === allGames;
   const coverage = trafficCoverage(data);
   const { launch, start, end } = coverage;
   const covered = start !== null && end !== null && start <= end;
@@ -511,7 +544,7 @@ function render(data) {
   const houses = live.active_houses || [];
   $("#kpis").innerHTML = [
     ["live", live.online || 0, "Live players"],
-    ["", covered ? data.distinct_visitors ?? "—" : "—", "Unique IPs loading the game page"],
+    ["", covered ? data.distinct_visitors ?? "—" : "—", combined ? "Unique IPs loading game pages" : "Unique IPs loading the game page"],
     ["", covered ? data.pages ?? "—" : "—", "Game page loads"],
     ["", covered ? data.distinct_players ?? "—" : "—", "Unique IPs connecting"],
     ["", covered ? data.game_sessions ?? "—" : "—", "WebSocket connections"],
@@ -530,7 +563,7 @@ function render(data) {
   } else {
     box.innerHTML = houses.map((h) => `
       <div class="house">
-        <div class="top"><span>House <em>${esc(h.code)}</em> ${h.public ? "· public" : "· private"}</span><span>${esc(h.count)} live</span></div>
+        <div class="top"><span>House <em>${esc(h.code)}</em>${gameSuffix(h)} ${h.public ? "· public" : "· private"}</span><span>${esc(h.count)} live</span></div>
         <ul>${h.players.map((p) => `<li>${p.nick ? esc(p.nick) + " · " : ""}${esc(p.char)} · ${esc(p.trp)} TRP</li>`).join("")}</ul>
       </div>`).join("");
   }
@@ -566,7 +599,7 @@ function select(next, updateUrl = false) {
   visibleData = null;
   request = null;
   selection = next;
-  $("#statsTitle").textContent = `${gameLabel(next.game)} Stats`;
+  $("#statsTitle").textContent = next.game === allGames ? "All Games Stats" : `${gameLabel(next.game)} Stats`;
   $("#gameSelect").value = next.game;
   for (const button of windowButtons) {
     const on = button.dataset.w === next.window;
@@ -588,9 +621,9 @@ function select(next, updateUrl = false) {
 
 function readUrl() {
   const q = new URLSearchParams(location.search);
-  const requestedGame = q.get("game") || q.get("edition") || (/^\/marathi-stats\/?$/.test(location.pathname) ? "marathi" : "hindi");
+  const fallback = /^\/marathi-stats(?:\.html)?\/?$/.test(location.pathname) && games.has("marathi") ? "marathi" : allGames;
+  const requestedGame = q.get("game") || q.get("edition") || fallback;
   const window = q.get("window");
-  const fallback = games.has("hindi") ? "hindi" : games.keys().next().value;
   return { game: games.has(requestedGame) ? requestedGame : fallback, window: knownWindows.has(window) ? window : "all" };
 }
 
@@ -644,9 +677,9 @@ async function loadGames() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const entries = Object.entries(await response.json()).filter(([, game]) => game && typeof game === "object");
     if (!entries.length) throw new Error("No games are available.");
-    games = new Map(entries);
+    games = new Map([[allGames, { label: "All games" }], ...entries]);
     const picker = $("#gameSelect");
-    for (const [id] of entries) {
+    for (const id of games.keys()) {
       const option = document.createElement("option");
       option.value = id;
       option.textContent = gameLabel(id);

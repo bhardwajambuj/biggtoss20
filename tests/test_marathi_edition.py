@@ -197,6 +197,7 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self._old_launches = server._launch_times
         self._old_cache = dict(server._stats_cache)
         self._old_mr_cache = dict(server._marathi_stats_cache)
+        self._old_all_cache = dict(server._ALL_STATS_SCOPE.stats_cache)
         self._old_hi_sessions = list(playlog.SESSIONS)
         self._old_hi_active = dict(playlog.ACTIVE)
 
@@ -205,6 +206,7 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         server.CLIENTS.clear()
         server._stats_cache.clear()
         server._marathi_stats_cache.clear()
+        server._ALL_STATS_SCOPE.stats_cache.clear()
         playlog.SESSIONS = []
         playlog.ACTIVE = {}
         playlog.marathi_playlog.reset_for_tests()
@@ -228,6 +230,8 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.server._stats_cache.update(self._old_cache)
         self.server._marathi_stats_cache.clear()
         self.server._marathi_stats_cache.update(self._old_mr_cache)
+        self.server._ALL_STATS_SCOPE.stats_cache.clear()
+        self.server._ALL_STATS_SCOPE.stats_cache.update(self._old_all_cache)
         self.playlog.SESSIONS = self._old_hi_sessions
         self.playlog.ACTIVE = self._old_hi_active
         self._tmpdir.cleanup()
@@ -313,6 +317,16 @@ class MarathiIsolationAndDatabaseTests(unittest.TestCase):
         self.server.serve_static(selected, "GET", "/api/stats", {"x-bt-query": "game=marathi&window=all"})
         self.assertEqual(json.loads(selected.parse()[2])["pages"], mr_payload["pages"])
         self.assertNotIn("10.0.0.4", selected.parse()[2].decode())
+
+        combined = _DummyWriter()
+        self.server.serve_static(combined, "GET", "/api/stats", {"x-bt-query": "game=all&window=all"})
+        status, headers, body = combined.parse()
+        self.assertEqual(status, "HTTP/1.1 200 OK")
+        self.assertEqual(headers["cache-control"], "no-store")
+        result = json.loads(body)
+        self.assertEqual((result["game_id"], result["play"]["game_id"]), ("all", "all"))
+        self.assertEqual((result["pages"], result["game_sessions"], result["distinct_ips"]), (3, 2, 3))
+        self.assertNotIn("10.0.0.", body.decode())
 
     def test_legacy_invite_and_game_response_headers(self) -> None:
         legacy = _DummyWriter()

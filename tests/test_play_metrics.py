@@ -134,6 +134,49 @@ class PlayMetricsTests(unittest.TestCase):
         self.assertEqual((len(s["daily"]), s["daily"][-1]["t"], s["visits"]), (65, "1970-01-01", 65))
 
 
+class CombinedPlayMetricsTests(unittest.TestCase):
+    def setUp(self):
+        self.hindi, self.marathi = (
+            playlog.PlayLog("TEST_PLAY_LOG", f"{edition}.jsonl", edition)
+            for edition in ("hindi", "marathi")
+        )
+        for log in (self.hindi, self.marathi):
+            self.addCleanup(log.reset_for_tests)
+            log.storage = "home"
+
+    def play(self, log, start, end, pid):
+        r = _when(start, log.start, pid, "ABCDEF", False, "Housemate", 1)
+        _when(end, log.end, r)
+
+    def test_exact_pooled_durations_and_cross_edition_repeat(self):
+        self.play(self.hindi, 100, 160, ALICE)
+        self.play(self.marathi, 140, 200, ALICE)
+        self.play(self.hindi, 215, 235, BOB)
+        self.play(self.marathi, 5000, 5040, BOB)
+        self.play(self.hindi, 5010, 5020, "")
+        s = playlog.combined_stats((self.hindi, self.marathi), now_ts=5100)
+        self.assertEqual((s["visits"], s["visits_with_play"], s["players"]), (4, 4, 2))
+        self.assertEqual((s["returning_players"], s["returning_pct"], s["new_players"]), (1, 50, 1))
+        self.assertTrue(all(log.stats(now_ts=5100)["returning_players"] == 0 for log in (self.hindi, self.marathi)))
+        self.assertEqual((s["total_play"], s["avg_play"], s["median_play"]), (170, 42.5, 30))
+        self.assertEqual((s["houses"], s["shared_houses"]), (5, 0), "room codes are edition-local")
+        self.assertEqual({row["code"] for row in s["house_list"]}, {"AB***"})
+        self.assertEqual({row["game_name"] for row in s["house_list"]}, set(playlog.GAME_NAMES.values()))
+        self.assertEqual(s["recent"][-1]["houses"], 2)
+        self.assertEqual({row["char"] for row in s["characters"]},
+                         {f"Housemate · {game}" for game in playlog.GAME_NAMES.values()})
+
+    def test_launch_and_window_clip_carry_in_and_report_unavailable_tracking(self):
+        self.marathi.storage = "off"
+        self.play(self.marathi, 100, 180, ALICE)
+        self.play(self.hindi, 145, 153, BOB)
+        s = playlog.combined_stats((self.hindi, self.marathi), since=130, now_ts=170, launches={"marathi": 140})
+        self.assertEqual((s["visits"], s["visits_with_play"], s["total_play"], s["median_play"]), (1, 2, 38, 19))
+        self.assertEqual(s["unavailable_games"], [self.marathi.game_name])
+        self.assertTrue(s["tracking"])
+        self.assertEqual(s["houses_started"], 1)
+
+
 class PlayReplayTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
