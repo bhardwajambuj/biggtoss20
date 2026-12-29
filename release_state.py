@@ -24,6 +24,11 @@ def managed_paths(state_dir):
         "marathi": Path(os.environ["MARATHI_SESSION_LOG"]),
         "index": Path(os.environ["GAME_STATS_DB"]),
     }
+    for game, env_key, default_name in (
+        ("kannada", "KANNADA_SESSION_LOG", "kannada_sessions.jsonl"),
+        ("telugu", "TELUGU_SESSION_LOG", "telugu_sessions.jsonl"),
+    ):
+        paths[game] = Path(os.environ.get(env_key) or (root / default_name))
     legacy = [db for _, db in legacy_indexes(root)]
     for path in paths.values():
         if not path.is_absolute() or path.parent.resolve() != root or path.is_symlink():
@@ -235,8 +240,9 @@ def verify_observations(root, indexed_games, access_files):
 
 
 def backup_key(paths, access_log):
-    return json.dumps([str(paths["hindi"].resolve()), str(paths["marathi"].resolve()),
-                       os.path.realpath(access_log)], separators=(",", ":"))
+    items = [str(paths[g].resolve()) for g in ("hindi", "marathi", "kannada", "telugu") if g in paths]
+    items.append(os.path.realpath(access_log))
+    return json.dumps(items, separators=(",", ":"))
 
 
 def find_snapshot(root, paths, access_log, version, qualify):
@@ -259,7 +265,9 @@ def qualify_snapshot(root, manifest, paths, validate_play):
     if problems := backup_logs.verify(snapshot):
         raise ValueError(f"{snapshot.name}: {'; '.join(problems)}")
     contents = {entry["from"]: snapshot / entry["file"] for entry in manifest["files"]}
-    for game in ("hindi", "marathi"):
+    for game in ("hindi", "marathi", "kannada", "telugu"):
+        if game not in paths:
+            continue
         source = paths[game]
         copy = contents.get(str(source))
         if copy is None:

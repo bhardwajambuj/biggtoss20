@@ -43,10 +43,13 @@ class SiteNavigationTests(unittest.TestCase):
         self.assertEqual(len(assets), 1)
 
     def test_game_navigation_preserves_forced_touch_only_on_play_routes(self):
+        editions = {"/hindi", "/marathi", "/kannada", "/telugu"}
         for filename, routes in (
-            ("index.html", {"/hindi", "/marathi"}),
-            ("hindi.html", {"/", "/hindi", "/marathi"}),
-            ("marathi.html", {"/", "/hindi", "/marathi"}),
+            ("index.html", editions),
+            ("hindi.html", {"/"} | editions),
+            ("marathi.html", {"/"} | editions),
+            ("kannada.html", {"/"} | editions),
+            ("telugu.html", {"/"} | editions),
         ):
             with self.subTest(page=filename):
                 html = (PUBLIC / filename).read_text(encoding="utf-8")

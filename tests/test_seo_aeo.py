@@ -21,6 +21,8 @@ PUBLIC_PAGES: list[tuple[str, str]] = [
     ("/", "index.html"),
     ("/hindi", "hindi.html"),
     ("/marathi", "marathi.html"),
+    ("/kannada", "kannada.html"),
+    ("/telugu", "telugu.html"),
     ("/how-to-play", "how-to-play.html"),
     ("/housemates", "housemates.html"),
     ("/rooms", "rooms.html"),
@@ -174,7 +176,7 @@ class SeoAeoAssetsTests(unittest.TestCase):
             self.assertIsNotNone(m_title, f"{filename} missing <title>")
             title = html_lib.unescape(m_title.group(1).strip())
             self.assertTrue(title, f"{filename} has empty <title>")
-            if route in {"/", "/hindi", "/marathi"}:
+            if route in {"/", "/hindi", "/marathi", "/kannada", "/telugu"}:
                 self.assertEqual(title, "BiggToss", filename)
             else:
                 self.assertNotEqual(title, "BiggToss", filename)
@@ -222,8 +224,8 @@ class SeoAeoAssetsTests(unittest.TestCase):
                 self.assertIn(f'href="{req_link}"', footer_html, f"{filename} footer missing {req_link}")
             self.assertIn("abvibelabs@gmail.com", footer_html, f"{filename} footer missing contact email")
 
-        self.assertEqual(len(titles), 13)
-        self.assertEqual(len(descriptions), 13)
+        self.assertEqual(len(titles), len(PUBLIC_PAGES))
+        self.assertEqual(len(descriptions), len(PUBLIC_PAGES))
 
     def test_shared_nav_and_footer_offer_both_houses(self) -> None:
         for _, filename in PUBLIC_PAGES:
@@ -519,7 +521,7 @@ class ServerSeoHeadersTests(unittest.TestCase):
 
     def test_clean_extensionless_routes_return_200_etag_and_304(self) -> None:
         clean_routes = [route for route, _ in PUBLIC_PAGES if route != "/"]
-        self.assertEqual(len(clean_routes), 12)
+        self.assertEqual(len(clean_routes), len(PUBLIC_PAGES) - 1)
         for route in clean_routes:
             w1 = _DummyWriter()
             self.server.serve_static(w1, "GET", route, {})

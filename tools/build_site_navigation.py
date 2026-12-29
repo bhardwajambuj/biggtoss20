@@ -10,6 +10,8 @@ MENU_LINKS = (
     ("/", "Home"),
     ("/hindi", "Hindi S20"),
     ("/marathi", "Marathi S6"),
+    ("/kannada", "Kannada S13"),
+    ("/telugu", "Telugu S10"),
     ("/how-to-play", "How to Play"),
     ("/housemates", "Housemates"),
     ("/rooms", "House Rooms"),
@@ -21,7 +23,7 @@ MENU_LINKS = (
     ("/privacy", "Privacy"),
     ("/terms", "Terms"),
 )
-EDITION_PAGES = {"/hindi", "/marathi"}
+EDITION_PAGES = {"/hindi", "/marathi", "/kannada", "/telugu"}
 MENU_BLOCK = re.compile(r'^([ ]*)<details class="nav-menu(?: [^"]*)?">.*?^\1</details>', re.M | re.S)
 
 

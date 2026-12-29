@@ -36,6 +36,8 @@ Bigg Toss (https://biggtoss.com/) is a real-time multiplayer HTML5 Canvas and We
 - [Choose an Edition](https://biggtoss.com/): Home page for choosing between Bigg Toss Hindi (Season 20) and Bigg Toss Marathi (Season 6), with a side-by-side comparison of the two houses.
 - [Play Bigg Toss Hindi (Season 20)](https://biggtoss.com/hindi): Hindi game lobby with the first objective, the route to the pods and controls shown before you join.
 - [Play Bigg Toss Marathi (Season 6)](https://biggtoss.com/marathi): Marathi game lobby with the first objective, the route to the pods and controls shown before you join.
+- [Play Bigg Toss Kannada (Season 13)](https://biggtoss.com/kannada): Kannada Season 13 ("The Whole World is One") game lobby hosted by Kichcha Sudeep.
+- [Play Bigg Toss Telugu (Season 10)](https://biggtoss.com/telugu): Telugu Season 10 ("Dasavatharam" Palace) game lobby hosted by Akkineni Nagarjuna.
 - [How to Play](https://biggtoss.com/how-to-play): The rules reference for both editions: first match step by step, keyboard and touch controls, exact TRP and combo rules, lives and pods, and private-house invites.
 - [Housemates](https://biggtoss.com/housemates): Playable characters in the Hindi and Marathi houses, what a pick changes (looks and lines, not stats), switching, and what to do if a housemate is taken.
 - [House Maps](https://biggtoss.com/rooms): Labelled top-down diagrams of both houses with doors, the narrow door, the punching bag, throne and pods, plus written routes from the hall to the pods.

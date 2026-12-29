@@ -1,7 +1,7 @@
 // The house: a pre-rendered floor/wall layer plus y-sorted prop sprites.
 // Geometry comes from the server (world.py); this file is only the art.
 
-import { OUT, shade, drawBust } from './avatar.js?v=editions-8';
+import { OUT, shade, drawBust } from './avatar.js?v=editions-10';
 
 const TAU = Math.PI * 2;
 const GOLD = '#f5c542';
@@ -101,6 +101,21 @@ const STYLE = {
 const STYLE_MARATHI = {
   bath: { wall: '#d4738b' }, bed: { wall: '#6d2240' }, living: { wall: '#d45b1a' }, kitchen: { wall: '#b8292f' },
   conf: { wall: '#5c122d' }, r20: { wall: '#3d2412' }, r2x: { wall: '#173a5e' },
+};
+const STYLE_KANNADA = {
+  bath: { wall: '#3fb3c9' }, bed: { wall: '#2b3e70' }, living: { wall: '#0f7f8a' }, kitchen: { wall: '#c93b2b' },
+  conf: { wall: '#4d1f66' }, r20: { wall: '#4a3318' }, r2x: { wall: '#1d3c5e' },
+};
+const STYLE_TELUGU = {
+  bath: { wall: '#e072a4' }, bed: { wall: '#7b287d' }, living: { wall: '#b82d6f' }, kitchen: { wall: '#d95338' },
+  conf: { wall: '#52154e' }, r20: { wall: '#4f3116' }, r2x: { wall: '#28386b' },
+};
+const PALETTES = { hindi: STYLE, marathi: STYLE_MARATHI, kannada: STYLE_KANNADA, telugu: STYLE_TELUGU };
+const THEME_META = {
+  hindi: { bg: '#150c22', rim: RIM, p20: '20', bag: 'MK', bagCol: '#e3173e', tv: 'TRP RATINGS · LIVE', tvA: '#3a1560', tvB: '#b3123f', seed: 11 },
+  marathi: { bg: '#1a0a16', rim: '#4a1b33', p20: 'S6', bag: 'BHAU', bagCol: '#ff7a1a', tv: 'BBM6 TRP · LIVE', tvA: '#5c1430', tvB: '#d96b1f', seed: 66 },
+  kannada: { bg: '#0c1824', rim: '#1d3b54', p20: 'S13', bag: 'BBK', bagCol: '#c9243f', tv: 'BBK13 TRP · LIVE', tvA: '#133a5c', tvB: '#c9243f', seed: 13 },
+  telugu: { bg: '#1c0b21', rim: '#4f1b4d', p20: 'S10', bag: 'BBT', bagCol: '#b82d6f', tv: 'BBT10 TRP · LIVE', tvA: '#4f154a', tvB: '#d97a1f', seed: 10 },
 };
 const BEDS = ['#ff6fae', '#ffc928', '#39c6e8', '#8a4fd0', '#2fae5f', '#ff7a1a'];
 
@@ -301,6 +316,23 @@ function floorPattern(c, id, x, y, w, h, theme = 'hindi', world = null) {
 }
 
 function roofSign(c, theme = 'hindi') {
+  if (theme === 'kannada' || theme === 'telugu') {
+    const isKn = theme === 'kannada';
+    const glow = isKn ? 'rgba(57,198,232,' : 'rgba(224,114,164,';
+    for (let i = 0; i < 9; i++) {
+      c.fillStyle = `${glow}${0.05 + i * 0.012})`;
+      c.beginPath(); c.ellipse(2020, 200, 510 - i * 38, 185 - i * 14, 0, 0, TAU); c.fill();
+    }
+    drawEye(c, 1620, 202, 64, 0.25, 0.1);
+    txt(c, 'BIGG TOSS', 1732, 106, 102, '#ffe14a', { align: 'left', stroke: OUT, sw: 14 });
+    txt(c, isKn ? 'KANNADA' : 'TELUGU', 1756, 214, 102, isKn ? '#39c6e8' : '#ff6fae', { align: 'left', stroke: OUT, sw: 14 });
+    txt(c, 'SEASON', 2365, 82, 74, '#fff', { stroke: OUT, sw: 11 });
+    txt(c, isKn ? '13' : '10', 2365, 208, 162, '#ffe14a', { stroke: OUT, sw: 17 });
+    txt(c, isKn ? 'IDHI JAGATTU ONDU · THE WHOLE WORLD IS ONE!' : 'DASAVATHARAM · ANNAPURNA ROYAL PALACE!', 2030, 302, 20, 'rgba(255,247,230,.85)');
+    c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(80, 40); c.lineTo(1440, 40); c.stroke();
+    return;
+  }
   const mar = theme === 'marathi';
   if (mar) {
     for (let i = 0; i < 9; i++) {
@@ -335,7 +367,7 @@ function roofSign(c, theme = 'hindi') {
 }
 
 function getEyes(world, theme) {
-  if (theme !== 'marathi') return EYES;
+  if (theme === 'hindi') return EYES;
   const R = Object.fromEntries(world.rooms.map((r) => [r.id, r.r]));
   const [lx, ly, lw] = R.living, [bx, by, bw] = R.bed, [cx, cy, cw] = R.conf;
   const F = world.face;
@@ -350,17 +382,18 @@ function getEyes(world, theme) {
 
 function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
   const mar = theme === 'marathi';
-  const pal = mar ? STYLE_MARATHI : STYLE;
+  const meta = THEME_META[theme] || THEME_META.hindi;
+  const pal = PALETTES[theme] || STYLE;
   const F = world.face, R = Object.fromEntries(world.rooms.map((r) => [r.id, r.r]));
-  const rnd = rng(mar ? 66 : 11);
-  c.fillStyle = mar ? '#1a0a16' : '#150c22'; c.fillRect(0, 0, world.w, world.h);
+  const rnd = rng(meta.seed);
+  c.fillStyle = meta.bg; c.fillRect(0, 0, world.w, world.h);
   c.fillStyle = 'rgba(255,255,255,.06)';
   for (let i = 0; i < 700; i++) c.fillRect(rnd() * world.w, rnd() * world.h, 2, 2);
   roofSign(c, theme);
 
   // wall tops (union outline: stroke everything, then refill)
   const inner = world.rooms.filter((r) => r.id !== 'garden');
-  for (const pass of [1, 0]) for (const r of inner) { const [x, y, w, h] = r.r; box(c, x - 14, y - F - 14, w + 28, h + F + 28, 6, mar ? '#4a1b33' : RIM, pass ? 6 : 0); }
+  for (const pass of [1, 0]) for (const r of inner) { const [x, y, w, h] = r.r; box(c, x - 14, y - F - 14, w + 28, h + F + 28, 6, meta.rim, pass ? 6 : 0); }
   // garden hedge base
   const [gx, gy, gw, gh] = R.garden;
   box(c, gx - 22, gy - 74, gw + 44, gh + 96, 10, '#256b33', 4);
@@ -858,8 +891,32 @@ const KINDS = {
       }
     } }];
   },
-  choc(p, theme) {   // the chocolate teapot throne (Hindi) or Royal Rajgad Power Throne (Marathi)
-    const [x, y] = p.r, mar = theme === 'marathi';
+  choc(p, theme) {   // chocolate teapot (Hindi), Rajgad (Marathi), Dragon (Kannada), Dasavatharam (Telugu)
+    const [x, y] = p.r;
+    if (p.v === 'dragon_throne' || theme === 'kannada') {
+      return [{ bb: [x - 16, y - 64, 124, 130], sortY: y - 31, fade: 1, draw(c) {
+        box(c, x - 2, y - 44, 96, 54, [24, 24, 10, 10], '#9e1227', 3, GOLD);
+        box(c, x + 6, y - 36, 80, 40, [18, 18, 6, 6], '#d92638', 0);
+        poly(c, [x + 22, y - 44, x + 34, y - 62, x + 46, y - 48, x + 58, y - 62, x + 70, y - 44], '#ffe14a', 2.2);
+        box(c, x - 8, y - 4, 108, 52, 18, '#c9243f', 2.8, GOLD);
+        ell(c, x + 46, y + 12, 38, 12, '#ff6a4d', 0);
+        box(c, x - 12, y - 10, 14, 44, 6, GOLD, 2); box(c, x + 90, y - 10, 14, 44, 6, GOLD, 2);
+        for (const [dx, h] of [[4, 21], [30, 16], [70, 21], [90, 16]]) box(c, x + dx, y + 38, 9, h, 5, GOLD, 2);
+      } }];
+    }
+    if (p.v === 'dasavatharam_throne' || theme === 'telugu') {
+      return [{ bb: [x - 16, y - 64, 124, 130], sortY: y - 31, fade: 1, draw(c) {
+        box(c, x - 2, y - 44, 96, 54, [24, 24, 10, 10], '#6e1b63', 3, GOLD);
+        box(c, x + 6, y - 36, 80, 40, [18, 18, 6, 6], '#b82d6f', 0);
+        poly(c, [x + 26, y - 44, x + 46, y - 62, x + 66, y - 44], GOLD, 2.2);
+        ell(c, x + 46, y - 16, 13, 13, '#ffe14a', 2);
+        box(c, x - 8, y - 4, 108, 52, 18, '#d95796', 2.8, GOLD);
+        ell(c, x + 46, y + 12, 38, 12, '#ffd23f', 0);
+        box(c, x - 12, y - 10, 14, 44, 6, GOLD, 2); box(c, x + 90, y - 10, 14, 44, 6, GOLD, 2);
+        for (const [dx, h] of [[4, 21], [30, 16], [70, 21], [90, 16]]) box(c, x + dx, y + 38, 9, h, 5, GOLD, 2);
+      } }];
+    }
+    const mar = theme === 'marathi';
     if (mar) {
       return [{ bb: [x - 16, y - 64, 124, 130], sortY: y - 31, fade: 1, draw(c) {
         box(c, x - 2, y - 44, 96, 54, [24, 24, 10, 10], '#7b1430', 3, GOLD);
@@ -881,7 +938,7 @@ const KINDS = {
     } }];
   },
   basket(p, theme) {
-    const [x, y, w, h] = p.r, cx = x + w / 2, mar = theme === 'marathi';
+    const [x, y, w, h] = p.r, cx = x + w / 2, mar = theme === 'marathi' || p.v === 'jhula';
     if (mar) {
       // Ornate Royal Marathi Jhula (Palace Swing) with marigold-garlanded teak arch & brass chains
       return [
@@ -1053,11 +1110,12 @@ const KINDS = {
   },
   p20(p, theme) {
     const [x, y, w, h] = p.r, mar = theme === 'marathi';
+    const meta = THEME_META[theme] || THEME_META.hindi;
     return [{ bb: [x - 14, y - 84, w + 28, h + 90], sortY: y + h, draw(c) {
       box(c, x, y + 6, w, h - 4, 5, mar ? '#4a1b33' : '#24202e', 2.5, mar ? GOLD : OUT);
       box(c, x - 4, y, w + 8, 12, 4, mar ? '#7a1230' : '#3a3448', 2.5, mar ? GOLD : OUT);
-      const label = mar ? 'S6' : '20';
-      txt(c, label, x + w / 2, y - 30, 78, GOLD, { stroke: OUT, sw: 9 }); txt(c, label, x + w / 2 - 2, y - 32, 78, '#ffe89a');
+      const label = meta.p20;
+      txt(c, label, x + w / 2, y - 30, label.length > 2 ? 62 : 78, GOLD, { stroke: OUT, sw: 9 }); txt(c, label, x + w / 2 - 2, y - 32, label.length > 2 ? 62 : 78, '#ffe89a');
       txt(c, label, x + w / 2, y - 30, 78, 'rgba(245,197,66,.55)');
     } }];
   },
@@ -1256,8 +1314,8 @@ const KINDS = {
     } }];
   },
   shark(p, theme) {
-    const [x, y] = p.r; // facing the shallow end, jaws open (or Giant Lotus in Marathi)
-    if (theme === 'marathi') {
+    const [x, y] = p.r; // facing the shallow end, jaws open (or Giant Lotus in Marathi/Telugu)
+    if (theme === 'marathi' || theme === 'telugu') {
       const cx = x + 48, cy = y + 32;
       return [{ bb: [x - 46, y - 98, 176, 200], sortY: y + 82, draw(c) {
         ell(c, cx, cy + 30, 68, 22, '#2fae5f', 3);
@@ -1337,6 +1395,27 @@ const KINDS = {
   },
   keystatue(p) {
     const [x, y, w, h] = p.r, cx = x + w / 2, by = y + h;
+    if (p.v === 'globe') {
+      return [{ bb: [x - 24, y - 118, w + 48, h + 124], sortY: by, draw(c) {
+        box(c, x, by - 26, w, 26, 6, '#133a5c', 2.5, GOLD);
+        box(c, x + 6, by - 34, w - 12, 10, 4, '#fff4de', 2, GOLD);
+        line(c, [cx, by - 34, cx, by - 50], GOLD, 6);
+        ell(c, cx, by - 82, 34, 34, '#2f7de1', 3, 0, GOLD);
+        ell(c, cx - 10, by - 88, 12, 10, '#39d98a', 0);
+        ell(c, cx + 12, by - 74, 14, 9, '#39d98a', 0);
+        c.strokeStyle = GOLD; c.lineWidth = 2.5; c.beginPath(); c.ellipse(cx, by - 82, 42, 12, -0.3, 0, TAU); c.stroke();
+        txt(c, 'ONE WORLD', cx, by - 13, 10, '#ffe14a');
+      } }];
+    }
+    if (p.v === 'palace') {
+      return [{ bb: [x - 20, y - 108, w + 40, h + 116], sortY: by, draw(c) {
+        box(c, x, by - 26, w, 26, 6, '#6e1b63', 2.5, GOLD);
+        box(c, x + 6, by - 34, w - 12, 10, 4, '#fff4de', 2, GOLD);
+        poly(c, [cx - 26, by - 34, cx, by - 96, cx + 26, by - 34], '#b82d6f', 2.5, GOLD);
+        ell(c, cx, by - 64, 11, 11, '#ffe14a', 2);
+        txt(c, 'BBT10', cx, by - 13, 10, '#ffe14a');
+      } }];
+    }
     return [{ bb: [x - 20, y - 108, w + 40, h + 116], sortY: by, draw(c) {
       box(c, x, by - 26, w, 26, 6, '#7a1230', 2.5, GOLD);
       box(c, x + 6, by - 34, w - 12, 10, 4, '#fff4de', 2, GOLD);
@@ -1381,12 +1460,13 @@ const KINDS = {
 // Wall above the "Drink Me" / "Shortcut" mini door, drawn over anyone crawling through it.
 function makeMini(world, theme = 'hindi') {
   const mar = theme === 'marathi';
-  const wallCol = (mar ? STYLE_MARATHI : STYLE).kitchen.wall;
+  const meta = THEME_META[theme] || THEME_META.hindi;
+  const wallCol = (PALETTES[theme] || STYLE).kitchen.wall;
   const md = world.doors.find((d) => d.mini);
   const [mx, my, mw, mh] = md ? md.r : [2290, 320, 44, 110];
   const bx = mx - 8, by = my - 4, bw = mw + 16;
   return { bb: [bx, by, bw, 64], sortY: my + mh + 1, draw(c) {
-    c.fillStyle = mar ? '#4a1b33' : RIM; c.fillRect(bx + 2, by + 2, bw - 4, 23);
+    c.fillStyle = meta.rim; c.fillRect(bx + 2, by + 2, bw - 4, 23);
     const g = c.createLinearGradient(0, by + 24, 0, by + 114); g.addColorStop(0, shade(wallCol, -0.32)); g.addColorStop(1, wallCol);
     c.fillStyle = g; c.fillRect(bx + 2, by + 24, bw - 4, 36); c.fillStyle = shade(wallCol, 0.3); c.fillRect(bx + 2, by + 24, bw - 4, 6);
     box(c, bx + 2, by + 56, bw - 4, 7, 3, GOLD, 2);
@@ -1397,6 +1477,7 @@ function makeMini(world, theme = 'hindi') {
 // The punching bag hangs from its stand on a damped pendulum, so it can be hit.
 function makeBag(p, theme = 'hindi') {
   const [x, y, , h] = p.r, mar = theme === 'marathi';
+  const meta = THEME_META[theme] || THEME_META.hindi;
   return {
     px: x + 56, py: y - 107, sortY: y + h + 0.05, ang: 0, vel: 0, squash: 0,
     hit(dir, power = 1) {   // dir: +1 knocks it to the right, -1 to the left
@@ -1414,7 +1495,7 @@ function makeBag(p, theme = 'hindi') {
       line(c, [0, 0, 0, 15], OUT, 2.5);
       const s = this.squash * 0.12;
       c.translate(0, 15); c.scale(1 + s, 1 - s * 0.6);
-      box(c, -15, 0, 30, 76, 13, mar ? '#ff7a1a' : '#e3173e', 3); box(c, -15, 16, 30, 8, 0, mar ? GOLD : '#fff', 0); txt(c, mar ? 'BHAU' : 'MK', 0, 42, mar ? 11 : 14, '#fff');
+      box(c, -15, 0, 30, 76, 13, meta.bagCol, 3); box(c, -15, 16, 30, 8, 0, mar ? GOLD : '#fff', 0); txt(c, meta.bag, 0, 42, meta.bag.length > 2 ? 11 : 14, '#fff');
       c.restore();
     },
   };
@@ -1486,11 +1567,11 @@ export class House {
     // living room TV: live TRP ratings
     const tx0 = this.tvX - 116;
     c.save(); c.beginPath(); c.rect(tx0, 350, 232, 66); c.clip();
+    const meta = THEME_META[this.theme] || THEME_META.hindi;
     const g = c.createLinearGradient(tx0, 0, tx0 + 232, 0);
-    if (this.theme === 'marathi') { g.addColorStop(0, '#5c1430'); g.addColorStop(1, '#d96b1f'); }
-    else { g.addColorStop(0, '#3a1560'); g.addColorStop(1, '#b3123f'); }
+    g.addColorStop(0, meta.tvA); g.addColorStop(1, meta.tvB);
     c.fillStyle = g; c.fillRect(tx0, 350, 232, 66);
-    txt(c, this.theme === 'marathi' ? 'BBM6 TRP · LIVE' : 'TRP RATINGS · LIVE', this.tvX, 360, 13, '#ffe14a');
+    txt(c, meta.tv, this.tvX, 360, 13, '#ffe14a');
     board.slice(0, 3).forEach((s, i) => txt(c, s, this.tvX, 376 + i * 13.5, 12, '#fff', { font: BODY, weight: 700 }));
     c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(tx0, 350 + ((t * 30) % 66), 232, 5);
     c.restore();

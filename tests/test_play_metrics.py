@@ -185,10 +185,11 @@ class CombinedPlayMetricsTests(unittest.TestCase):
         self.assertEqual((s["total_play"], s["avg_play"], s["median_play"]), (170, 42.5, 30))
         self.assertEqual((s["houses"], s["shared_houses"]), (5, 0), "room codes are edition-local")
         self.assertEqual({row["code"] for row in s["house_list"]}, {"AB***"})
-        self.assertEqual({row["game_name"] for row in s["house_list"]}, set(playlog.GAME_NAMES.values()))
+        expected_names = {playlog.GAME_NAMES["hindi"], playlog.GAME_NAMES["marathi"]}
+        self.assertEqual({row["game_name"] for row in s["house_list"]}, expected_names)
         self.assertEqual(s["recent"][-1]["houses"], 2)
         self.assertEqual({row["char"] for row in s["characters"]},
-                         {f"Housemate · {game}" for game in playlog.GAME_NAMES.values()})
+                         {f"Housemate · {game}" for game in expected_names})
 
     def test_combined_return_counts_either_edition_on_the_next_ist_day(self):
         midnight = 86400 - playlog._IST
