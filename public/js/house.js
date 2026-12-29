@@ -1459,6 +1459,7 @@ const KINDS = {
 
 // Wall above the "Drink Me" / "Shortcut" mini door, drawn over anyone crawling through it.
 function makeMini(world, theme = 'hindi') {
+  const mar = theme === 'marathi';
   const meta = THEME_META[theme] || THEME_META.hindi;
   const wallCol = (PALETTES[theme] || STYLE).kitchen.wall;
   const md = world.doors.find((d) => d.mini);
