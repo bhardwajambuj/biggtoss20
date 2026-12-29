@@ -24,9 +24,11 @@ def managed_paths(state_dir):
         "marathi": Path(os.environ["MARATHI_SESSION_LOG"]),
         "index": Path(os.environ["GAME_STATS_DB"]),
     }
-    for game, env_key in (("kannada", "KANNADA_SESSION_LOG"), ("telugu", "TELUGU_SESSION_LOG")):
-        if env_val := os.environ.get(env_key):
-            paths[game] = Path(env_val)
+    for game, env_key, default_name in (
+        ("kannada", "KANNADA_SESSION_LOG", "kannada_sessions.jsonl"),
+        ("telugu", "TELUGU_SESSION_LOG", "telugu_sessions.jsonl"),
+    ):
+        paths[game] = Path(os.environ.get(env_key) or (root / default_name))
     legacy = [db for _, db in legacy_indexes(root)]
     for path in paths.values():
         if not path.is_absolute() or path.parent.resolve() != root or path.is_symlink():

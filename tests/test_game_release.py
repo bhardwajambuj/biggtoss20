@@ -266,10 +266,13 @@ class PrepareReleaseTests(unittest.TestCase):
                     break
                 except OSError:
                     time.sleep(0.05)
-            self.assertEqual(readiness, {"ready": True, "games": {"hindi": True, "marathi": True},
+            self.assertEqual(readiness, {"ready": True,
+                                         "games": {"hindi": True, "marathi": True, "kannada": True, "telugu": True},
                                          "traffic_index": True})
             for path, game, name in (("/ws", "hindi", "Bigg Toss Hindi"),
-                                     ("/marathi-ws", "marathi", "Bigg Toss Marathi")):
+                                     ("/marathi-ws", "marathi", "Bigg Toss Marathi"),
+                                     ("/kannada-ws", "kannada", "Bigg Toss Kannada"),
+                                     ("/telugu-ws", "telugu", "Bigg Toss Telugu")):
                 with socket.create_connection(("127.0.0.1", port), timeout=1) as client:
                     client.sendall((f"GET {path} HTTP/1.1\r\nHost: localhost\r\n"
                                     "Upgrade: websocket\r\nConnection: Upgrade\r\n"

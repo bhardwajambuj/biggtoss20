@@ -505,6 +505,8 @@ def _open_state(state, access_log, prepared_backup, strict):
         return
     if strict:
         p = os.environ.get(state.env_var)
+        if not p and state.game_id not in ("hindi", "marathi") and os.environ.get("BIGTOSS_STATE_DIR"):
+            p = os.path.join(os.environ["BIGTOSS_STATE_DIR"], state.default_filename)
         if not p:
             state.problem = "no configured play log (set %s)" % state.env_var
             return
