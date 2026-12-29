@@ -40,10 +40,17 @@ import backup_logs
 # table to SCHEMA_VERSION, so the format cannot change without a new version
 # number, and a new version number always triggers a backup first.
 SCHEMA_VERSION = 2
-GAME_NAMES = {"hindi": "Bigg Toss Hindi", "marathi": "Bigg Toss Marathi"}
+GAME_NAMES = {
+    "hindi": "Bigg Toss Hindi",
+    "marathi": "Bigg Toss Marathi",
+    "kannada": "Bigg Toss Kannada",
+    "telugu": "Bigg Toss Telugu",
+}
 _LOG_BINDINGS = {
     "hindi": ("SESSION_LOG", "sessions.jsonl"),
     "marathi": ("MARATHI_SESSION_LOG", "marathi_sessions.jsonl"),
+    "kannada": ("KANNADA_SESSION_LOG", "kannada_sessions.jsonl"),
+    "telugu": ("TELUGU_SESSION_LOG", "telugu_sessions.jsonl"),
 }
 _GAME_FIELDS = ("game_id", "game_name")
 SCHEMA = {
@@ -109,18 +116,19 @@ def _check_file(st):
 
 
 def _check_configured_alias(p, game):
-    other_game = "marathi" if game == "hindi" else "hindi"
-    other_env, other_name = _LOG_BINDINGS[other_game]
-    if os.path.basename(p).casefold() == other_name:
-        raise OSError("the play log path is reserved for the other edition")
-    if other := os.environ.get(other_env):
-        if os.path.realpath(p) == os.path.realpath(other):
-            raise OSError("both editions are configured to use the same play log")
-        try:
-            if os.path.samefile(p, other):
-                raise OSError("both editions are configured to use the same play log")
-        except FileNotFoundError:
-            pass
+    for other_game, (other_env, other_name) in _LOG_BINDINGS.items():
+        if other_game == game:
+            continue
+        if os.path.basename(p).casefold() == other_name:
+            raise OSError("the play log path is reserved for another edition")
+        if other := os.environ.get(other_env):
+            if os.path.realpath(p) == os.path.realpath(other):
+                raise OSError("two editions are configured to use the same play log")
+            try:
+                if os.path.samefile(p, other):
+                    raise OSError("two editions are configured to use the same play log")
+            except FileNotFoundError:
+                pass
 
 
 class UnreconciledPlayHistory(OSError):
@@ -1125,7 +1133,10 @@ class PlayLog:
         self.env_var = env_var
         self.default_filename = default_filename
         if game_id is None:
-            game_id = "marathi" if env_var == "MARATHI_SESSION_LOG" or default_filename == "marathi_sessions.jsonl" else "hindi"
+            game_id = next(
+                (gid for gid, (ev, fn) in _LOG_BINDINGS.items() if env_var == ev or default_filename == fn),
+                "hindi",
+            )
         self.game_id, self.game_name = game_id, GAME_NAMES[game_id]
         self._fh = None
         self._boot = uuid.uuid4().hex
@@ -1176,3 +1187,5 @@ class PlayLog:
 
 
 marathi_playlog = PlayLog("MARATHI_SESSION_LOG", "marathi_sessions.jsonl", game_id="marathi")
+kannada_playlog = PlayLog("KANNADA_SESSION_LOG", "kannada_sessions.jsonl", game_id="kannada")
+telugu_playlog = PlayLog("TELUGU_SESSION_LOG", "telugu_sessions.jsonl", game_id="telugu")

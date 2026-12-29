@@ -158,6 +158,8 @@
         <a href="/" aria-current="page">Home</a>
         <a href="/hindi" data-keep-touch>Hindi S20</a>
         <a href="/marathi" data-keep-touch>Marathi S6</a>
+        <a href="/kannada" data-keep-touch>Kannada S13</a>
+        <a href="/telugu" data-keep-touch>Telugu S10</a>
         <a href="/how-to-play">How to Play</a>
         <a href="/housemates">Housemates</a>
         <a href="/rooms">House Rooms</a>
@@ -181,7 +183,7 @@
   </header>
 
   <main class="edition-grid" aria-label="Choose Bigg Toss edition">
-    <a id="chooseHindi" class="edition-card edition-hindi" href="/hindi">
+    <a id="chooseHindi" class="edition-card edition-hindi" href="/hindi" data-edition="hindi" data-cast-url="/data/cast.json">
       <div class="edition-top">
         <span class="edition-tag">Hindi · <span class="portal-wide-copy">Season 20</span><span class="portal-compact-copy">S20</span></span>
         <span id="liveHindi" class="edition-live">Open &amp; ready to play</span>
@@ -202,7 +204,7 @@
       <span class="edition-cta"><span>PLAY HINDI<span class="portal-wide-copy"> SEASON 20</span> &rarr;</span></span>
     </a>
 
-    <a id="chooseMarathi" class="edition-card edition-marathi" href="/marathi">
+    <a id="chooseMarathi" class="edition-card edition-marathi" href="/marathi" data-edition="marathi" data-cast-url="/data/marathi_cast.json">
       <div class="edition-top">
         <span class="edition-tag"><span class="portal-wide-copy">New · </span>Marathi <span class="portal-wide-copy">Season 6</span><span class="portal-compact-copy">· S6</span></span>
         <span id="liveMarathi" class="edition-live">Open &amp; ready to play</span>
@@ -221,6 +223,48 @@
         <li>Punching bag: east garden</li>
       </ul>
       <span class="edition-cta"><span>PLAY MARATHI<span class="portal-wide-copy"> SEASON 6</span> &rarr;</span></span>
+    </a>
+
+    <a id="chooseKannada" class="edition-card edition-kannada" href="/kannada" data-edition="kannada" data-cast-url="/data/kannada_cast.json">
+      <div class="edition-top">
+        <span class="edition-tag"><span class="portal-wide-copy">New · </span>Kannada <span class="portal-wide-copy">Season 13</span><span class="portal-compact-copy">· S13</span></span>
+        <span id="liveKannada" class="edition-live">Open &amp; ready to play</span>
+      </div>
+      <div class="edition-main">
+        <canvas id="previewKannada" class="edition-preview" width="160" height="160" aria-hidden="true"></canvas>
+        <div class="edition-copy">
+          <h2>BIGG TOSS <span>KANNADA</span></h2>
+          <p>The One World Season 13 house. Claim the Red Dragon Throne and roam the Global Travel Garden while a cartoon parody of host <strong>Kichcha Sudeep</strong> walks, unslappable.</p>
+        </div>
+      </div>
+      <ul class="edition-highlights">
+        <li>18 Kannada S13 Housemates</li>
+        <li>Throne: One World Living Hall</li>
+        <li>Pods: left of hall, door AGNI</li>
+        <li>Punching bag: west garden</li>
+      </ul>
+      <span class="edition-cta"><span>PLAY KANNADA<span class="portal-wide-copy"> SEASON 13</span> &rarr;</span></span>
+    </a>
+
+    <a id="chooseTelugu" class="edition-card edition-telugu" href="/telugu" data-edition="telugu" data-cast-url="/data/telugu_cast.json">
+      <div class="edition-top">
+        <span class="edition-tag"><span class="portal-wide-copy">New · </span>Telugu <span class="portal-wide-copy">Season 10</span><span class="portal-compact-copy">· S10</span></span>
+        <span id="liveTelugu" class="edition-live">Open &amp; ready to play</span>
+      </div>
+      <div class="edition-main">
+        <canvas id="previewTelugu" class="edition-preview" width="160" height="160" aria-hidden="true"></canvas>
+        <div class="edition-copy">
+          <h2>BIGG TOSS <span>TELUGU</span></h2>
+          <p>The Dasavatharam Royal Palace. Claim the Dasavatharam Throne and rule Annapurna Garden while a cartoon parody of host <strong>Akkineni Nagarjuna</strong> walks, unslappable.</p>
+        </div>
+      </div>
+      <ul class="edition-highlights">
+        <li>18 Telugu S10 Housemates</li>
+        <li>Throne: Dasavatharam Palace Hall</li>
+        <li>Pods: left of hall, door DANGER</li>
+        <li>Punching bag: east garden</li>
+      </ul>
+      <span class="edition-cta"><span>PLAY TELUGU<span class="portal-wide-copy"> SEASON 10</span> &rarr;</span></span>
     </a>
   </main>
 

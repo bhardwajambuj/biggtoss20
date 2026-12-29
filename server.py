@@ -30,7 +30,9 @@ import playlog
 import release_state
 import stats_store
 import world
+import world_kannada
 import world_marathi
+import world_telugu
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 PORT = int(os.environ.get("PORT", "8020"))
@@ -49,7 +51,7 @@ BAG_RANGE = 78        # how close you must be to punch the garden punching bag
 BAG_COMBO_GAP = 1.5   # seconds between punches before a combo resets
 MAX_CLIENTS = 3000
 MAX_HOUSES = 400
-MAX_TOTAL_HOUSES = max(1, int(os.environ.get("BIGTOSS_MAX_TOTAL_HOUSES", "100")))
+MAX_TOTAL_HOUSES = max(1, int(os.environ.get("BIGTOSS_MAX_TOTAL_HOUSES", "200")))
 CODE_RE = re.compile(r"^[A-Z0-9]{3,8}$")
 ROOM_WEIGHTS = [("garden", 30), ("living", 26), ("kitchen", 12), ("bed", 12),
                 ("bath", 8), ("conf", 3), ("r20", 4), ("r2x", 5)]
@@ -142,7 +144,36 @@ MARATHI_EDITION = Edition(
     cache_dict=_marathi_stats_cache,
 )
 
-EDITIONS = {"hindi": HINDI_EDITION, "marathi": MARATHI_EDITION}
+KANNADA_EDITION = Edition(
+    eid="kannada",
+    label="Bigg Toss Kannada · Season 13",
+    world_mod=world_kannada.kannada_world,
+    cast_file="kannada_cast.json",
+    houses={},
+    plog=playlog.kannada_playlog,
+    page_path="/kannada",
+    socket_path="/kannada-ws",
+    cache_dict={},
+)
+
+TELUGU_EDITION = Edition(
+    eid="telugu",
+    label="Bigg Toss Telugu · Season 10",
+    world_mod=world_telugu.telugu_world,
+    cast_file="telugu_cast.json",
+    houses={},
+    plog=playlog.telugu_playlog,
+    page_path="/telugu",
+    socket_path="/telugu-ws",
+    cache_dict={},
+)
+
+EDITIONS = {
+    "hindi": HINDI_EDITION,
+    "marathi": MARATHI_EDITION,
+    "kannada": KANNADA_EDITION,
+    "telugu": TELUGU_EDITION,
+}
 EDITION_PAGES = {ed.page_path: ed for ed in EDITIONS.values()}
 EDITION_SOCKETS = {ed.socket_path: ed for ed in EDITIONS.values()}
 GAME_REGISTRY = {
@@ -188,7 +219,7 @@ def _open_access_log(path):
 def _resolve_stats_db_path(access_log):
     if GAME_STATS_DB:
         db = os.path.abspath(GAME_STATS_DB)
-        paths = (STATS_DB, MARATHI_STATS_DB, playlog.path, playlog.marathi_playlog.path)
+        paths = (STATS_DB, MARATHI_STATS_DB, *(ed.playlog.path for ed in EDITIONS.values()))
         if any(p and os.path.realpath(db) == os.path.realpath(p) for p in paths):
             raise ValueError("the game index must not overwrite play history or a legacy index")
         if os.path.islink(db) or (os.path.isfile(db) and os.stat(db).st_nlink != 1):
@@ -1325,9 +1356,17 @@ def _parse_stats_window_param(query):
     return window if window in {"24h", "7d", "30d", "all"} else "all"
 
 
+_EDITION_STATS_API = {f"/api/{ed.id}/stats": ed for ed in EDITIONS.values() if ed.id != "hindi"}
+_EDITION_STATS_PAGES = {f"/{ed.id}-stats": ed for ed in EDITIONS.values() if ed.id != "hindi"}
+_EDITION_WORLD_PATHS = {
+    ("/data/world.json" if ed.id == "hindi" else f"/data/{ed.id}_world.json"): ed
+    for ed in EDITIONS.values()
+}
+
+
 def _stats_edition(path, query):
-    if path == "/api/marathi/stats":
-        return MARATHI_EDITION
+    if path in _EDITION_STATS_API:
+        return _EDITION_STATS_API[path]
     game = parse_qs(query or "").get("game", ["hindi"])[0]
     return _ALL_STATS_SCOPE if game == stats_store.ALL_GAMES else EDITIONS.get(game)
 
@@ -1355,7 +1394,7 @@ def serve_static(writer, method, path, headers):
         ready = all(games.values()) and _index_ready
         return _respond_api_stats(writer, {"ready": ready, "games": games, "traffic_index": _index_ready},
                                   head=head, status="200 OK" if ready else "503 Service Unavailable")
-    if path in ("/api/stats", "/api/marathi/stats"):
+    if path == "/api/stats" or path in _EDITION_STATS_API:
         query = headers.get("x-bt-query")
         window = _parse_stats_window_param(query)
         edition = _stats_edition(path, query)
@@ -1385,8 +1424,11 @@ def serve_static(writer, method, path, headers):
     if decoded in ("/404", "/404/", "/404.html"):
         return _respond_404(writer, head=head)
 
-    noindex = decoded in ("/stats", "/stats/", "/stats.html", "/marathi-stats", "/marathi-stats/")
-    if decoded in ("/stats", "/stats/", "/marathi-stats", "/marathi-stats/"):
+    _stats_aliases = {"/stats", "/stats/", "/stats.html"}
+    for _sp in _EDITION_STATS_PAGES:
+        _stats_aliases.update((_sp, _sp + "/"))
+    noindex = decoded in _stats_aliases
+    if noindex:
         decoded = "/stats.html"
     if decoded == "/favicon.ico":
         decoded = "/favicon.svg"
@@ -1411,11 +1453,9 @@ def serve_static(writer, method, path, headers):
     if edition is not None and not _game_ready(edition):
         return _respond(writer, "503 Service Unavailable", b"This game is not ready yet.", head=head)
 
-    if decoded == "/data/world.json":
-        body, ctype, key = WORLD_JSON, MIME[".json"], ("world", len(WORLD_JSON))
-        cache_control = "public, max-age=3600"
-    elif decoded == "/data/marathi_world.json":
-        body, ctype, key = MARATHI_WORLD_JSON, MIME[".json"], ("marathi_world", len(MARATHI_WORLD_JSON))
+    if decoded in _EDITION_WORLD_PATHS:
+        ed = _EDITION_WORLD_PATHS[decoded]
+        body, ctype, key = ed.world_json, MIME[".json"], (f"{ed.id}_world", len(ed.world_json))
         cache_control = "public, max-age=3600"
     elif decoded == "/ads.txt":
         ads_full = os.path.realpath(os.path.join(root_real, "ads.txt"))
@@ -1497,7 +1537,7 @@ async def handle(reader, writer):
         headers["x-bt-query"] = query
         if path in EDITION_SOCKETS and headers.get("upgrade", "").lower() == "websocket":
             await ws_session(reader, writer, headers, edition=EDITION_SOCKETS[path])
-        elif path in ("/api/stats", "/api/marathi/stats") and method in ("GET", "HEAD"):
+        elif (path == "/api/stats" or path in _EDITION_STATS_API) and method in ("GET", "HEAD"):
             window = _parse_stats_window_param(query)
             ed = _stats_edition(path, query)
             if ed is None:
@@ -1554,6 +1594,8 @@ def prepare_release():
     release_state.require_no_stray_play_history(paths, live_repo)
     release_state.require_play_sources(root, paths)
     for ed in EDITIONS.values():
+        if ed.id not in paths:
+            continue
         playlog.validate_log_source(paths[ed.id])
         playlog.validate_live_play_log(paths[ed.id], ed.id)
     release_state.validate_launch(root, paths, previous_serves_portal=(live_repo / "public/hindi.html").is_file())
@@ -1590,7 +1632,7 @@ def prepare_release():
 
     snapshot = release_state.find_snapshot(root, paths, ACCESS_LOG, playlog.SCHEMA_VERSION, qualify)
     if snapshot is None:
-        groups = [("play-" + game, backup_logs.log_files(str(paths[game]))) for game in EDITIONS]
+        groups = [("play-" + game, backup_logs.log_files(str(paths[game]))) for game in EDITIONS if game in paths]
         snapshot = backup_logs.take(
             root / "backups", groups + [("access", _access_log_paths())],
             label=f"release-schema-v{playlog.SCHEMA_VERSION}", schema=playlog.SCHEMA_VERSION,
@@ -1613,7 +1655,7 @@ async def main():
         release_state.validate_launch(root, paths)
     for ed in EDITIONS.values():
         try:
-            if root is not None:
+            if root is not None and ed.id in paths:
                 release_state.require_play_sources(root, paths, games=(ed.id,), compare_content=False)
             ed.playlog.open_log(ACCESS_LOG, prepared_backup=snapshot, strict=bool(STATE_DIR))
         except (OSError, ValueError) as exc:

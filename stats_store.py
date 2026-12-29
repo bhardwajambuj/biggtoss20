@@ -35,7 +35,11 @@ SCHEMA_VERSION = "1"
 LOGGING_SINCE_DATE = "2026-11-27"
 LOGGING_SINCE_NOTE = "Access logging started 2026-11-27; earlier traffic was not recorded."
 
-_STATS_SKIP = frozenset(("/stats", "/marathi-stats", "/api/stats", "/api/marathi/stats", "/api/editions", "/healthz", "/favicon.ico"))
+_STATS_SKIP = frozenset((
+    "/stats", "/marathi-stats", "/kannada-stats", "/telugu-stats",
+    "/api/stats", "/api/marathi/stats", "/api/kannada/stats", "/api/telugu/stats",
+    "/api/editions", "/healthz", "/favicon.ico",
+))
 _KIND_PAGE = 1
 _KIND_GAME = 2
 _KIND_OTHER = 3
