@@ -1,7 +1,7 @@
 // The house: a pre-rendered floor/wall layer plus y-sorted prop sprites.
 // Geometry comes from the server (world.py); this file is only the art.
 
-import { OUT, shade, drawBust } from './avatar.js?v=editions-11';
+import { OUT, shade, drawBust } from './avatar.js?v=editions-12';
 
 const TAU = Math.PI * 2;
 const GOLD = '#f5c542';

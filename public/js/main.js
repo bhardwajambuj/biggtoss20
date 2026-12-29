@@ -1,9 +1,9 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
 // Keep this version in sync across the HTML entrypoints and module imports.
-import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-11';
-import { House, drawEye } from './house.js?v=editions-11';
-import { sfx, initAudio, setMuted } from './audio.js?v=editions-11';
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-12';
+import { House, drawEye } from './house.js?v=editions-12';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-12';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -467,6 +467,7 @@ function say(e, text, dur = 2.7) { e.say = text; e.sayT = dur; if (dur > 2 && vo
 // ------------------------------------------------------------------ actions
 function doSlap() {
   if (!joined) return;
+  initAudio();
   const e = ents[me];
   if (e.seat >= 0) { standUp(); return; }
   if (T < my.nextSlap || T < my.stun || e.koT > 0) return;

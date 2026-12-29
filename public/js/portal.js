@@ -1,7 +1,7 @@
 // Portal script: draws the animated eye + host previews and shows live counts.
 
-import { drawAvatar } from './avatar.js?v=editions-11';
-import { drawEye } from './house.js?v=editions-11';
+import { drawAvatar } from './avatar.js?v=editions-12';
+import { drawEye } from './house.js?v=editions-12';
 
 const $ = (s) => document.querySelector(s);
 

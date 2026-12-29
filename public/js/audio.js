@@ -3,14 +3,22 @@
 let ac = null, master = null, muted = false;
 
 export function initAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) {
+    if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
+    return;
+  }
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = muted ? 0 : 0.55; master.connect(ac.destination);
+    if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
   } catch (e) { ac = null; }
 }
 
-export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.55; }
+export function setMuted(m) {
+  muted = m;
+  if (master) master.gain.value = m ? 0 : 0.55;
+  if (!m && ac && (ac.state === 'suspended' || ac.state === 'interrupted')) ac.resume().catch(() => {});
+}
 
 function env(g, t, attack, peak, decay) {
   g.gain.setValueAtTime(0.0001, t);
@@ -20,6 +28,7 @@ function env(g, t, attack, peak, decay) {
 
 function tone(type, f0, f1, dur, vol, delay = 0) {
   if (!ac || vol <= 0.01) return;
+  if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
   const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   env(g, t, 0.008, vol, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
@@ -27,19 +36,20 @@ function tone(type, f0, f1, dur, vol, delay = 0) {
 
 function noise(dur, vol, type, f0, f1, q = 1, delay = 0) {
   if (!ac || vol <= 0.01) return;
+  if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
   const t = ac.currentTime + delay, n = Math.floor(ac.sampleRate * dur);
   const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = buf; f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
-  env(g, t, 0.004, vol, dur); s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  env(g, t, 0.004, vol, dur); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
 }
 
 export const sfx = {
   slap(v = 1) { noise(0.13, 0.9 * v, 'bandpass', 2200, 900, 0.7); tone('sine', 190, 70, 0.12, 0.5 * v); },
   punch(v = 1) { noise(0.16, 0.8 * v, 'lowpass', 900, 200, 0.8); tone('sine', 120, 45, 0.2, 0.7 * v); },
-  whoosh(v = 1) { noise(0.2, 0.22 * v, 'bandpass', 500, 2600, 1.4); },
+  whoosh(v = 1) { noise(0.2, 0.35 * v, 'bandpass', 500, 2600, 1.4); },
   jump(v = 1) { tone('square', 260, 640, 0.16, 0.1 * v); },
   land(v = 1) { tone('sine', 150, 60, 0.1, 0.22 * v); },
   splash(v = 1) { noise(0.5, 0.5 * v, 'lowpass', 1800, 300, 0.6); },
