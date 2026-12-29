@@ -1,7 +1,7 @@
 // The house: a pre-rendered floor/wall layer plus y-sorted prop sprites.
 // Geometry comes from the server (world.py); this file is only the art.
 
-import { OUT, shade, drawBust } from './avatar.js?v=editions-10';
+import { OUT, shade, drawBust } from './avatar.js?v=editions-11';
 
 const TAU = Math.PI * 2;
 const GOLD = '#f5c542';
@@ -150,40 +150,107 @@ function floorPattern(c, id, x, y, w, h, theme = 'hindi', world = null) {
   const prop = (k, pred) => world && world.props.find((p) => p.k === k && (!pred || pred(p)));
   switch (id) {
     case 'living': {
-      c.fillStyle = mar ? '#fff4de' : '#fff1d6'; c.fillRect(x, y, w, h);
-      c.fillStyle = mar ? '#ffd084' : '#ffd595';
-      for (let j = 0; j * 20 <= h + 20; j += 2) for (let i = 0; i * 40 <= w + 40; i++) {
-        const cx = x + i * 40, cy = y + j * 20;
-        c.beginPath(); c.moveTo(cx, cy - 20); c.lineTo(cx + 20, cy); c.lineTo(cx, cy + 20); c.lineTo(cx - 20, cy); c.closePath(); c.fill();
-      }
-      if (mar) {
+      if (theme === 'kannada') {
+        // Aviation slate & parchment world-map grid floor + Compass Rose rug
+        c.fillStyle = '#edf3f8'; c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(19,58,92,.14)'; c.lineWidth = 2;
+        for (let i = 0; i <= w; i += 48) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+        for (let j = 0; j <= h; j += 48) { c.beginPath(); c.moveTo(x, y + j); c.lineTo(x + w, y + j); c.stroke(); }
         const ct = prop('ctable');
         const rx = ct ? ct.r[0] + ct.r[2] / 2 : x + w * 0.5;
         const ry = ct ? ct.r[1] + ct.r[3] / 2 + 8 : y + 228;
-        ell(c, rx, ry, 215, 128, '#8f133b', 3);
-        ell(c, rx, ry, 190, 108, '#c42754', 0);
-        ell(c, rx, ry, 148, 80, '#8f133b', 0);
-        c.strokeStyle = GOLD; c.lineWidth = 3; c.setLineDash([10, 9]);
-        c.beginPath(); c.ellipse(rx, ry, 202, 118, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+        ell(c, rx, ry, 215, 128, '#133a5c', 3, 0, GOLD);
+        ell(c, rx, ry, 188, 108, '#1d5685', 0);
+        ell(c, rx, ry, 140, 78, '#0c2740', 0);
+        for (const [dx, dy] of [[0, -68], [0, 68], [-115, 0], [115, 0]]) line(c, [rx, ry, rx + dx, ry + dy], GOLD, 3);
+        c.strokeStyle = '#39c6e8'; c.lineWidth = 2.5; c.setLineDash([8, 8]);
+        c.beginPath(); c.ellipse(rx, ry, 200, 116, 0, 0, TAU); c.stroke(); c.setLineDash([]);
         const th = prop('choc');
         const tx = th ? th.r[0] + th.r[2] / 2 : x + w - 124;
         const ty = th ? th.r[1] + th.r[3] + 18 : y + 284;
-        ell(c, tx, ty, 76, 26, '#f5c542', 2.5);
-        ell(c, tx, ty, 54, 17, '#ff7a1a', 0);
-        ell(c, tx, ty, 30, 9, '#b3123f', 0);
+        ell(c, tx, ty, 78, 28, '#7a1020', 2.5, 0, GOLD);
+        ell(c, tx, ty, 56, 18, '#c9243f', 0);
+      } else if (theme === 'telugu') {
+        // Dasavatharam Palace ivory-gold marble floor + pink/purple/gold floral mandala rug
+        c.fillStyle = '#fdf2f8'; c.fillRect(x, y, w, h);
+        c.fillStyle = '#f5d0e6';
+        for (let j = 0; j * 24 <= h + 24; j += 2) for (let i = 0; i * 48 <= w + 48; i++) {
+          const cx = x + i * 48, cy = y + j * 24;
+          c.beginPath(); c.moveTo(cx, cy - 24); c.lineTo(cx + 24, cy); c.lineTo(cx, cy + 24); c.lineTo(cx - 24, cy); c.closePath(); c.fill();
+        }
+        const ct = prop('ctable');
+        const rx = ct ? ct.r[0] + ct.r[2] / 2 : x + w * 0.5;
+        const ry = ct ? ct.r[1] + ct.r[3] / 2 + 8 : y + 228;
+        ell(c, rx, ry, 220, 132, '#6e1b63', 3, 0, GOLD);
+        ell(c, rx, ry, 194, 112, '#b82d6f', 0);
+        ell(c, rx, ry, 152, 84, '#e05297', 0);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU;
+          ell(c, rx + Math.cos(a) * 168, ry + Math.sin(a) * 94, 10, 6, '#ffe14a', 1.2, a);
+        }
+        c.strokeStyle = GOLD; c.lineWidth = 3; c.setLineDash([10, 9]);
+        c.beginPath(); c.ellipse(rx, ry, 206, 120, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+        const th = prop('choc');
+        const tx = th ? th.r[0] + th.r[2] / 2 : x + w - 124;
+        const ty = th ? th.r[1] + th.r[3] + 18 : y + 284;
+        ell(c, tx, ty, 78, 28, '#6e1b63', 2.5, 0, GOLD);
+        ell(c, tx, ty, 54, 17, '#ffe14a', 0);
+        ell(c, tx, ty, 32, 10, '#b82d6f', 0);
       } else {
-        // rug under the sofa set
-        ell(c, 1570, 668, 215, 128, '#8a4fd0', 3);
-        ell(c, 1570, 668, 190, 108, '#a56ee6', 0);
-        ell(c, 1570, 668, 150, 80, '#8a4fd0', 0);
-        c.strokeStyle = GOLD; c.lineWidth = 3; c.setLineDash([10, 9]); c.beginPath(); c.ellipse(1570, 668, 202, 118, 0, 0, TAU); c.stroke(); c.setLineDash([]);
-        // spilt hot chocolate around the teapot throne
-        ell(c, 1320, 772, 86, 22, '#7a4424', 0); ell(c, 1250, 768, 40, 12, '#7a4424', 0);
+        c.fillStyle = mar ? '#fff4de' : '#fff1d6'; c.fillRect(x, y, w, h);
+        c.fillStyle = mar ? '#ffd084' : '#ffd595';
+        for (let j = 0; j * 20 <= h + 20; j += 2) for (let i = 0; i * 40 <= w + 40; i++) {
+          const cx = x + i * 40, cy = y + j * 20;
+          c.beginPath(); c.moveTo(cx, cy - 20); c.lineTo(cx + 20, cy); c.lineTo(cx, cy + 20); c.lineTo(cx - 20, cy); c.closePath(); c.fill();
+        }
+        if (mar) {
+          const ct = prop('ctable');
+          const rx = ct ? ct.r[0] + ct.r[2] / 2 : x + w * 0.5;
+          const ry = ct ? ct.r[1] + ct.r[3] / 2 + 8 : y + 228;
+          ell(c, rx, ry, 215, 128, '#8f133b', 3);
+          ell(c, rx, ry, 190, 108, '#c42754', 0);
+          ell(c, rx, ry, 148, 80, '#8f133b', 0);
+          c.strokeStyle = GOLD; c.lineWidth = 3; c.setLineDash([10, 9]);
+          c.beginPath(); c.ellipse(rx, ry, 202, 118, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+          const th = prop('choc');
+          const tx = th ? th.r[0] + th.r[2] / 2 : x + w - 124;
+          const ty = th ? th.r[1] + th.r[3] + 18 : y + 284;
+          ell(c, tx, ty, 76, 26, '#f5c542', 2.5);
+          ell(c, tx, ty, 54, 17, '#ff7a1a', 0);
+          ell(c, tx, ty, 30, 9, '#b3123f', 0);
+        } else {
+          // rug under the sofa set
+          ell(c, 1570, 668, 215, 128, '#8a4fd0', 3);
+          ell(c, 1570, 668, 190, 108, '#a56ee6', 0);
+          ell(c, 1570, 668, 150, 80, '#8a4fd0', 0);
+          c.strokeStyle = GOLD; c.lineWidth = 3; c.setLineDash([10, 9]); c.beginPath(); c.ellipse(1570, 668, 202, 118, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+          // spilt hot chocolate around the teapot throne
+          ell(c, 1320, 772, 86, 22, '#7a4424', 0); ell(c, 1250, 768, 40, 12, '#7a4424', 0);
+        }
       }
       break;
     }
     case 'bed': {
-      if (mar) {
+      if (theme === 'kannada') {
+        // Emperor & Global Bedroom: deep navy-blue & gold parquet with compass medallion
+        c.fillStyle = '#1b2b4a'; c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(245,197,66,.22)'; c.lineWidth = 2;
+        for (let j = 0; j * 30 < h; j++) {
+          c.beginPath(); c.moveTo(x, y + j * 30); c.lineTo(x + w, y + j * 30); c.stroke();
+          for (let i = (j % 2) * 60; i < w; i += 120) { c.beginPath(); c.moveTo(x + i, y + j * 30); c.lineTo(x + i, y + j * 30 + 30); c.stroke(); }
+        }
+        ell(c, x + w / 2, y + 300, 148, 70, '#133a5c', 3, 0, GOLD);
+        ell(c, x + w / 2, y + 300, 116, 52, '#2f7de1', 0);
+        txt(c, 'EMPEROR', x + w / 2, y + 292, 18, GOLD);
+      } else if (theme === 'telugu') {
+        // Floral Palace Bedroom: rich plum-blush carpet with gold floral runner
+        c.fillStyle = '#f9e0ee'; c.fillRect(x, y, w, h);
+        c.strokeStyle = 'rgba(184,45,111,.18)'; c.lineWidth = 2;
+        for (let j = 0; j * 28 < h; j++) { c.beginPath(); c.moveTo(x, y + j * 28); c.lineTo(x + w, y + j * 28); c.stroke(); }
+        ell(c, x + w / 2, y + 300, 152, 72, '#8a2c8a', 3, 0, GOLD);
+        ell(c, x + w / 2, y + 300, 124, 54, '#e05297', 0);
+        for (let i = 0; i < 8; i++) flower(c, x + 70 + i * 68, y + h / 2, 6, '#ffe14a');
+      } else if (mar) {
         // Swarg (Heaven, left) vs Narak (Hell, right) split bedroom floor
         const mid = x + w / 2;
         c.fillStyle = '#fff5d6'; c.fillRect(x, y, w / 2, h);
@@ -216,7 +283,9 @@ function floorPattern(c, id, x, y, w, h, theme = 'hindi', world = null) {
     }
     case 'kitchen': {
       for (let j = 0; j * 40 < h; j++) for (let i = 0; i * 40 < w; i++) {
-        c.fillStyle = mar ? ((i + j) % 2 ? '#f6cc8e' : '#fff4de') : ((i + j) % 2 ? '#ffe7a0' : '#fff8e2');
+        if (theme === 'kannada') c.fillStyle = (i + j) % 2 ? '#591622' : '#3d0e17';
+        else if (theme === 'telugu') c.fillStyle = (i + j) % 2 ? '#f3d1ec' : '#fff5fa';
+        else c.fillStyle = mar ? ((i + j) % 2 ? '#f6cc8e' : '#fff4de') : ((i + j) % 2 ? '#ffe7a0' : '#fff8e2');
         c.fillRect(x + i * 40, y + j * 40, 40, 40);
         if (mar && (i + j) % 2 === 0) {
           c.fillStyle = 'rgba(184,41,47,.16)';
@@ -224,10 +293,30 @@ function floorPattern(c, id, x, y, w, h, theme = 'hindi', world = null) {
           c.lineTo(x + i * 40 + 20, y + j * 40 + 28); c.lineTo(x + i * 40 + 12, y + j * 40 + 20); c.closePath(); c.fill();
         }
       }
+      if (theme === 'kannada') txt(c, 'STAGE KITCHEN', x + w / 2, y + 60, 16, 'rgba(245,197,66,.55)');
+      else if (theme === 'telugu') txt(c, 'PALACE RASOI', x + w / 2, y + 60, 16, 'rgba(110,27,99,.45)');
       break;
     }
     case 'bath': {
-      if (mar) {
+      if (theme === 'kannada') {
+        c.fillStyle = '#e8f5fa'; c.fillRect(x, y, w, h);
+        c.strokeStyle = '#b9dce8'; c.lineWidth = 2;
+        for (let i = 0; i <= w; i += 36) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+        for (let j = 0; j <= h; j += 36) { c.beginPath(); c.moveTo(x, y + j); c.lineTo(x + w, y + j); c.stroke(); }
+        const bs = prop('sofafront', (p) => p.v === 'bath');
+        const bx = bs ? bs.r[0] - 30 : x + 90, by = bs ? bs.r[1] - 13 : y + 192;
+        box(c, bx, by, 180, 76, 14, '#133a5c', 3, GOLD);
+        box(c, bx + 10, by + 10, 160, 56, 10, '#39c6e8', 0);
+      } else if (theme === 'telugu') {
+        c.fillStyle = '#fcebf4'; c.fillRect(x, y, w, h);
+        c.strokeStyle = '#e6b8d2'; c.lineWidth = 2;
+        for (let i = 0; i <= w; i += 36) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+        for (let j = 0; j <= h; j += 36) { c.beginPath(); c.moveTo(x, y + j); c.lineTo(x + w, y + j); c.stroke(); }
+        const bs = prop('sofafront', (p) => p.v === 'bath');
+        const bx = bs ? bs.r[0] - 30 : x + 90, by = bs ? bs.r[1] - 13 : y + 192;
+        box(c, bx, by, 180, 76, 14, '#b82d6f', 3, GOLD);
+        box(c, bx + 10, by + 10, 160, 56, 10, '#ff8fc0', 0);
+      } else if (mar) {
         c.fillStyle = '#f6efe6'; c.fillRect(x, y, w, h);
         c.strokeStyle = '#e3cbb6'; c.lineWidth = 2;
         for (let i = 0; i <= w; i += 40) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
@@ -263,7 +352,11 @@ function floorPattern(c, id, x, y, w, h, theme = 'hindi', world = null) {
       c.fillStyle = mar ? '#17111e' : '#17131f'; c.fillRect(x, y, w, h);
       c.strokeStyle = 'rgba(245,197,66,.3)'; c.lineWidth = 2;
       for (let i = -h; i < w; i += 36) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i + h, y + h); c.stroke(); c.beginPath(); c.moveTo(x + i + h, y); c.lineTo(x + i, y + h); c.stroke(); }
-      if (mar) {
+      if (theme === 'kannada') {
+        txt(c, 'ONE WORLD · BBK13', x + w / 2, y + h - 42, 18, 'rgba(57,198,232,.75)');
+      } else if (theme === 'telugu') {
+        txt(c, 'DASAVATHARAM · BBT10', x + w / 2, y + h - 42, 16, 'rgba(255,111,174,.75)');
+      } else if (mar) {
         c.save(); c.translate(x + w / 2, y + h - 32); c.rotate(Math.PI);
         txt(c, 'ULTA-PULTA', 0, 0, 16, 'rgba(255,122,26,.45)');
         c.restore();
@@ -473,7 +566,24 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
   // garden details
   const mainDoor = world.doors.find((d) => d.id === 'main');
   const mainX = mainDoor ? mainDoor.r[0] + mainDoor.r[2] / 2 : 1700;
-  if (mar) {
+  if (theme === 'kannada') {
+    // Airport Runway Walkway from entrance to GATE 13 EXIT
+    box(c, mainX - 54, 1110, 108, 630, 0, '#2a3342', 3, '#fff');
+    c.strokeStyle = '#fff'; c.lineWidth = 5; c.setLineDash([22, 18]);
+    c.beginPath(); c.moveTo(mainX, 1130); c.lineTo(mainX, 1715); c.stroke(); c.setLineDash([]);
+    txt(c, 'GATE 13', mainX, 1170, 16, '#ffe14a');
+    const bagProp = world.props.find((p) => p.k === 'bag');
+    const bx = bagProp ? bagProp.r[0] + 32 : 592, by = bagProp ? bagProp.r[1] + 16 : 1296;
+    ell(c, bx, by, 70, 30, '#133a5c', 3, 0, GOLD); ell(c, bx, by, 52, 20, '#c9243f', 0);
+  } else if (theme === 'telugu') {
+    // Royal Pink & Gold Palace Carpet Walkway
+    box(c, mainX - 52, 1115, 104, 625, 0, '#6e1b63', 2.5, GOLD);
+    box(c, mainX - 38, 1115, 76, 625, 0, '#e05297', 0);
+    for (let j = 0; j < 16; j++) flower(c, mainX, 1140 + j * 36, 7, '#ffe14a');
+    const bagProp = world.props.find((p) => p.k === 'bag');
+    const bx = bagProp ? bagProp.r[0] + 32 : 1912, by = bagProp ? bagProp.r[1] + 16 : 1306;
+    ell(c, bx, by, 70, 30, '#6e1b63', 3, 0, GOLD); ell(c, bx, by, 52, 20, '#ff6fae', 0);
+  } else if (mar) {
     // Royal crimson & gold sandstone walkway from main 900 Daara entrance to gate
     box(c, mainX - 50, 1115, 100, 625, 0, '#7a1230', 2.5);
     box(c, mainX - 38, 1115, 76, 625, 0, '#c42754', 0);
@@ -513,8 +623,8 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
   c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 2;
   for (let i = 0; i < ww; i += 40) { c.beginPath(); c.moveTo(wx + i, wy); c.lineTo(wx + i, wy + wh); c.stroke(); }
   for (let j = 0; j < wh; j += 40) { c.beginPath(); c.moveTo(wx, wy + j); c.lineTo(wx + ww, wy + j); c.stroke(); }
-  if (mar) {
-    c.strokeStyle = 'rgba(245,197,66,.35)'; c.lineWidth = 4;
+  if (mar || theme === 'kannada' || theme === 'telugu') {
+    c.strokeStyle = theme === 'kannada' ? 'rgba(57,198,232,.4)' : 'rgba(245,197,66,.35)'; c.lineWidth = 4;
     c.beginPath(); c.roundRect(wx + 8, wy + 8, ww - 16, wh - 16, 54); c.stroke();
   } else {
     c.fillStyle = '#fff'; // shark teeth along the rim
@@ -543,7 +653,17 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
     ell(c, px + rnd() * 6, py + rnd() * 6 - 3, 4, 4, bcol, 1.2);
   }
   // main gate
-  if (mar) {
+  if (theme === 'kannada') {
+    box(c, mainX - 78, gy + gh - 8, 156, 34, 8, '#133a5c', 3, GOLD);
+    box(c, mainX - 66, gy + gh - 2, 62, 24, 4, '#2f7de1', 2, GOLD);
+    box(c, mainX + 4, gy + gh - 2, 62, 24, 4, '#2f7de1', 2, GOLD);
+    txt(c, 'GATE 13 · EXIT', mainX, gy + gh + 11, 14, '#ffe14a', { stroke: OUT, sw: 4 });
+  } else if (theme === 'telugu') {
+    box(c, mainX - 78, gy + gh - 8, 156, 34, 8, '#6e1b63', 3, GOLD);
+    box(c, mainX - 66, gy + gh - 2, 62, 24, 4, '#b82d6f', 2, GOLD);
+    box(c, mainX + 4, gy + gh - 2, 62, 24, 4, '#b82d6f', 2, GOLD);
+    txt(c, 'PALACE · EXIT', mainX, gy + gh + 11, 14, '#ffe14a', { stroke: OUT, sw: 4 });
+  } else if (mar) {
     box(c, mainX - 74, gy + gh - 8, 148, 34, 8, '#4a1b33', 3, GOLD);
     box(c, mainX - 64, gy + gh - 2, 60, 24, 4, '#b3123f', 2, GOLD);
     box(c, mainX + 4, gy + gh - 2, 60, 24, 4, '#b3123f', 2, GOLD);
@@ -598,9 +718,25 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
   // ---- wall dressing
   const tvProp = world.props.find((p) => p.k === 'tvunit');
   const tvCx = tvProp ? tvProp.r[0] + tvProp.r[2] / 2 : 1570;
-  // living: TV, hanging messages / 800 Khidkya motifs
-  box(c, tvCx - 124, 344, 248, 80, 8, '#15121c', 3, mar ? GOLD : OUT);
+  // living: TV, hanging messages / London Bridge (Kannada) / Palace Arches (Telugu)
+  box(c, tvCx - 124, 344, 248, 80, 8, '#15121c', 3, mar || theme === 'kannada' || theme === 'telugu' ? GOLD : OUT);
   box(c, tvCx - 116, 350, 232, 66, 4, '#241640', 0);
+  if (theme === 'kannada') {
+    // London Bridge twin towers framing the TV wall
+    for (const tx of [tvCx - 180, tvCx + 136]) {
+      box(c, tx, 336, 44, 88, 4, '#d9cfc0', 2.5, '#133a5c');
+      poly(c, [tx - 4, 336, tx + 22, 314, tx + 48, 336], '#2f7de1', 2, '#133a5c');
+      box(c, tx + 10, 356, 24, 18, 3, '#133a5c', 1.5);
+    }
+    line(c, [tvCx - 136, 348, tvCx + 136, 348], '#39c6e8', 5);
+  } else if (theme === 'telugu') {
+    // Dasavatharam floral & bird palace arches flanking the TV wall
+    for (const ax of [tvCx - 178, tvCx + 134]) {
+      box(c, ax, 346, 44, 78, [22, 22, 2, 2], '#6e1b63', 2.5, GOLD);
+      flower(c, ax + 22, 376, 12, '#ff6fae');
+      flower(c, ax + 22, 404, 8, '#ffe14a');
+    }
+  }
   const notes = ['#ffe14a', '#ff8fc0', '#9be3f2', '#b9f5a0', '#ffc28a'];
   if (mar) {
     // Winged-lock crest & Bhaucha Dhakka notes in Sabhamandap
@@ -708,7 +844,8 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
   // room 20: the Wall of Fame, one split-face portrait per housemate
   const [r20x, r20y, r20w] = R.r20;
   const r20cx = r20x + r20w / 2;
-  txt(c, mar ? '900 DAARA · ULTA-PULTA' : 'WALL OF FAME', r20cx, r20y - F + 8, mar ? 12 : 13, GOLD);
+  const r20lbl = theme === 'kannada' ? 'ONE WORLD · BBK13' : theme === 'telugu' ? 'DASAVATHARAM · BBT10' : mar ? '900 DAARA · ULTA-PULTA' : 'WALL OF FAME';
+  txt(c, r20lbl, r20cx, r20y - F + 8, mar || theme === 'kannada' || theme === 'telugu' ? 11.5 : 13, GOLD);
   cast.forEach((L, i) => {
     const px = r20cx - 121 + (i % 9) * 27, py = r20y - F + 17 + ((i / 9) | 0) * 36;
     box(c, px, py, 23, 31, mar ? [9, 9, 2, 2] : 3, '#efe6ff', 2, GOLD);
@@ -721,8 +858,9 @@ function drawStatic(c, world, cast, theme = 'hindi', eyes = EYES) {
 
   // room 2X / Power Chamber
   const [r2xx, r2xy, r2xw] = R.r2x;
-  c.save(); c.shadowColor = mar ? '#ffd23f' : '#39e6ff'; c.shadowBlur = 18;
-  txt(c, mar ? 'POWER CHAMBER' : '2X', r2xx + r2xw / 2, r2xy - F + 38, mar ? 32 : 60, mar ? '#ffe89a' : '#aef6ff', { stroke: mar ? '#8a4b00' : '#1583a8', sw: 5 });
+  c.save(); c.shadowColor = theme === 'kannada' ? '#39c6e8' : theme === 'telugu' ? '#ff6fae' : mar ? '#ffd23f' : '#39e6ff'; c.shadowBlur = 18;
+  const r2xlbl = theme === 'kannada' ? 'AGNIPARIKSHE' : theme === 'telugu' ? 'DANGER ZONE' : mar ? 'POWER CHAMBER' : '2X';
+  txt(c, r2xlbl, r2xx + r2xw / 2, r2xy - F + 38, r2xlbl === '2X' ? 60 : 28, theme === 'kannada' ? '#aef6ff' : theme === 'telugu' ? '#ffc2e2' : mar ? '#ffe89a' : '#aef6ff', { stroke: theme === 'telugu' ? '#6e1b63' : mar ? '#8a4b00' : '#1583a8', sw: 5 });
   c.restore();
   for (const [idx, gxp] of [r2xx + 48, r2xx + r2xw - 48].entries()) {
     ell(c, gxp, r2xy - F + 42, 20, 20, '#e9f3f8', 3, 0, mar ? GOLD : OUT);
@@ -1195,6 +1333,30 @@ const KINDS = {
   },
   ringmaster(p, theme) {
     const cx = p.r[0] + p.r[2] / 2, by = p.r[1] + p.r[3] - 4;
+    if (theme === 'kannada') {
+      // Eiffel Tower replica spanning the One World main entrance
+      return [{ bb: [cx - 120, by - 312, 240, 320], sortY: by + 1, fade: 1, draw(c) {
+        poly(c, [cx - 72, by, cx - 22, by - 140, cx + 22, by - 140, cx + 72, by], null, 6, '#8a6b32');
+        poly(c, [cx - 32, by - 140, cx - 10, by - 260, cx + 10, by - 260, cx + 32, by - 140], null, 5, '#c7a454');
+        box(c, cx - 44, by - 148, 88, 14, 3, '#c7a454', 2);
+        box(c, cx - 24, by - 264, 48, 10, 3, '#ffe14a', 2);
+        line(c, [cx, by - 264, cx, by - 306], '#ffe14a', 5);
+        ell(c, cx, by - 308, 7, 7, '#39c6e8', 2);
+        txt(c, 'PARIS · ONE WORLD', cx, by - 154, 11, '#fff', { stroke: OUT, sw: 3 });
+      } }];
+    }
+    if (theme === 'telugu') {
+      // Grand Dasavatharam Royal Palace Dome Archway over the entrance
+      return [{ bb: [cx - 150, by - 270, 300, 280], sortY: by + 1, fade: 1, draw(c) {
+        box(c, cx - 110, by - 140, 22, 140, 4, '#6e1b63', 3, GOLD);
+        box(c, cx + 88, by - 140, 22, 140, 4, '#6e1b63', 3, GOLD);
+        box(c, cx - 122, by - 160, 244, 24, 6, '#b82d6f', 3, GOLD);
+        ell(c, cx, by - 160, 62, 56, '#e05297', 3, 0, GOLD);
+        ell(c, cx, by - 160, 40, 36, '#ffe14a', 2);
+        poly(c, [cx - 10, by - 216, cx, by - 252, cx + 10, by - 216], GOLD, 2);
+        txt(c, 'DASAVATHARAM', cx, by - 148, 15, '#ffe14a', { stroke: OUT, sw: 3 });
+      } }];
+    }
     if (theme === 'marathi') {
       // 900 Daara Golden Gateway + Giant Winged Power Key Monument over the main entrance
       return [{ bb: [cx - 150, by - 318, 300, 326], sortY: by + 1, fade: 1, draw(c) {
@@ -1314,7 +1476,17 @@ const KINDS = {
     } }];
   },
   shark(p, theme) {
-    const [x, y] = p.r; // facing the shallow end, jaws open (or Giant Lotus in Marathi/Telugu)
+    const [x, y] = p.r; // facing the shallow end, jaws open (or Giant Lotus / World Buoy)
+    if (theme === 'kannada') {
+      const cx = x + 48, cy = y + 32;
+      return [{ bb: [x - 46, y - 98, 176, 200], sortY: y + 82, draw(c) {
+        ell(c, cx, cy + 28, 52, 18, '#133a5c', 3, 0, GOLD);
+        ell(c, cx, cy + 4, 34, 34, '#2f7de1', 3, 0, GOLD);
+        ell(c, cx - 10, cy - 4, 12, 10, '#39d98a', 0);
+        ell(c, cx + 12, cy + 10, 13, 8, '#39d98a', 0);
+        c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.beginPath(); c.ellipse(cx, cy + 36, 62, 12, 0, 0, TAU); c.stroke();
+      } }];
+    }
     if (theme === 'marathi' || theme === 'telugu') {
       const cx = x + 48, cy = y + 32;
       return [{ bb: [x - 46, y - 98, 176, 200], sortY: y + 82, draw(c) {
