@@ -1,9 +1,9 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
 // Keep this version in sync across the HTML entrypoints and module imports.
-import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-9';
-import { House, drawEye } from './house.js?v=editions-9';
-import { sfx, initAudio, setMuted } from './audio.js?v=editions-9';
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-10';
+import { House, drawEye } from './house.js?v=editions-10';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-10';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {

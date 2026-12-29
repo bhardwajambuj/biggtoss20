@@ -73,7 +73,7 @@ class KannadaTeluguWorldAndCastTests(unittest.TestCase):
         for edition in ("kannada", "telugu"):
             html = (PUBLIC / f"{edition}.html").read_text(encoding="utf-8")
             self.assertIn(f'data-edition="{edition}"', html)
-            self.assertIn("/js/main.js?v=editions-9", html)
+            self.assertIn("/js/main.js?v=editions-10", html)
 
         index_html = (PUBLIC / "index.html").read_text(encoding="utf-8")
         for edition in ("hindi", "marathi", "kannada", "telugu"):
