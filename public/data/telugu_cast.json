@@ -1,0 +1,389 @@
+{
+  "generic": [
+    "Bigg Boss aadeshisthunnaru...",
+    "Footage kosam aadaku!",
+    "Matter enti?",
+    "Super ra!",
+    "Tea pettukoni raa!",
+    "Nominate chesthaa ninnu!",
+    "Dasavatharam game idhi!",
+    "Mask lu teeseyyandi!",
+    "Sunday Class lo chuskundam!",
+    "Palace Throne naadhe!"
+  ],
+  "ouch": [
+    "Amma!",
+    "Bigg Boss!!",
+    "Enti idhi?!",
+    "Devuda!",
+    "Thappad?!",
+    "Nag sir chudandi!",
+    "Drama! Drama!",
+    "Aapara!"
+  ],
+  "host": {
+    "id": "nagarjuna",
+    "name": "Akkineni Nagarjuna",
+    "short": "Nagarjuna",
+    "host": true,
+    "tag": "King Nagarjuna · Sunday Class host. Cannot be slapped.",
+    "skin": "#e3b68d",
+    "h": 1.06,
+    "w": 1.12,
+    "neck": 4.5,
+    "hair": { "front": "part", "c": "#221a16" },
+    "beard": "designer",
+    "beardc": "#2a201b",
+    "face": { "brows": "heavy", "smirk": 1, "eye": "#3a2214" },
+    "outfit": { "k": "bandhgala", "c1": "#7b1635", "c2": "#181a24", "c3": "#111111", "c4": "#f5c542" },
+    "acc": ["mic", "watch"],
+    "quips": [
+      "Idhi Mega Season... Dasavatharam game!",
+      "Enti gola idi house lo?",
+      "Nannu chudu... let's break it down!",
+      "Mask lu teeseyyandi!",
+      "Meeku meeku em anipistundi?",
+      "Okari jathakam marabotundi!",
+      "Not a challenge in the game, the game itself is the challenge!",
+      "Sunday Class lo andariki class peekuthaa!",
+      "Annapurna palace lo camera miss avvadu!",
+      "Thappad aata ekkuva aindi, task kooda aadandi!",
+      "Royal Throne meeda kurchunte chalu anukuntunnara?",
+      "House nundi bayataki raavalsina time daggarapadiంది!"
+    ],
+    "block": [
+      "Host meeda cheyyi vesthava? Sunday Class kavala!",
+      "Nenu contestant kaadu, King Nagarjuna!",
+      "Nice try, kani Nag untouchable!",
+      "Cheyyi kindaki! Weekend episode lo chuddam!",
+      "Dasavatharam lo nannu evaru touch cheyyaleru!",
+      "Bayataki velladaniki intha tondara enduku?"
+    ]
+  },
+  "cast": [
+    {
+      "id": "mukesh",
+      "name": "Mukesh Gowda",
+      "short": "Mukesh",
+      "tag": "Season 10 Winner. Serial star turned title holder.",
+      "skin": "#d9a57a",
+      "h": 1.03,
+      "w": 1.04,
+      "hair": { "front": "pomp", "c": "#15100e" },
+      "beard": "designer",
+      "outfit": { "k": "bandhgala", "c1": "#c9243f", "c2": "#181d26", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["watch"],
+      "quips": [
+        "Slang konchem sharp ga untundi, kani manasu clean!",
+        "Serial hero nundi Bigg Boss Winner varaku!",
+        "Trophy intiki teesukelthunna!"
+      ]
+    },
+    {
+      "id": "thrigun",
+      "name": "Thrigun",
+      "short": "Thrigun",
+      "tag": "1st Runner-Up. Trigunana Dootha & resilient fighter.",
+      "skin": "#e5b88e",
+      "h": 1.05,
+      "w": 1.05,
+      "hair": { "front": "slick", "c": "#18120f" },
+      "beard": "beard",
+      "outfit": { "k": "jacket", "c1": "#243b55", "c2": "#17171f", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["shades"],
+      "quips": [
+        "Trigunana Dootha vachesadu!",
+        "35 films ante 35 sarlu kalalu kanna manasu!",
+        "Gelisthe trophy, lekapothe janalu manasu!"
+      ]
+    },
+    {
+      "id": "rk",
+      "name": "Ramakrishna Koyya",
+      "short": "RK",
+      "tag": "2nd Runner-Up. Navarasalu Mava & Sikkolu Simham.",
+      "skin": "#d29a6d",
+      "h": 1.01,
+      "w": 1.06,
+      "hair": { "front": "short", "c": "#15100e" },
+      "beard": "stubble",
+      "outfit": { "k": "kurta", "c1": "#ff9d3c", "c2": "#fff3d6", "c3": "#5a3a22", "vest": "#7b1635" },
+      "acc": ["chain"],
+      "quips": [
+        "Navarasalu Mava ready!",
+        "Sikkolu Simham adugu pedithe task finish!",
+        "Commoner nundi Ticket to Finale varaku!"
+      ]
+    },
+    {
+      "id": "debjani",
+      "name": "Debjani Modak",
+      "short": "Debjani",
+      "tag": "3rd Runner-Up. Vocal finalist & kitchen captain.",
+      "skin": "#f2cba8",
+      "h": 0.95,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "long", "front": "part", "c": "#16100e" },
+      "outfit": { "k": "lehenga", "c1": "#8a4fd0", "c2": "#f5c542", "c3": "#4d2380" },
+      "acc": ["jhumka"],
+      "quips": [
+        "Nannu edipinchina vallu bayataki vellipoyaru!",
+        "Coffee enti sir, meekosam naa jaan kooda isthaa!",
+        "Kitchen lo kooda captaincy chupisthaa!"
+      ]
+    },
+    {
+      "id": "naresh",
+      "name": "Jabardasth Naresh",
+      "short": "Naresh",
+      "tag": "4th Runner-Up. Sketch-comedy powerhouse.",
+      "skin": "#d6a074",
+      "h": 0.98,
+      "w": 1.05,
+      "hair": { "front": "fade", "c": "#15100e" },
+      "beard": "moustache-stubble",
+      "outfit": { "k": "hoodie", "c1": "#16a6a0", "c2": "#22222a", "c3": "#ffe14a" },
+      "acc": ["glasses"],
+      "quips": [
+        "Comedy timing tho TRP penchuthaa!",
+        "Punch padithe house motham navvalsinde!",
+        "Top 5 lo comedy king!"
+      ]
+    },
+    {
+      "id": "ramprasad",
+      "name": "Auto Ramprasad",
+      "short": "Ramprasad",
+      "tag": "TV comedy icon. Non-stop punch meter.",
+      "skin": "#cf986b",
+      "h": 0.99,
+      "w": 1.12,
+      "hair": { "front": "short", "c": "#1b1411" },
+      "beard": "moustache-stubble",
+      "outfit": { "k": "kurta", "c1": "#ffc928", "c2": "#fff3d6", "c3": "#5a3a22", "vest": "#22242c" },
+      "acc": ["shades"],
+      "quips": [
+        "Auto meter laaga naa punch meter fast!",
+        "Panchulu veyadam lo nenu master!",
+        "Fun tho paatu game kooda serious!"
+      ]
+    },
+    {
+      "id": "varshini",
+      "name": "Varshini Sounderajan",
+      "short": "Varshini",
+      "tag": "Anchor & actress. Glamorous palace voice.",
+      "skin": "#f3cca9",
+      "h": 0.97,
+      "w": 0.9,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "center", "c": "#261912" },
+      "outfit": { "k": "lehenga", "c1": "#ff6fae", "c2": "#f5c542", "c3": "#8a2453" },
+      "acc": ["hoops"],
+      "quips": [
+        "Anchor stage nundi Dasavatharam house lo!",
+        "Glamour tho paatu grit kooda undi!",
+        "Naa voice vinipinchakapothe ela?"
+      ]
+    },
+    {
+      "id": "shalini",
+      "name": "Shalini Damera",
+      "short": "Shalini",
+      "tag": "Actress & model. Blunt and fearless in tasks.",
+      "skin": "#efc49d",
+      "h": 0.96,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "pony", "front": "part", "c": "#18110e" },
+      "outfit": { "k": "jacket", "c1": "#e3476b", "c2": "#17171f", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["hoops"],
+      "quips": [
+        "Task lo diguthe back step undadu!",
+        "Straightforward ga matladatam naa habit!",
+        "House lo politics nadavavu!"
+      ]
+    },
+    {
+      "id": "vamsi",
+      "name": "Temper Vamsi",
+      "short": "Vamsi",
+      "tag": "Film actor. High-voltage physical contender.",
+      "skin": "#d9a273",
+      "h": 1.06,
+      "w": 1.14,
+      "hair": { "front": "fade", "c": "#15100e" },
+      "beard": "beard",
+      "outfit": { "k": "jacket", "c1": "#d95338", "c2": "#17171f", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["chain"],
+      "quips": [
+        "Peru lo ne Temper undi, jagratha!",
+        "Physical task ante nene mundu!",
+        "Aavesham ekkuva, kani game neat!"
+      ]
+    },
+    {
+      "id": "krishnudu",
+      "name": "Krishnudu",
+      "short": "Krishnudu",
+      "tag": "Beloved actor. Cool humor and foodie peacekeeper.",
+      "skin": "#d6a074",
+      "h": 0.98,
+      "w": 1.18,
+      "hair": { "front": "short", "c": "#261c16" },
+      "beard": "stubble",
+      "outfit": { "k": "kurta", "c1": "#39d98a", "c2": "#fff3d6", "c3": "#167345", "vest": "#22242c" },
+      "acc": ["watch"],
+      "quips": [
+        "Cool ga untaa, kani point matram miss avvanu!",
+        "Andarini navvinchadam naa style!",
+        "Food & fun rendu balance chesthaa!"
+      ]
+    },
+    {
+      "id": "chaitra",
+      "name": "Chaitra Rai",
+      "short": "Chaitra",
+      "tag": "TV actress. Fierce captaincy contender.",
+      "skin": "#f0c7a4",
+      "h": 0.95,
+      "w": 0.92,
+      "fem": 1,
+      "hair": { "back": "bun", "front": "center", "c": "#16100e" },
+      "outfit": { "k": "suit", "c1": "#c9243f", "c2": "#8f1429", "c3": "#f5c542" },
+      "acc": ["bindi", "jhumka"],
+      "quips": [
+        "Serial drama ikkada kooda chupisthaa!",
+        "Emotional ayina strong ga nilabadathaa!",
+        "Captaincy kosam entha dooram aina velthaa!"
+      ]
+    },
+    {
+      "id": "jhansi",
+      "name": "Gundeboina Jhansi",
+      "short": "Jhansi",
+      "tag": "Folk singer. Soulful voice and fearless heart.",
+      "skin": "#d8a276",
+      "h": 0.94,
+      "w": 0.94,
+      "fem": 1,
+      "hair": { "back": "long", "front": "center", "c": "#15100e" },
+      "outfit": { "k": "suit", "c1": "#ff7a59", "c2": "#b84428", "c3": "#f5c542" },
+      "acc": ["jhumka", "gajra"],
+      "quips": [
+        "Folk paata tho house motham dance!",
+        "Gunde dhairyam tho aadataa!",
+        "Telangana-Andhra style lo punch!"
+      ]
+    },
+    {
+      "id": "sudheer",
+      "name": "Sudheer Kumar Reddy",
+      "short": "Sudheer",
+      "tag": "Anchor & podcaster. Analytical strategist.",
+      "skin": "#dfb086",
+      "h": 1.02,
+      "w": 1.01,
+      "hair": { "front": "part", "c": "#1b1411" },
+      "beard": "designer",
+      "outfit": { "k": "bandhgala", "c1": "#2f7de1", "c2": "#181d26", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["glasses", "watch"],
+      "quips": [
+        "Podcast mike petti andarini interview chesthaa!",
+        "Logic tho matladithe evaru aapaleru!",
+        "Strategy ante idhe!"
+      ]
+    },
+    {
+      "id": "charan",
+      "name": "RJ Charan",
+      "short": "Charan",
+      "tag": "Radio jockey. Non-stop morning energy.",
+      "skin": "#d6a074",
+      "h": 1.0,
+      "w": 0.99,
+      "hair": { "front": "curly", "c": "#15100e" },
+      "beard": "stubble",
+      "outfit": { "k": "hoodie", "c1": "#39c6e8", "c2": "#22222a", "c3": "#ffffff" },
+      "acc": ["headset"],
+      "quips": [
+        "Good morning Bigg Boss house, RJ Charan speaking!",
+        "Non-stop matalu, non-stop entertainment!",
+        "Mic unte chalu, show naadhe!"
+      ]
+    },
+    {
+      "id": "rohit",
+      "name": "Rohit Naidu",
+      "short": "Rohit",
+      "tag": "Digital creator. Youth vote bank & viral reels.",
+      "skin": "#e5b88e",
+      "h": 1.01,
+      "w": 0.98,
+      "hair": { "front": "fade", "c": "#15100d" },
+      "beard": "stubble",
+      "outfit": { "k": "hoodie", "c1": "#5b38c9", "c2": "#22222a", "c3": "#ffe14a" },
+      "acc": ["capback"],
+      "quips": [
+        "Digital creator power chupisthaa!",
+        "Viral reel laaga game kooda viral!",
+        "Youth vote bank motham naadhe!"
+      ]
+    },
+    {
+      "id": "shiva",
+      "name": "Shiva Kumar Marihal",
+      "short": "Shiva",
+      "tag": "Wildcard serial actor. Late entry game-changer.",
+      "skin": "#dfb086",
+      "h": 1.03,
+      "w": 1.03,
+      "hair": { "front": "pomp", "c": "#15100e" },
+      "beard": "designer",
+      "outfit": { "k": "jacket", "c1": "#7b1635", "c2": "#17171f", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["watch"],
+      "quips": [
+        "Wildcard entry tho game change!",
+        "Late ga vachina latest ga vachaa!",
+        "Nominations nundi tappinchukovadam naaku telusu!"
+      ]
+    },
+    {
+      "id": "dakshi",
+      "name": "Dakshi Guthikonda",
+      "short": "Dakshi",
+      "tag": "Wildcard actress. Direct attack, zero safe play.",
+      "skin": "#f1c7a2",
+      "h": 0.95,
+      "w": 0.9,
+      "fem": 1,
+      "hair": { "back": "long", "front": "part", "c": "#18110e" },
+      "outfit": { "k": "lehenga", "c1": "#16a6a0", "c2": "#f5c542", "c3": "#0e6965" },
+      "acc": ["hoops"],
+      "quips": [
+        "Wildcard storm vachesindi!",
+        "Safe game aadanu, direct attack!",
+        "Dasavatharam lo kotha avatar!"
+      ]
+    },
+    {
+      "id": "neethu",
+      "name": "Neethu Nataraj",
+      "short": "Neethu",
+      "tag": "Wildcard choreographer. Discipline & rhythm master.",
+      "skin": "#ecc19c",
+      "h": 0.96,
+      "w": 0.93,
+      "fem": 1,
+      "hair": { "back": "curly", "front": "center", "c": "#16100e" },
+      "outfit": { "k": "jacket", "c1": "#ff8fc0", "c2": "#17171f", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["shades"],
+      "quips": [
+        "Master step vesthe house shake!",
+        "Discipline lekapothe task win avvalem!",
+        "Dance floor nundi Bigg Boss throne varaku!"
+      ]
+    }
+  ]
+}

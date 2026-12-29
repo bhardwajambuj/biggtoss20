@@ -1,0 +1,389 @@
+{
+  "generic": [
+    "Bigg Boss aadeshisthiddare...",
+    "Footage thinnabeda!",
+    "Matter enu?",
+    "Super macha!",
+    "Coffee thagondu baa!",
+    "Nominate maadtini ninnanu!",
+    "Idhi jagattu ondu!",
+    "Aata shuru maadona!",
+    "Weekend panchayat-alli nodona!",
+    "Dragon Throne nannadhe!"
+  ],
+  "ouch": [
+    "Ayyo!",
+    "Bigg Boss!!",
+    "Enidhu?!",
+    "Devare!",
+    "Thappad?!",
+    "Sudeep sir nodi!",
+    "Drama! Drama!",
+    "Sumne irappa!"
+  ],
+  "host": {
+    "id": "sudeep",
+    "name": "Kichcha Sudeep",
+    "short": "Sudeep",
+    "host": true,
+    "tag": "Abhinaya Chakravarthy & Kathege Thakk Kathe host. Cannot be slapped.",
+    "skin": "#d9a57a",
+    "h": 1.07,
+    "w": 1.14,
+    "neck": 4.5,
+    "hair": { "front": "slick", "c": "#14100e" },
+    "beard": "designer",
+    "beardc": "#15110f",
+    "face": { "brows": "heavy", "smirk": 1, "eye": "#2d1a10" },
+    "outfit": { "k": "bandhgala", "c1": "#181d26", "c2": "#2c3648", "c3": "#101218", "c4": "#f5c542" },
+    "acc": ["mic", "watch", "shades"],
+    "quips": [
+      "Hello everybody, welcome to Bigg Boss weekend episode!",
+      "Tumba chennagi adtidiri...",
+      "Kathege thakk kathe aagbeku!",
+      "Idhi jagattu ondu, aata neat aagirli!",
+      "Let's play a small game...",
+      "Camera ellannu nodta idhe!",
+      "Mask haakondu aata aadabedi!",
+      "Agniparikshe pass aagi bandidira, prove maadi!",
+      "Dragon Throne mele koothre saku ankondu idira?",
+      "Weekend panchayat-alli hisaab barabar aagutte!",
+      "Sakkath aagi aadtidira, aadre thappad jasti aaythu!",
+      "Catch you later over the weekend, take care!"
+    ],
+    "block": [
+      "Host-ge kai hakthiya? Weekend panchayat beka!",
+      "Hello! Naanu contestant alla, host!",
+      "Nice try, aadre Kichcha untouchable!",
+      "Kai kelage! Kathege thakk kathe-alli sigona!",
+      "Global house-alli kooda nannannu touch maadakke aagalla!",
+      "Evict aagoke ittu avasara na?"
+    ]
+  },
+  "cast": [
+    {
+      "id": "dhanush",
+      "name": "Dhanush Manjunath",
+      "short": "Dhanush",
+      "tag": "Season 13 Winner. Commoner from Agniparikshe.",
+      "skin": "#d6a074",
+      "h": 1.02,
+      "w": 1.02,
+      "hair": { "front": "fade", "c": "#15100e" },
+      "beard": "stubble",
+      "outfit": { "k": "jacket", "c1": "#c9243f", "c2": "#181a22", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["watch"],
+      "quips": [
+        "Common man bandiddu trophy hidiyakke!",
+        "Agniparikshe pass aagi illige bandirodu!",
+        "Record break maadodu nanna style!"
+      ]
+    },
+    {
+      "id": "asiya",
+      "name": "Asiya Firdose",
+      "short": "Asiya",
+      "tag": "Runner-Up. Poised, sharp and fearless.",
+      "skin": "#f0c7a4",
+      "h": 0.96,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "part", "c": "#18110e" },
+      "outfit": { "k": "lehenga", "c1": "#7b1635", "c2": "#f5c542", "c3": "#470b1e" },
+      "acc": ["hoops"],
+      "quips": [
+        "Nanna game nanna rules!",
+        "Stage mele heliddu, house olage maadiddu onde!",
+        "Top 2 alliddini andre summane alla!"
+      ]
+    },
+    {
+      "id": "thandav",
+      "name": "Thandav Ram",
+      "short": "Thandav",
+      "tag": "2nd Runner-Up. Heavyweight power task contender.",
+      "skin": "#cc9164",
+      "h": 1.08,
+      "w": 1.18,
+      "hair": { "front": "short", "c": "#15100e" },
+      "beard": "beard",
+      "outfit": { "k": "hoodie", "c1": "#22242c", "c2": "#14151a", "c3": "#e84a27" },
+      "acc": ["chain"],
+      "quips": [
+        "Nan tantege barbeda!",
+        "Branded shirt illa andre enu, manassu big idhe!",
+        "Power task bandre nanna mundhe yaaru nillalla!"
+      ]
+    },
+    {
+      "id": "ganavi",
+      "name": "Ganavi Gowda",
+      "short": "Ganavi",
+      "tag": "Top 5 Finalist. Fierce Ghaati Ganavi.",
+      "skin": "#eac09a",
+      "h": 0.95,
+      "w": 0.92,
+      "fem": 1,
+      "hair": { "back": "long", "front": "center", "c": "#16100e" },
+      "outfit": { "k": "suit", "c1": "#16a6a0", "c2": "#0e6965", "c3": "#f5c542" },
+      "acc": ["jhumka"],
+      "quips": [
+        "Ghaati Ganavi aata shuru!",
+        "Matadbekadre yochne maadi matadi!",
+        "Task andre prana kodtini!"
+      ]
+    },
+    {
+      "id": "yashas",
+      "name": "Yashas Krishna",
+      "short": "Yashas",
+      "tag": "Top 5 Finalist. Engineer strategist.",
+      "skin": "#e5b88e",
+      "h": 1.03,
+      "w": 1.0,
+      "hair": { "front": "part", "c": "#1b1411" },
+      "beard": "designer",
+      "outfit": { "k": "bandhgala", "c1": "#243b55", "c2": "#162436", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["glasses"],
+      "quips": [
+        "Calculation illade yaav task-u aadalla!",
+        "Engineer brain idhu, full planning!",
+        "Weekend panchayat-alli ellar mask biddogutte!"
+      ]
+    },
+    {
+      "id": "gagan",
+      "name": "Gagan Chinnappa",
+      "short": "Gagan",
+      "tag": "TV star. Direct face-to-face confrontations.",
+      "skin": "#dfb086",
+      "h": 1.05,
+      "w": 1.06,
+      "hair": { "front": "pomp", "c": "#15100e" },
+      "beard": "stubble",
+      "outfit": { "k": "jacket", "c1": "#2f7de1", "c2": "#17171f", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["watch"],
+      "quips": [
+        "Direct aagi face mele helthini!",
+        "Task-alli compromise maadakke naanu ready illa!",
+        "Camera ellide anta nodi aata aadalla!"
+      ]
+    },
+    {
+      "id": "soundarya",
+      "name": "Soundarya Shetty",
+      "short": "Soundarya",
+      "tag": "Model & creator. High-energy glam.",
+      "skin": "#f2cba8",
+      "h": 0.97,
+      "w": 0.89,
+      "fem": 1,
+      "hair": { "back": "long", "front": "part", "c": "#261912" },
+      "outfit": { "k": "lehenga", "c1": "#ff6fae", "c2": "#f5c542", "c3": "#8a2453" },
+      "acc": ["hoops", "shades"],
+      "quips": [
+        "Style-u beku, substance-u beku!",
+        "Content kodoke bandirodu, sumne koothkolokke alla!",
+        "Reel alla idhu, real game!"
+      ]
+    },
+    {
+      "id": "jagadeesh",
+      "name": "Jagadeesh M.B.",
+      "short": "Jagadeesh",
+      "tag": "Entertainer. Loud punchlines and TRP drama.",
+      "skin": "#d6a074",
+      "h": 1.0,
+      "w": 1.08,
+      "hair": { "front": "short", "c": "#1b1411" },
+      "beard": "moustache-stubble",
+      "outfit": { "k": "kurta", "c1": "#ff9d3c", "c2": "#fff3d6", "c3": "#5a3a22", "vest": "#7b1635" },
+      "acc": ["shades"],
+      "quips": [
+        "Entertainment full guarantee!",
+        "Nanna dialogue-ge TRP meter blast!",
+        "Bigg Boss house-alli naane hero!"
+      ]
+    },
+    {
+      "id": "kavya",
+      "name": "Kavya Gowda",
+      "short": "Kavya",
+      "tag": "TV actress. Calm composure, sharp counters.",
+      "skin": "#efc49d",
+      "h": 0.94,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "bun", "front": "center", "c": "#18110e" },
+      "outfit": { "k": "suit", "c1": "#8a4fd0", "c2": "#582c8f", "c3": "#f5c542" },
+      "acc": ["bindi", "jhumka"],
+      "quips": [
+        "Silent aagi iddini anta weak ankobedi!",
+        "Kitchen-alli duty, living-alli beauty!",
+        "Nanna stand nannadu!"
+      ]
+    },
+    {
+      "id": "sangeetha",
+      "name": "Sangeetha Bhat",
+      "short": "Sangeetha",
+      "tag": "Actress & producer. Genuine emotional core.",
+      "skin": "#f1c7a2",
+      "h": 0.95,
+      "w": 0.92,
+      "fem": 1,
+      "hair": { "back": "wavy", "front": "center", "c": "#2b1e16" },
+      "outfit": { "k": "suit", "c1": "#e3476b", "c2": "#991f3d", "c3": "#f5c542" },
+      "acc": ["jhumka"],
+      "quips": [
+        "Genuine aagi irthini, fake drama beda!",
+        "Emotional aadru strong aagi nillthini!",
+        "Housemates-ge nanna patience artha aagalla!"
+      ]
+    },
+    {
+      "id": "omprakash",
+      "name": "Om Prakash Rao",
+      "short": "Om Prakash",
+      "tag": "Veteran film director. Theatrical house commander.",
+      "skin": "#cf986b",
+      "h": 1.0,
+      "w": 1.14,
+      "hair": { "front": "slick", "c": "#3a3532" },
+      "beard": "goatee",
+      "outfit": { "k": "kurta", "c1": "#fff3d6", "c2": "#e8dcc0", "c3": "#3d2918", "vest": "#22242c" },
+      "acc": ["glasses", "watch"],
+      "quips": [
+        "Director cut helovargu action nillalla!",
+        "Ee house-alli naane senior!",
+        "Scene create maadodu nange neeru kudidashte easy!"
+      ]
+    },
+    {
+      "id": "avinash",
+      "name": "Avinash S.",
+      "short": "Avinash",
+      "tag": "Theatre director & actor. Intense monologue energy.",
+      "skin": "#d9a273",
+      "h": 1.04,
+      "w": 1.03,
+      "hair": { "front": "part", "c": "#15100e" },
+      "beard": "beard",
+      "outfit": { "k": "bandhgala", "c1": "#3d2c1e", "c2": "#241910", "c3": "#111111", "c4": "#f5c542" },
+      "acc": ["watch"],
+      "quips": [
+        "Theatre artist naanu, prathi emotion real!",
+        "Shabdagalu sharp aagirbeku!",
+        "Nominations-ge bhaya illa!"
+      ]
+    },
+    {
+      "id": "prathama",
+      "name": "Prathama Prasad",
+      "short": "Prathama",
+      "tag": "Anchor & actress. Always holds the mic.",
+      "skin": "#efc49d",
+      "h": 0.96,
+      "w": 0.91,
+      "fem": 1,
+      "hair": { "back": "pony", "front": "part", "c": "#18110e" },
+      "outfit": { "k": "jacket", "c1": "#39c6e8", "c2": "#17171f", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["hoops"],
+      "quips": [
+        "Anchor mic hididre ellaru silent!",
+        "Point-to-point matadthini!",
+        "TRP boost maadode nanna kelasa!"
+      ]
+    },
+    {
+      "id": "vaishnavi",
+      "name": "Vaishnavi K.",
+      "short": "Vaishnavi",
+      "tag": "TV actress. Sweet smile, stubborn task player.",
+      "skin": "#f3cca9",
+      "h": 0.94,
+      "w": 0.9,
+      "fem": 1,
+      "hair": { "back": "long", "front": "center", "c": "#16100e" },
+      "outfit": { "k": "lehenga", "c1": "#39d98a", "c2": "#f5c542", "c3": "#167345" },
+      "acc": ["bindi"],
+      "quips": [
+        "Sweet aagi iddini, aadre task-alli tough!",
+        "Friendship-ge belleyidhe, aadre game-u mukhya!",
+        "Yaaru nanna target maadidru parvagilla!"
+      ]
+    },
+    {
+      "id": "kiran",
+      "name": "Kiran Shastri",
+      "short": "Kiran",
+      "tag": "Sher-e-Uttara Karnataka. Bold Agniparikshe speaker.",
+      "skin": "#d6a074",
+      "h": 1.03,
+      "w": 1.08,
+      "hair": { "front": "short", "c": "#1b1411" },
+      "beard": "beard",
+      "outfit": { "k": "kurta", "c1": "#ff7a59", "c2": "#fff3d6", "c3": "#5a3a22", "vest": "#1b1d24" },
+      "acc": ["chain"],
+      "quips": [
+        "Sher-e-Uttara Karnataka bandha!",
+        "Satya helakke yaarigu hedaralla!",
+        "Agniparikshe-inda straight finale-ge!"
+      ]
+    },
+    {
+      "id": "likith",
+      "name": "Likith Gondi",
+      "short": "Likith",
+      "tag": "Vlogger & prankster. Chaos creator from Agniparikshe.",
+      "skin": "#dfb086",
+      "h": 0.99,
+      "w": 0.98,
+      "hair": { "front": "fade", "c": "#15100d" },
+      "beard": "stubble",
+      "outfit": { "k": "hoodie", "c1": "#5b38c9", "c2": "#22222a", "c3": "#ffe14a" },
+      "acc": ["capback"],
+      "quips": [
+        "Prank maadidre full house-u shock!",
+        "Vlog-alli iddaddu illi live-alli nodi!",
+        "Manja jothe iddre full entertainment!"
+      ]
+    },
+    {
+      "id": "manja",
+      "name": "Modern Mahakavi Manja",
+      "short": "Manja",
+      "tag": "Rapper & poet. Rhyming commoner sensation.",
+      "skin": "#d39b6e",
+      "h": 0.98,
+      "w": 0.97,
+      "hair": { "front": "curly", "c": "#15100e" },
+      "beard": "stubble",
+      "outfit": { "k": "hoodie", "c1": "#ffc928", "c2": "#22222a", "c3": "#111111" },
+      "acc": ["shades", "chain"],
+      "quips": [
+        "Mahakavi rhyme bandre ellaru rhyme-alli!",
+        "Paper-pen illa andre enu, manassalli kavite!",
+        "Commoner power enu anta toristhini!"
+      ]
+    },
+    {
+      "id": "lakshmi",
+      "name": "Lakshmi Gowda",
+      "short": "Lakshmi",
+      "tag": "Model & influencer. High-tempo reel energy.",
+      "skin": "#ecc19c",
+      "h": 0.96,
+      "w": 0.9,
+      "fem": 1,
+      "hair": { "back": "curly", "front": "part", "c": "#18110e" },
+      "outfit": { "k": "jacket", "c1": "#ff8fc0", "c2": "#17171f", "c3": "#111111", "c4": "#ffffff" },
+      "acc": ["hoops"],
+      "quips": [
+        "Trending queen bandidini!",
+        "Reels-alli maatra alla, task-allu first!",
+        "Nanna energy match maadakke aagalla!"
+      ]
+    }
+  ]
+}

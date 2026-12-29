@@ -1,9 +1,9 @@
 // Bigg Toss client: input, prediction for the local player, rendering, HUD.
 
 // Keep this version in sync across the HTML entrypoints and module imports.
-import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-8';
-import { House, drawEye } from './house.js?v=editions-8';
-import { sfx, initAudio, setMuted } from './audio.js?v=editions-8';
+import { drawAvatar, drawBust, star, OUT } from './avatar.js?v=editions-9';
+import { House, drawEye } from './house.js?v=editions-9';
+import { sfx, initAudio, setMuted } from './audio.js?v=editions-9';
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -20,7 +20,6 @@ const TAU = Math.PI * 2;
 const SIGN = 'Bangers, Impact, "Arial Black", sans-serif';
 const BODY = '"Baloo 2", system-ui, sans-serif';
 const SPEED = 215, SWIM = 132, MAXHP = 5, SLAP_CD = 0.44;
-const EDITION_ID = (document.documentElement.dataset.edition || 'hindi').toLowerCase() === 'marathi' ? 'marathi' : 'hindi';
 const EDITIONS = {
   hindi: {
     id: 'hindi',
@@ -108,7 +107,95 @@ const EDITIONS = {
     shareFile: 'bigg-toss-marathi.png',
     shareMsg: (slaps, name) => `I landed ${slaps} thappad as ${name} in the Bigg Toss Marathi Season 6 house! Come get slapped:`,
   },
+  kannada: {
+    id: 'kannada',
+    wsPath: '/kannada-ws',
+    worldUrl: '/data/kannada_world.json',
+    castUrl: '/data/kannada_cast.json',
+    slapWords: ['THAPPAD!', 'SAKKATH!', 'DHISHOOM!', 'CHATAK!', 'BOMBAAT!', 'SATAAK!'],
+    blockWords: ['KICHCHA!', 'NO ENTRY!', 'NICE TRY!', 'BLOCKED!'],
+    seatPrompt: { sit: 'Sit', bed: 'Sleep (Rooster is watching)', throne: 'Claim the Dragon Throne (+TRP)', pod: 'Enter the Agniparikshe pod', conf: 'Kathege Thakk Kathe (Confess)', basket: 'Hop in the Globe Swing' },
+    ambient: [
+      'Bigg Boss aadeshisthiddare: ellaru Global Travel Garden-alli seri!',
+      'Idhi Jagattu Ondu: 100+ cameras ellannu record maadtidhe.',
+      'Agniparikshe Pod Chamber-alli 6 second koothre Jeevandaan wapas sigutte!',
+      'Red Dragon Throne mele koothre prathi second TRP barutte.',
+      'Hagalu malagodu mana! Rooster ellannu nodta idhe.',
+      'Gaaliyalliddre thappad sigalla. Jump maadi tappisikolli!',
+    ],
+    confess: [
+      '{n}, nija heli: ivattu eshtu thappad hodidri?',
+      'Bigg Boss-ge nimma game swalpa slow ansutte, {n}.',
+      '{n}, ee vishaya Kathege Thakk Kathe room-inda horage hogabardu.',
+      'Neevu nominated aagidira, {n}. Summane joke maadide… athva nijaano?',
+      'Bigg Boss aashe: neevu Dragon Throne hidiyabeku!',
+    ],
+    bedToast: 'Shhh… hagalu malagodu mana. Rooster nodta idhe.',
+    podHasLives: 'Nimma hatra eradu lives idhe. Bombaat!',
+    podWaitToast: 'Agniparikshe pod active! 6 second wait maadi…',
+    lifeLostFlash: 'LAST LIFE!',
+    lifeLostMsg: 'Ondu Jeevandaan hogide! Agniparikshe Pod Chamber-alli life wapas padeyiri.',
+    hostBlockToast: 'Host-ge kai hakthiya? Kichcha Sudeep untouchable!',
+    joinMine: (n) => `Bigg Toss Kannada Season 13-ge swaagata, ${n}! Sakkath aagi aadi!`,
+    joinOther: (n) => `${n} One World house-ge entry kottiddare!`,
+    captainTicker: (n) => `${n} Dragon Throne mele! Prathi second TRP barutte!`,
+    roosterTicker: (n) => `Kukdoo-koo! ${n}, hagalu malagodu mana. -5 TRP.`,
+    roosterFlash: 'Hagalu malagodu mana! -5 TRP',
+    regainTicker: (n) => `${n}-ge Agniparikshe Jeevandaan wapas sikthu!`,
+    regainFlash: 'Both lives restored. Bombaat!',
+    lifeLostTicker: (v) => `${v} ondu Jeevandaan kaledukondaru! Innu ONDE life baki!`,
+    evictTicker: (v, a) => `${v}, nimma Season 13 payana illige mugiyitu! EVICTED by ${a}!`,
+    inviteToast: 'Invite link copied! Nimma Kannada housemates-ge kalisi!',
+    shareTitle: 'BIGG TOSS KANNADA',
+    shareFile: 'bigg-toss-kannada.png',
+    shareMsg: (slaps, name) => `I landed ${slaps} thappad as ${name} in the Bigg Toss Kannada Season 13 house! Come get slapped:`,
+  },
+  telugu: {
+    id: 'telugu',
+    wsPath: '/telugu-ws',
+    worldUrl: '/data/telugu_world.json',
+    castUrl: '/data/telugu_cast.json',
+    slapWords: ['THAPPAD!', 'MASS!', 'DHISHOOM!', 'CHATAK!', 'KEKA!', 'SATAAK!'],
+    blockWords: ['KING NAG!', 'NO ENTRY!', 'NICE TRY!', 'BLOCKED!'],
+    seatPrompt: { sit: 'Sit', bed: 'Sleep (Rooster is watching)', throne: 'Claim the Dasavatharam Throne (+TRP)', pod: 'Enter the Danger Zone pod', conf: 'Sunday Class (Confess)', basket: 'Hop in the Palace Jhula' },
+    ambient: [
+      'Bigg Boss aadeshisthunnaru: andaru Annapurna Palace Garden lo kalavandi!',
+      'Dasavatharam house lo prathi moolaa cameras unnai.',
+      'Danger Zone pod lo 6 seconds kurchunte Jeevandaan tirigi vastundi!',
+      'Dasavatharam Royal Throne meeda kurchunte prathi second TRP vastundi.',
+      'Pagalu nidrapovadam nishedham! Rooster chustondi.',
+      'Gaali lo unte thappad tagaladu. Jump chesi tappinchukondi!',
+    ],
+    confess: [
+      '{n}, nijam cheppandi: ee roju enni thappadlu kottaru?',
+      'Bigg Boss ki mee game konchem slow ga anipistondi, {n}.',
+      '{n}, ee vishayam Sunday Class room daati bayataki vellakoodadu.',
+      'Meeru nominated ayyaru, {n}. Joke chesaa… leda nijamo?',
+      'Bigg Boss korika: meeru Dasavatharam Throne meeda kurchovali!',
+    ],
+    bedToast: 'Shhh… pagalu nidrapovadam nishedham. Rooster chustondi.',
+    podHasLives: 'Mee daggara already rendu lives unnai. Keka!',
+    podWaitToast: 'Danger Zone pod active! 6 seconds wait cheyyandi…',
+    lifeLostFlash: 'LAST LIFE!',
+    lifeLostMsg: 'Oka Jeevandaan poyindi! Danger Zone pod lo life tirigi pondandi.',
+    hostBlockToast: 'Host meeda cheyyi vesthava? King Nagarjuna untouchable!',
+    joinMine: (n) => `Bigg Toss Telugu Season 10 ki swaagatam, ${n}! Mass ga aadandi!`,
+    joinOther: (n) => `${n} Dasavatharam Palace lo entry icharu!`,
+    captainTicker: (n) => `${n} Dasavatharam Throne meeda! Prathi second TRP vastundi!`,
+    roosterTicker: (n) => `Kukdoo-koo! ${n}, pagalu nidrapovadam nishedham. -5 TRP.`,
+    roosterFlash: 'Pagalu nidra mana! -5 TRP',
+    regainTicker: (n) => `${n} ki Danger Zone Jeevandaan tirigi vachindi!`,
+    regainFlash: 'Both lives restored. Keka!',
+    lifeLostTicker: (v) => `${v} oka Jeevandaan kolpoyaru! Inka OKA life matrame undi!`,
+    evictTicker: (v, a) => `${v}, mee Season 10 prayanam ikkaditho mugisindi! EVICTED by ${a}!`,
+    inviteToast: 'Invite link copied! Mee Telugu housemates ki pampandi!',
+    shareTitle: 'BIGG TOSS TELUGU',
+    shareFile: 'bigg-toss-telugu.png',
+    shareMsg: (slaps, name) => `I landed ${slaps} thappad as ${name} in the Bigg Toss Telugu Season 10 house! Come get slapped:`,
+  },
 };
+const _rawEdition = (document.documentElement.dataset.edition || 'hindi').toLowerCase();
+const EDITION_ID = EDITIONS[_rawEdition] ? _rawEdition : 'hindi';
 const ED = EDITIONS[EDITION_ID];
 
 const SLAP_WORDS = ED.slapWords;
@@ -823,7 +910,7 @@ async function shareCard() {
   c.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(540, 640); c.arc(540, 640, 1200, (i * TAU) / 16, (i * TAU) / 16 + TAU / 32); c.fill(); }
   drawEye(c, 150, 120, 52);
   const text = (s, x, y, size, fill, font = SIGN, sw = 14) => { c.font = `${font === SIGN ? 400 : 800} ${size}px ${font}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = sw; c.strokeStyle = OUT; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y); };
-  text(ED.shareTitle, 600, 165, ED.id === 'marathi' ? 105 : 150, '#ffe14a', SIGN, 20);
+  text(ED.shareTitle, 600, 165, ED.id === 'hindi' ? 150 : 105, '#ffe14a', SIGN, 20);
   c.fillStyle = 'rgba(20,8,40,.3)'; c.beginPath(); c.ellipse(540, 742, 190, 40, 0, 0, TAU); c.fill();
   c.save(); c.translate(540, 740); c.scale(6.2, 6.2); drawAvatar(c, L, { t: 1, f: 1, slap: 0.45 }); c.restore();
   text(`${e.nick ? e.nick + ' as ' : ''}${L.name}`, 540, 850, 62, '#fff', SIGN, 12);
