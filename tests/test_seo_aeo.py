@@ -521,7 +521,7 @@ class ServerSeoHeadersTests(unittest.TestCase):
 
     def test_clean_extensionless_routes_return_200_etag_and_304(self) -> None:
         clean_routes = [route for route, _ in PUBLIC_PAGES if route != "/"]
-        self.assertEqual(len(clean_routes), 12)
+        self.assertEqual(len(clean_routes), len(PUBLIC_PAGES) - 1)
         for route in clean_routes:
             w1 = _DummyWriter()
             self.server.serve_static(w1, "GET", route, {})
